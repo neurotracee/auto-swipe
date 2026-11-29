@@ -25,10 +25,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -212,29 +214,51 @@ fun LogDialog(onClose: () -> Unit) {
                         .verticalScroll(rememberScrollState())
                         .padding(top = 14.dp, bottom = 28.dp)
                 ) {
-                    // 顶部：标题 + 一句说明 + 完成
+                    // 顶部：小字标签 + 标题 + 一句说明 + 完成胶囊
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    Modifier
+                                        .size(6.dp)
+                                        .background(p.fair, CircleShape)
+                                )
+                                Spacer(Modifier.width(7.dp))
+                                Text(
+                                    tr("诊断", "Diagnostics"),
+                                    fontSize = 10.5.sp,
+                                    letterSpacing = 1.4.sp,
+                                    color = p.fair
+                                )
+                            }
+                            Spacer(Modifier.height(8.dp))
                             Text(
                                 tr("应用日志", "App logs"),
-                                fontSize = 21.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold,
                                 color = p.ink
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 tr("最近 365 天 · 只在本机", "Last 365 days · stays on this device"),
-                                fontSize = 11.sp,
+                                fontSize = 10.5.sp,
                                 color = p.sub
                             )
                         }
-                        Text(
-                            tr("完成", "Done"),
-                            fontSize = 14.sp,
-                            color = p.fair,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.clickable { onClose() }.padding(8.dp)
-                        )
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(p.fair.copy(alpha = 0.10f))
+                                .clickable { onClose() }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                tr("完成", "Done"),
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = p.fair
+                            )
+                        }
                     }
 
                     Spacer(Modifier.height(14.dp))
@@ -794,65 +818,79 @@ private fun TimePickerDialog(
     var inputTarget by remember { mutableStateOf(-1) }
     var inputText by remember { mutableStateOf("") }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = p.ink) },
-        text = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    TimeWheel(
-                        p = p,
-                        values = WHEEL_HOURS,
-                        selected = hour,
-                        enabled = true,
-                        onSelect = {
-                            hour = it
-                            if (!minuteEnabled) minuteEnabled = true
-                        },
-                        onClickInput = { inputTarget = 0; inputText = two(hour) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(":", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = p.ink)
-                    TimeWheel(
-                        p = p,
-                        values = WHEEL_MINUTES,
-                        selected = minute,
-                        enabled = minuteEnabled,
-                        onSelect = { minute = it },
-                        onClickInput = { inputTarget = 1; inputText = two(minute) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    if (minuteEnabled) tr("上下推动滚轮；轻点滚轮可以打字输入", "Drag the wheels up or down; tap one to type a value")
-                    else tr("先推一下「时」，分的滚轮就会解锁", "Push the hour wheel first to unlock minutes"),
-                    fontSize = 11.sp, color = p.sub, lineHeight = 16.sp
+    SheetDialog(onDismiss = onDismiss, dismissOutside = false) {
+        SheetHeader(
+            eyebrow = tr("选择时间", "Pick a time"),
+            title = title,
+            subtitle = tr("上下推动滚轮；轻点滚轮可以打字输入", "Drag the wheels up or down; tap one to type a value"),
+            actionLabel = tr("取消", "Cancel"),
+            onAction = onDismiss,
+            accent = p.fair
+        )
+
+        CardGap(14)
+        SoftCard {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                TimeWheel(
+                    p = p,
+                    values = WHEEL_HOURS,
+                    selected = hour,
+                    enabled = true,
+                    onSelect = {
+                        hour = it
+                        if (!minuteEnabled) minuteEnabled = true
+                    },
+                    onClickInput = { inputTarget = 0; inputText = two(hour) },
+                    modifier = Modifier.weight(1f)
+                )
+                Text(":", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = p.ink)
+                TimeWheel(
+                    p = p,
+                    values = WHEEL_MINUTES,
+                    selected = minute,
+                    enabled = minuteEnabled,
+                    onSelect = { minute = it },
+                    onClickInput = { inputTarget = 1; inputText = two(minute) },
+                    modifier = Modifier.weight(1f)
                 )
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(two(hour) + ":" + two(minute)) }) {
-                Text(tr("确定", "OK"), color = p.fair, fontWeight = FontWeight.Medium)
+            if (!minuteEnabled) {
+                Spacer(Modifier.height(10.dp))
+                CardHint(tr("先推一下「时」，分的滚轮就会解锁", "Push the hour wheel first to unlock minutes"))
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel"), color = p.sub) }
         }
-    )
+
+        CardGap(16)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.weight(1f)) {
+                GhostButton(text = tr("取消", "Cancel"), onClick = onDismiss, color = p.sub)
+            }
+            Box(Modifier.weight(1.4f)) {
+                PillButton(
+                    text = tr("确定", "OK"),
+                    onClick = { onConfirm(two(hour) + ":" + two(minute)) },
+                    container = p.fair
+                )
+            }
+        }
+    }
 
     // 轻点滚轮后的小输入框
     if (inputTarget >= 0) {
         val max = if (inputTarget == 0) 23 else 59
         val ok = inputText.toIntOrNull()?.let { it in 0..max } == true
-        AlertDialog(
-            onDismissRequest = { inputTarget = -1 },
-            title = { Text(if (inputTarget == 0) tr("输入小时", "Type the hour") else tr("输入分钟", "Type the minute"), fontSize = 15.sp) },
-            text = {
+        SheetDialog(onDismiss = { inputTarget = -1 }) {
+            SheetHeader(
+                eyebrow = tr("手动输入", "Type a value"),
+                title = if (inputTarget == 0) tr("输入小时", "Type the hour") else tr("输入分钟", "Type the minute"),
+                accent = p.fair
+            )
+            CardGap(14)
+            SoftCard {
                 OutlinedTextField(
                     value = inputText,
                     onValueChange = { s -> inputText = s.filter { it.isDigit() }.take(2) },
@@ -862,9 +900,13 @@ private fun TimePickerDialog(
                     isError = inputText.isNotEmpty() && !ok,
                     modifier = Modifier.fillMaxWidth()
                 )
-            },
-            confirmButton = {
-                TextButton(enabled = ok, onClick = {
+            }
+            CardGap(14)
+            PillButton(
+                text = tr("确定", "OK"),
+                enabled = ok,
+                container = p.fair,
+                onClick = {
                     val v = inputText.toInt()
                     if (inputTarget == 0) {
                         hour = v
@@ -873,10 +915,9 @@ private fun TimePickerDialog(
                         minute = v
                     }
                     inputTarget = -1
-                }) { Text(tr("确定", "OK"), color = if (ok) p.fair else p.sub) }
-            },
-            dismissButton = { TextButton(onClick = { inputTarget = -1 }) { Text(tr("取消", "Cancel")) } }
-        )
+                }
+            )
+        }
     }
 }
 

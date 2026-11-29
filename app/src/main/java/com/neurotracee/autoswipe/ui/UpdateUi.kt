@@ -214,117 +214,90 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
     val pager = rememberPagerState { entries.size }
     val curEntry = entries[pager.currentPage.coerceIn(0, entries.lastIndex)]
 
-    Dialog(
-        onDismissRequest = tryClose,
-        properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = true)
-    ) {
-        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface) {
-            Column(
-                Modifier
-                    .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.84f).dp)
-                    .verticalScroll(rememberScrollState())
-                    .padding(22.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        when {
-                            pleading && strong -> tr("再看一眼，好吗？", "One more look?")
-                            pleading -> tr("确定先不更新吗？", "Skip this update?")
-                            strong -> tr("强烈建议更新到 v", "Strongly recommended: v") + r.latest
-                            else -> tr("发现新版本 v", "New version v") + r.latest
-                        },
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (pleading) MaterialTheme.colorScheme.onSurface else accent,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(onClick = tryClose) {
-                        Text(if (pleading) tr("关闭", "Close") else tr("以后再说", "Later"), fontSize = 12.5.sp)
-                    }
-                }
+    SheetDialog(onDismiss = tryClose, dismissOutside = true, maxHeightRatio = 0.86f) {
+        SheetHeader(
+            eyebrow = when {
+                pleading -> tr("再确认一次", "One more time")
+                strong -> tr("强烈建议更新", "Strongly recommended")
+                else -> tr("有新版本", "Update available")
+            },
+            title = when {
+                pleading && strong -> tr("再看一眼，好吗？", "One more look?")
+                pleading -> tr("确定先不更新吗？", "Skip this update?")
+                else -> tr("发现新版本 v", "New version v") + r.latest
+            },
+            actionLabel = if (pleading) tr("关闭", "Close") else tr("以后再说", "Later"),
+            onAction = tryClose,
+            accent = if (pleading) MaterialTheme.colorScheme.onSurfaceVariant else accent
+        )
 
-                if (!pleading) {
-                    Spacer(Modifier.height(6.dp))
-                    Surface(shape = RoundedCornerShape(999.dp), color = accent.copy(alpha = 0.12f)) {
-                        Text(
-                            if (strong) tr("强烈建议更新", "Strongly recommended") else tr("建议更新", "Recommended"),
-                            Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
-                            fontSize = 11.sp,
-                            color = accent
-                        )
-                    }
-                }
+        Spacer(Modifier.height(12.dp))
+        SourceNote(r)
 
-                Spacer(Modifier.height(9.dp))
-                SourceNote(r)
-                Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(10.dp))
+        SoftCard {
+            Text(
+                when {
+                    pleading && strong ->
+                        tr("这个版本修的是一上手就会碰到的问题——旧版里那些反复出错、只能一遍遍重来的地方，", "This version fixes things you hit right away — the spots that kept failing in the old build") +
+                            tr("新版已经处理好了。花一分钟换上，往后能省下不少时间。\n\n", " have been sorted out. One minute to install saves you a lot of retries.\n\n") +
+                            tr("当然，换不换还是你说了算：点「我还是要用旧版」就能继续用，下次打开只会再提醒你一次。", "It is still your call: tap “Keep the old version” and nothing changes; you'll be reminded once next time.")
+                    pleading ->
+                        tr("不更新也能照常用，只是新版顺手修了几个小毛病，用起来更稳。\n\n", "You can keep using the old build; the new one just smooths a few rough edges.\n\n") +
+                            tr("下次打开还会再提醒一次，到时候想换也来得及。", "You'll be reminded once next launch, so there's still time to switch.")
+                    hasDigest ->
+                        tr("当前是 v", "You are on v") + r.current + tr("。下面是最近几版的说明，可以左右滑动翻看；翻到哪一版就下哪一版。", "; the notes for the latest few versions are below — swipe sideways, and whichever page you stop on is the one that installs.")
+                    strong ->
+                        tr("当前是 v", "You are on v") + r.current + tr("。这一版修了一直在影响使用的问题，强烈建议尽快换上——", "; this build fixes problems that were affecting normal use, so updating soon is worth it —") +
+                            tr("更新只要一分钟，原来的设置和用法都不变。", " it takes a minute and your settings stay as they are.")
+                    else ->
+                        tr("当前是 v", "You are on v") + r.current + tr("。新版修了几个已知问题，用起来更稳——", "; the new build fixes a few known issues and runs steadier —") +
+                            tr("不更新也能继续用，但新版更省心。", " the old one still works, the new one is just less fuss.")
+                },
+                fontSize = 12.5.sp,
+                lineHeight = 20.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        if (!pleading) {
+            Spacer(Modifier.height(10.dp))
+            SoftCard {
+                VersionPager(r = r, entries = entries, state = pager, accent = accent)
+            }
+
+            Spacer(Modifier.height(10.dp))
+            SoftCard(tint = accent.copy(alpha = 0.06f), stroke = accent.copy(alpha = 0.20f)) {
+                UpdateActionBlock(
+                    entry = curEntry,
+                    installed = r.current,
+                    accent = accent,
+                    onOpenBrowser = { openUrlInBrowser(ctx, curEntry.url) },
+                    onCopyLink = { copyLink(ctx, curEntry.url) }
+                )
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = if (pleading) onClose else tryClose) {
                 Text(
                     when {
-                        pleading && strong ->
-                            tr("这个版本修的是一上手就会碰到的问题——旧版里那些反复出错、只能一遍遍重来的地方，", "This version fixes things you hit right away — the spots that kept failing in the old build") +
-                                tr("新版已经处理好了。花一分钟换上，往后能省下不少时间。\n\n", " have been sorted out. One minute to install saves you a lot of retries.\n\n") +
-                                tr("当然，换不换还是你说了算：点「我还是要用旧版」就能继续用，下次打开只会再提醒你一次。", "It is still your call: tap “Keep the old version” and nothing changes; you'll be reminded once next time.")
-                        pleading ->
-                            tr("不更新也能照常用，只是新版顺手修了几个小毛病，用起来更稳。\n\n", "You can keep using the old build; the new one just smooths a few rough edges.\n\n") +
-                                tr("下次打开还会再提醒一次，到时候想换也来得及。", "You'll be reminded once next launch, so there's still time to switch.")
-                        hasDigest ->
-                            tr("当前是 v", "You are on v") + r.current + tr("。下面是最近几版的说明，可以左右滑动翻看；完整正文在各自的发布页。", "; the notes for the latest few versions are below — swipe sideways, and each page links to its full release notes.")
-                        strong ->
-                            tr("当前是 v", "You are on v") + r.current + tr("。这一版修了一直在影响使用的问题，强烈建议尽快换上——", "; this build fixes problems that were affecting normal use, so updating soon is worth it —") +
-                                tr("更新只要一分钟，原来的设置和用法都不变。", " it takes a minute and your settings stay as they are.")
-                        else ->
-                            tr("当前是 v", "You are on v") + r.current + tr("。新版修了几个已知问题，用起来更稳——", "; the new build fixes a few known issues and runs steadier —") +
-                                tr("不更新也能继续用，但新版更省心。", " the old one still works, the new one is just less fuss.")
+                        pleading && strong -> tr("我还是要用旧版", "Keep the old version")
+                        pleading -> tr("先这样，下次再说", "Leave it for now")
+                        else -> tr("暂不更新", "Not now")
                     },
-                    fontSize = 12.5.sp,
-                    lineHeight = 20.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    fontSize = 13.sp
                 )
-
-                if (!pleading) {
-                    Spacer(Modifier.height(10.dp))
-                    VersionPager(r = r, entries = entries, state = pager, accent = accent)
-
-                    Spacer(Modifier.height(12.dp))
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = accent.copy(alpha = 0.08f),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(Modifier.padding(12.dp)) {
-                            UpdateActionBlock(
-                                entry = curEntry,
-                                installed = r.current,
-                                accent = accent,
-                                onOpenBrowser = { openUrlInBrowser(ctx, curEntry.url) },
-                                onCopyLink = { copyLink(ctx, curEntry.url) }
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = if (pleading) onClose else tryClose) {
-                        Text(
-                            when {
-                                pleading && strong -> tr("我还是要用旧版", "Keep the old version")
-                                pleading -> tr("先这样，下次再说", "Leave it for now")
-                                else -> tr("暂不更新", "Not now")
-                            },
-                            fontSize = 13.sp
-                        )
-                    }
-                    if (pleading) {
-                        Spacer(Modifier.width(6.dp))
-                        Button(
-                            onClick = { pleading = false },
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = accent)
-                        ) {
-                            Text(tr("好，现在更新", "Update now"), fontSize = 13.sp)
-                        }
-                    }
+            }
+            if (pleading) {
+                Spacer(Modifier.width(6.dp))
+                Button(
+                    onClick = { pleading = false },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = accent)
+                ) {
+                    Text(tr("好，现在更新", "Update now"), fontSize = 13.sp)
                 }
             }
         }
@@ -340,38 +313,28 @@ private fun UpdateShell(
     onClose: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Dialog(
-        onDismissRequest = onClose,
-        properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = true)
-    ) {
-        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.padding(22.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        title,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = accent,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (busy) {
-                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                content()
-                Spacer(Modifier.height(14.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    Button(
-                        onClick = onClose,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = accent)
-                    ) {
-                        Text(if (busy) tr("跳过，先进入", "Skip and continue") else tr("知道了", "Got it"), fontSize = 13.sp)
-                    }
-                }
-            }
+    SheetDialog(onDismiss = onClose, dismissOutside = true) {
+        SheetHeader(
+            eyebrow = tr("更新检查", "Update check"),
+            title = title,
+            accent = accent,
+            actionLabel = if (busy) null else null,
+            onAction = null
+        )
+        if (busy) {
+            Spacer(Modifier.height(10.dp))
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = accent)
         }
+        Spacer(Modifier.height(12.dp))
+        SoftCard {
+            content()
+        }
+        Spacer(Modifier.height(16.dp))
+        PillButton(
+            text = if (busy) tr("跳过，先进入", "Skip and continue") else tr("知道了", "Got it"),
+            onClick = onClose,
+            container = accent
+        )
     }
 }
 

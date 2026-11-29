@@ -143,28 +143,47 @@ private fun SettingsHeader(
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 4.dp),
+            .padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBack != null) {
+            Box(
+                Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+                    .clickable { onBack() },
+                contentAlignment = Alignment.Center
+            ) {
+                Text("‹", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)
+            }
+            Spacer(Modifier.width(12.dp))
+        }
+        Column(Modifier.weight(1f)) {
             Text(
-                "‹",
-                fontSize = 24.sp,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clickable { onBack() }
-                    .padding(end = 8.dp, top = 0.dp, bottom = 4.dp)
+                title,
+                fontSize = 22.sp,
+                lineHeight = 30.sp,
+                letterSpacing = 0.3.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                if (onBack == null) tr("每一项都立即生效", "Everything applies instantly")
+                else tr("自动滑屏器 · v" + BuildConfig.VERSION_NAME, "AutoSwipe · v" + BuildConfig.VERSION_NAME),
+                fontSize = 10.5.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Text(
-            title,
-            fontSize = 21.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f)
-        )
-        TextButton(onClick = onDone) {
-            Text(done, fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
+        Box(
+            Modifier
+                .clip(PillShape)
+                .background(BrandBlue.copy(alpha = 0.10f))
+                .clickable { onDone() }
+                .padding(horizontal = 14.dp, vertical = 8.dp)
+        ) {
+            Text(done, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = BrandBlue)
         }
     }
 }
@@ -190,244 +209,223 @@ private fun RootPage(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 28.dp)
+            .padding(horizontal = 18.dp)
+            .padding(top = 4.dp, bottom = 28.dp)
     ) {
-        SettingLabel(tr("界面语言", "Language"))
-        Segmented(
-            options = listOf(
-                tr("中文", "中文"),
-                "English"
-            ),
-            selected = if (lang == "en") 1 else 0,
-            onSelect = {
-                lang = if (it == 1) "en" else "zh"
-                AppPrefs.updateLang(lang)
-            }
-        )
-        Hint(
-            tr(
-                "切换后立即生效，不用重启；更新弹窗、首页文案也会一起换。",
-                "Applies immediately, no restart; the home screen and update dialogs switch too."
-            )
-        )
-
-        Spacer(Modifier.height(18.dp))
-        DividerLine()
-        Spacer(Modifier.height(14.dp))
-
-        SettingLabel(tr("外观", "Appearance"))
-        Segmented(
-            options = listOf(
-                tr("跟随系统", "System"),
-                tr("浅色", "Light"),
-                tr("深色", "Dark")
-            ),
-            selected = when (theme) {
-                "light" -> 1
-                "dark" -> 2
-                else -> 0
-            },
-            onSelect = {
-                theme = when (it) {
-                    1 -> "light"
-                    2 -> "dark"
-                    else -> "system"
+        SoftCard {
+            CardEyebrow(tr("界面语言", "Language"))
+            Spacer(Modifier.height(11.dp))
+            Segmented(
+                options = listOf(
+                    tr("中文", "中文"),
+                    "English"
+                ),
+                selected = if (lang == "en") 1 else 0,
+                onSelect = {
+                    lang = if (it == 1) "en" else "zh"
+                    AppPrefs.updateLang(lang)
                 }
-                AppPrefs.updateTheme(theme)
-            }
-        )
-        Hint(
-            tr(
-                "选「跟随系统」时，会随手机的深色模式自动切换。",
-                "With “System”, the app follows the phone's dark mode automatically."
             )
-        )
-
-        Spacer(Modifier.height(18.dp))
-        DividerLine()
-        Spacer(Modifier.height(14.dp))
-
-        SettingLabel(tr("悬浮球", "Floating ball"))
-        ToggleRow(
-            title = tr("显示悬浮球", "Show floating ball"),
-            desc = tr(
-                "只依赖悬浮窗权限，不需要先开无障碍；关掉时正在跑的循环会一起停。",
-                "Needs only the overlay permission, not accessibility. Turning it off also stops the loop."
-            ),
-            checked = ballVisible,
-            onChecked = { onToggleBall() }
-        )
-
-        Spacer(Modifier.height(18.dp))
-        DividerLine()
-        Spacer(Modifier.height(14.dp))
-
-        SettingLabel(tr("运行状态", "While running"))
-        ToggleRow(
-            title = tr("息屏时自动暂停", "Pause when the screen turns off"),
-            desc = tr(
-                "黑屏时滑也没意义，还会白耗电。关掉后息屏也继续按节奏滑。",
-                "Swiping with the screen off is pointless and drains battery. Turn off to keep going."
-            ),
-            checked = pauseOff,
-            onChecked = {
-                pauseOff = it
-                AppPrefs.updatePauseOnScreenOff(it)
-            }
-        )
-
-        Spacer(Modifier.height(18.dp))
-        DividerLine()
-        Spacer(Modifier.height(14.dp))
-
-        SettingLabel(tr("滑动节奏", "Swipe pace"))
-        PaceRow(
-            summary = gapSummary(),
-            onClick = onOpenGap
-        )
-        Hint(
-            tr(
-                "点开可以换成固定秒数，或者在区间里随机。正在自动滑的时候改，下一次就按新节奏走。",
-                "Tap to switch between a fixed interval and a random range. Changes apply from the next swipe."
-            )
-        )
-
-        Spacer(Modifier.height(18.dp))
-        DividerLine()
-        Spacer(Modifier.height(14.dp))
-
-        SettingLabel(tr("更新检查方式", "Update check"))
-        Segmented(
-            options = listOf(
-                tr("自动检查（启动时）", "Auto (on launch)"),
-                tr("手动检查", "Manual")
-            ),
-            selected = if (autoCheck) 0 else 1,
-            onSelect = {
-                autoCheck = it == 0
-                AppPrefs.updateAutoCheck(autoCheck)
-            }
-        )
-        Hint(
-            tr(
-                "自动：每次启动在后台静默查一次，没网就不响。手动：只有点下面的「检查更新」才联网。",
-                "Auto: one silent check per launch, skipped when offline. Manual: network only when you tap “Check for updates”."
-            )
-        )
-
-        Spacer(Modifier.height(18.dp))
-        SettingLabel(tr("更新源", "Update source"))
-        Spacer(Modifier.height(8.dp))
-        SourceRow(
-            title = tr("Gitee（建议中国大陆用户）", "Gitee (recommended in mainland China)"),
-            selected = (source == "auto" && AppPrefs.resolvedUpdateSource == "gitee") || source == "gitee",
-            onClick = {
-                source = "gitee"
-                AppPrefs.updateUpdateSource("gitee")
-            }
-        )
-        Spacer(Modifier.height(8.dp))
-        SourceRow(
-            title = tr("GitHub（海外用户）", "GitHub (outside China)"),
-            selected = (source == "auto" && AppPrefs.resolvedUpdateSource == "github") || source == "github",
-            onClick = {
-                source = "github"
-                AppPrefs.updateUpdateSource("github")
-            }
-        )
-        Hint(
-            tr(
-                "没得选的时候默认就是 Gitee。只有系统语言不是中文、时区也不在东八区（明显在海外）才默认改用 GitHub；" +
-                    "环境判断不出来一律按 Gitee。选中的源连不上会自动换另一个再试，换的时候界面上会说明。",
-                "Default is Gitee. GitHub is only picked when the system language is not Chinese and the time zone is " +
-                    "outside UTC+8; anything unclear falls back to Gitee. If the chosen source fails, the other one is " +
-                    "tried and the dialog says so."
-            )
-        )
-
-        Spacer(Modifier.height(18.dp))
-        DividerLine()
-        Spacer(Modifier.height(14.dp))
-
-        SettingLabel(tr("版本与更新", "Version"))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    tr("当前版本", "Current version") + " v" + BuildConfig.VERSION_NAME,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface
+            Spacer(Modifier.height(10.dp))
+            CardHint(
+                tr(
+                    "切换后立即生效，不用重启；更新弹窗、首页文案也会一起换。",
+                    "Applies immediately, no restart; the home screen and update dialogs switch too."
                 )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    tr(
-                        "查到的更新来自上面的更新源；装新版直接覆盖，不用卸载。",
-                        "Updates come from the source above; new builds install over the old one."
-                    ),
-                    fontSize = 10.5.sp,
-                    lineHeight = 15.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            TextButton(onClick = onCheckUpdate) {
-                Text(tr("检查更新", "Check"), fontSize = 13.5.sp)
-            }
+            )
         }
 
-        Spacer(Modifier.height(18.dp))
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                .clickable { onOpenAbout() }
-                .padding(horizontal = 16.dp, vertical = 15.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        CardGap(10)
+        SoftCard {
+            CardEyebrow(tr("外观", "Appearance"))
+            Spacer(Modifier.height(11.dp))
+            Segmented(
+                options = listOf(
+                    tr("跟随系统", "System"),
+                    tr("浅色", "Light"),
+                    tr("深色", "Dark")
+                ),
+                selected = when (theme) {
+                    "light" -> 1
+                    "dark" -> 2
+                    else -> 0
+                },
+                onSelect = {
+                    theme = when (it) {
+                        1 -> "light"
+                        2 -> "dark"
+                        else -> "system"
+                    }
+                    AppPrefs.updateTheme(theme)
+                }
+            )
+            Spacer(Modifier.height(10.dp))
+            CardHint(
+                tr(
+                    "选「跟随系统」时，会随手机的深色模式自动切换。",
+                    "With “System”, the app follows the phone's dark mode automatically."
+                )
+            )
+        }
+
+        CardGap(10)
+        SoftCard {
+            CardEyebrow(tr("悬浮球", "Floating ball"))
+            Spacer(Modifier.height(10.dp))
+            ToggleRow(
+                title = tr("显示悬浮球", "Show floating ball"),
+                desc = tr(
+                    "只依赖悬浮窗权限，不需要先开无障碍；关掉时正在跑的循环会一起停。",
+                    "Needs only the overlay permission, not accessibility. Turning it off also stops the loop."
+                ),
+                checked = ballVisible,
+                onChecked = { onToggleBall() }
+            )
+        }
+
+        CardGap(10)
+        SoftCard {
+            CardEyebrow(tr("运行状态", "While running"))
+            Spacer(Modifier.height(10.dp))
+            ToggleRow(
+                title = tr("息屏时自动暂停", "Pause when the screen turns off"),
+                desc = tr(
+                    "黑屏时滑也没意义，还会白耗电。关掉后息屏也继续按节奏滑。",
+                    "Swiping with the screen off is pointless and drains battery. Turn off to keep going."
+                ),
+                checked = pauseOff,
+                onChecked = {
+                    pauseOff = it
+                    AppPrefs.updatePauseOnScreenOff(it)
+                }
+            )
+        }
+
+        CardGap(10)
+        SoftCard {
+            CardEyebrow(tr("滑动节奏", "Swipe pace"))
+            Spacer(Modifier.height(10.dp))
+            PaceRow(
+                summary = gapSummary(),
+                onClick = onOpenGap
+            )
+            Spacer(Modifier.height(10.dp))
+            CardHint(
+                tr(
+                    "点开可以换成固定秒数，或者在区间里随机。正在自动滑的时候改，下一次就按新节奏走。",
+                    "Tap to switch between a fixed interval and a random range. Changes apply from the next swipe."
+                )
+            )
+        }
+
+        CardGap(10)
+        SoftCard {
+            CardEyebrow(tr("更新", "Updates"))
+            Spacer(Modifier.height(11.dp))
+            Segmented(
+                options = listOf(
+                    tr("自动检查（启动时）", "Auto (on launch)"),
+                    tr("手动检查", "Manual")
+                ),
+                selected = if (autoCheck) 0 else 1,
+                onSelect = {
+                    autoCheck = it == 0
+                    AppPrefs.updateAutoCheck(autoCheck)
+                }
+            )
+            Spacer(Modifier.height(9.dp))
+            CardHint(
+                tr(
+                    "自动：每次启动在后台静默查一次，没网就不响。手动：只有点「检查更新」才联网。",
+                    "Auto: one silent check per launch, skipped when offline. Manual: network only when you tap “Check”."
+                )
+            )
+
+            Spacer(Modifier.height(14.dp))
+            ThinLine()
+            Spacer(Modifier.height(13.dp))
             Text(
-                tr("关于与开源信息", "About & open source"),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
+                tr("更新源", "Update source"),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
             )
-            Text("›", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(9.dp))
+            SourceRow(
+                title = tr("Gitee（建议中国大陆用户）", "Gitee (recommended in mainland China)"),
+                selected = (source == "auto" && AppPrefs.resolvedUpdateSource == "gitee") || source == "gitee",
+                onClick = {
+                    source = "gitee"
+                    AppPrefs.updateUpdateSource("gitee")
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            SourceRow(
+                title = tr("GitHub（海外用户）", "GitHub (outside China)"),
+                selected = (source == "auto" && AppPrefs.resolvedUpdateSource == "github") || source == "github",
+                onClick = {
+                    source = "github"
+                    AppPrefs.updateUpdateSource("github")
+                }
+            )
+            Spacer(Modifier.height(10.dp))
+            CardHint(
+                tr(
+                    "默认就是 Gitee；只有语言不是中文、时区也不在东八区才用 GitHub。选中的源连不上会自动换另一个再试，换的时候界面上会说明。",
+                    "Gitee is the default; GitHub is only picked when the language is not Chinese and the time zone is outside UTC+8. If the chosen source fails, the other is tried and the dialog says so."
+                )
+            )
+
+            Spacer(Modifier.height(14.dp))
+            ThinLine()
+            Spacer(Modifier.height(13.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        tr("当前版本", "Current version") + " v" + BuildConfig.VERSION_NAME,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    CardHint(
+                        tr(
+                            "装新版直接覆盖，不用卸载。",
+                            "New builds install over the old one."
+                        )
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                GhostButton(text = tr("检查更新", "Check"), onClick = onCheckUpdate, color = BrandBlue)
+            }
         }
 
-        Spacer(Modifier.height(18.dp))
-        SettingLabel(tr("日志", "Logs"))
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                .clickable { onOpenLogs() }
-                .padding(horizontal = 16.dp, vertical = 15.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    tr("查看日志", "View logs"),
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    tr(
-                        "本次启动与 365 天内的记录；可复制、存 TXT、按范围删除。",
-                        "This launch and the last 365 days — copy, save TXT, or clear a range."
-                    ),
-                    fontSize = 10.5.sp,
-                    lineHeight = 15.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Text("›", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Hint(
-            tr(
-                "日志只写在本机：不联网、不上传，也不申请存储权限。",
-                "Logs stay on this device: no network, no upload, no storage permission."
+        CardGap(10)
+        SoftCard {
+            CardRow(
+                title = tr("关于与开源信息", "About & open source"),
+                subtitle = tr("协议、署名、权限与第三方组件", "Licence, credits, permissions, components"),
+                onClick = onOpenAbout
             )
-        )
+            Spacer(Modifier.height(12.dp))
+            ThinLine()
+            Spacer(Modifier.height(12.dp))
+            CardRow(
+                title = tr("查看日志", "View logs"),
+                subtitle = tr(
+                    "本次启动与 365 天内的记录；可复制、存 TXT、按范围删除。",
+                    "This launch and the last 365 days — copy, save TXT, or clear a range."
+                ),
+                onClick = onOpenLogs
+            )
+            Spacer(Modifier.height(10.dp))
+            CardHint(
+                tr(
+                    "日志只写在本机：不联网、不上传，也不申请存储权限。",
+                    "Logs stay on this device: no network, no upload, no storage permission."
+                )
+            )
+        }
     }
 }
 
@@ -451,107 +449,108 @@ private fun AboutPage() {
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 28.dp)
+            .padding(horizontal = 18.dp)
+            .padding(top = 4.dp, bottom = 28.dp)
     ) {
-
-        SettingLabel(tr("这个应用是什么", "What this app is"))
-        Text(
-            tr(
-                "一个只做一件事的小工具：按你设定的节奏（默认 2–30 秒随机），用无障碍手势替你从下往上滑一次；" +
-                    "悬浮球点一下开始、再点一下停。它不读屏幕内容、不模拟点击按钮、不上传任何东西，" +
-                    "唯一的联网是检查更新。",
-                "One small tool that does one thing: at the pace you set (2–30 s at random by default) it performs " +
-                    "a swipe-up gesture for you. Tap the floating ball to start, tap again to stop. It does not read " +
-                    "the screen, does not tap buttons, and uploads nothing; the only network use is the update check."
-            ),
-            fontSize = 12.5.sp,
-            lineHeight = 20.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(Modifier.height(18.dp))
-        DividerLine()
-        Spacer(Modifier.height(14.dp))
-
-        SettingLabel(tr("署名", "Credits"))
-        CreditLine(tr("指导作者", "Advisor"), tr("项目创作时为初中生", "Was a junior high school student when this project was created"))
-        CreditLine(tr("开发", "Developed by"), "豆包工作任务 × DeepSeek-V4.1-Flash")
-        CreditLine(tr("模型", "Main model"), "DeepSeek-V4.1-Flash")
-
-        Spacer(Modifier.height(18.dp))
-        DividerLine()
-        Spacer(Modifier.height(14.dp))
-
-        SettingLabel(tr("开源协议", "License"))
-        Text(
-            "GNU AGPL-3.0-or-later",
-            fontSize = 13.5.sp,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Hint(
-            tr(
-                "允许商用与二次开发，但必须保留上面的署名、在程序里标注原项目地址；改过的版本要注明「非原作者发布」。" +
-                    "另附 AGPL-3.0 第 7 条 (b) 项附加条款，详见仓库里的 ADDITIONAL-TERMS.md。",
-                "Commercial use and forks are allowed, but the credits above must stay, the original project URL " +
-                    "must be visible in the app, and modified builds must say they are modified. Additional terms " +
-                    "under AGPL-3.0 §7(b) are in ADDITIONAL-TERMS.md."
+        SoftCard {
+            CardEyebrow(tr("这个应用是什么", "What this app is"))
+            Spacer(Modifier.height(10.dp))
+            Text(
+                tr(
+                    "一个只做一件事的小工具：按你设定的节奏（默认 2–30 秒随机），用无障碍手势替你从下往上滑一次；" +
+                        "悬浮球点一下开始、再点一下停。它不读屏幕内容、不模拟点击按钮、不上传任何东西，" +
+                        "唯一的联网是检查更新。",
+                    "One small tool that does one thing: at the pace you set (2–30 s at random by default) it performs " +
+                        "a swipe-up gesture for you. Tap the floating ball to start, tap again to stop. It does not read " +
+                        "the screen, does not tap buttons, and uploads nothing; the only network use is the update check."
+                ),
+                fontSize = 12.5.sp,
+                lineHeight = 20.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        )
-
-        Spacer(Modifier.height(12.dp))
-        Text(
-            tr("开源仓库", "Repositories"),
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        LinkRow("GitHub", REPO_GITHUB) { if (!openUrlInBrowser(ctx, REPO_GITHUB)) fail(REPO_GITHUB) }
-        LinkRow(tr("Gitee（国内镜像）", "Gitee (China mirror)"), REPO_GITEE) {
-            if (!openUrlInBrowser(ctx, REPO_GITEE)) fail(REPO_GITEE)
         }
 
-        Spacer(Modifier.height(18.dp))
-        DividerLine()
-        Spacer(Modifier.height(14.dp))
+        CardGap(10)
+        SoftCard {
+            CardEyebrow(tr("署名", "Credits"))
+            Spacer(Modifier.height(10.dp))
+            CreditLine(tr("指导作者", "Advisor"), tr("项目创作时为初中生", "Was a junior high school student when this project was created"))
+            CreditLine(tr("开发", "Developed by"), "豆包工作任务 × DeepSeek-V4.1-Flash")
+            CreditLine(tr("模型", "Main model"), "DeepSeek-V4.1-Flash")
+        }
 
-        SettingLabel(tr("权限", "Permissions"))
-        Hint(
-            tr(
-                "无障碍服务：只用来画一条向上的滑动路径，不读屏幕、不点按钮。\n" +
-                    "悬浮窗：只为把小球画在别的应用上面，不截屏、不录屏。\n" +
-                    "网络：只在检查更新时读公开版本号；下载安装包只从 Gitee / GitHub 的官方发布地址。",
-                "Accessibility: only draws an upward swipe path; it never reads the screen or taps buttons.\n" +
-                    "Overlay: only draws the ball above other apps; no screenshots, no screen recording.\n" +
-                    "Network: reads a public version number during update checks only; downloads come only from " +
-                    "official Gitee / GitHub release URLs."
+        CardGap(10)
+        SoftCard {
+            CardEyebrow(tr("开源协议", "License"))
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "GNU AGPL-3.0-or-later",
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
             )
-        )
-
-        Spacer(Modifier.height(18.dp))
-        DividerLine()
-        Spacer(Modifier.height(14.dp))
-
-        SettingLabel(tr("第三方组件", "Third-party components"))
-        Hint(
-            tr(
-                "AndroidX、Jetpack Compose、Kotlin 标准库，均为 Apache License 2.0。" +
-                    "没有广告、统计、崩溃上报 SDK，也没有原生库。完整清单见 NOTICE.md。",
-                "AndroidX, Jetpack Compose and the Kotlin standard library, all Apache License 2.0. " +
-                    "No ads, analytics or crash-reporting SDKs, and no native libraries. Full list in NOTICE.md."
+            Spacer(Modifier.height(7.dp))
+            CardHint(
+                tr(
+                    "允许商用与二次开发，但必须保留上面的署名、在程序里标注原项目地址；改过的版本要注明「非原作者发布」。" +
+                        "另附 AGPL-3.0 第 7 条 (b) 项附加条款，详见仓库里的 ADDITIONAL-TERMS.md。",
+                    "Commercial use and forks are allowed, but the credits above must stay, the original project URL " +
+                        "must be visible in the app, and modified builds must say they are modified. Additional terms " +
+                        "under AGPL-3.0 §7(b) are in ADDITIONAL-TERMS.md."
+                )
             )
-        )
+            Spacer(Modifier.height(14.dp))
+            ThinLine()
+            Spacer(Modifier.height(12.dp))
+            CardEyebrow(tr("开源仓库", "Repositories"))
+            Spacer(Modifier.height(6.dp))
+            LinkRow("GitHub", REPO_GITHUB) { if (!openUrlInBrowser(ctx, REPO_GITHUB)) fail(REPO_GITHUB) }
+            LinkRow(tr("Gitee（国内镜像）", "Gitee (China mirror)"), REPO_GITEE) {
+                if (!openUrlInBrowser(ctx, REPO_GITEE)) fail(REPO_GITEE)
+            }
+        }
 
-        Spacer(Modifier.height(18.dp))
-        DividerLine()
-        Spacer(Modifier.height(14.dp))
+        CardGap(10)
+        SoftCard {
+            CardEyebrow(tr("权限", "Permissions"))
+            Spacer(Modifier.height(9.dp))
+            CardHint(
+                tr(
+                    "无障碍服务：只用来画一条向上的滑动路径，不读屏幕、不点按钮。\n" +
+                        "悬浮窗：只为把小球画在别的应用上面，不截屏、不录屏。\n" +
+                        "网络：只在检查更新时读公开版本号；安装包只从 Gitee / GitHub 的官方发布地址下载。",
+                    "Accessibility: only draws an upward swipe path; it never reads the screen or taps buttons.\n" +
+                        "Overlay: only draws the ball above other apps; no screenshots, no screen recording.\n" +
+                        "Network: reads a public version number during update checks only; downloads come only from " +
+                        "official Gitee / GitHub release URLs."
+                )
+            )
+        }
+
+        CardGap(10)
+        SoftCard {
+            CardEyebrow(tr("第三方组件", "Third-party components"))
+            Spacer(Modifier.height(9.dp))
+            CardHint(
+                tr(
+                    "AndroidX、Jetpack Compose、Kotlin 标准库，均为 Apache License 2.0。" +
+                        "没有广告、统计、崩溃上报 SDK，也没有原生库。完整清单见 NOTICE.md。",
+                    "AndroidX, Jetpack Compose and the Kotlin standard library, all Apache License 2.0. " +
+                        "No ads, analytics or crash-reporting SDKs, and no native libraries. Full list in NOTICE.md."
+                )
+            )
+        }
+
+        CardGap(10)
         ThanksBlock()
 
-        Spacer(Modifier.height(16.dp))
+        CardGap(14)
         Text(
             tr("版本 v", "Version v") + BuildConfig.VERSION_NAME,
-            fontSize = 11.5.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
 }
@@ -850,31 +849,30 @@ private fun ToggleRow(
 /** 滑动节奏一行：左边标题，右边当前摘要 + 箭头，点一下进节奏对话框 */
 @Composable
 private fun PaceRow(summary: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant, shape)
+            .clip(RoundedCornerShape(14.dp))
+            .background(BrandBlue.copy(alpha = 0.06f))
             .clickable { onClick() }
             .padding(horizontal = 14.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            tr("每一次间隔", "Interval"),
-            fontSize = 13.5.sp,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            summary,
-            fontSize = 12.5.sp,
-            color = BrandBlue
-        )
-        Text(
-            "  ›",
-            fontSize = 15.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                tr("每一次间隔", "Interval"),
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                summary,
+                fontSize = 12.sp,
+                color = BrandBlue
+            )
+        }
+        Text("›", fontSize = 16.sp, color = BrandBlue.copy(alpha = 0.7f))
     }
 }
 

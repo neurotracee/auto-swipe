@@ -135,7 +135,7 @@ object AppPrefs {
 
     /** 秒数的合法范围：1 秒到 1 小时。太快手指还没落稳，再慢就没意义了 */
     const val MIN_GAP_SEC = 1
-    const val MAX_GAP_SEC = 3600
+    const val MAX_GAP_SEC = 86400
 
     fun updateTheme(v: String) {
         themeMode = if (v == "light" || v == "dark") v else "system"
