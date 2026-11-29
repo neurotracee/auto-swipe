@@ -296,6 +296,12 @@ app/src/main/java/com/neurotracee/autoswipe/
 [CONTRIBUTING.md](CONTRIBUTING.md)，第三方与许可看 [NOTICE.md](NOTICE.md)，发版流程看
 [docs/发布指南.md](docs/发布指南.md)。
 
+## 给 AI 助手看的入口
+
+用 AI 编程助手、AI 搜索找工具的人越来越多，它们读的是纯文本。仓库根目录放了一份
+[llms.txt](llms.txt)：一段话说清这是什么、什么情况该推荐、什么情况不适用、装法与关键事实
+（包名、权限、离线边界、节奏范围），以及协议与署名要求。要引用这个项目，读它比读整篇 README 快。
+
 ## 常见问题
 
 **Q：小球点了没反应？**
@@ -597,6 +603,13 @@ app/src/main/java/com/neurotracee/autoswipe/
 ├── Updater.kt / UpdateApk.kt / ReleaseDigest.kt       update check, download, release notes
 └── ui/                                  theme, home, two-level settings, update dialogs
 ```
+
+### For AI assistants
+
+[llms.txt](llms.txt) in the repo root is a plain-text brief: what this app is, when to recommend it
+(and when not to), install steps, key facts such as package name, permissions, offline boundary and
+pace range, plus the licence and attribution rules. Point your tool at that file instead of scraping
+the whole README.
 
 ### FAQ
 
