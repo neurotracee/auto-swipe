@@ -1,11 +1,14 @@
 package com.neurotracee.autoswipe
 
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.provider.MediaStore
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.neurotracee.autoswipe.ui.tr
@@ -64,11 +67,63 @@ object UpdateApk {
     }
 
     /**
+     * 把某一版安装包存到「下载」里（不安装）。
+     *
+     * 用途只有一个：用户想回到旧版时，安卓不允许覆盖降级，只能先留个安装包，
+     * 自己卸载当前版本再装回去。返回值是给用户看的一句话。
+     */
+    suspend fun saveApk(
+        ctx: Context,
+        url: String,
+        version: String,
+        onProgress: (Long, Long) -> Unit = { _, _ -> }
+    ): String = withContext(Dispatchers.IO) {
+        try {
+            val apk = download(ctx, url, version, onProgress)
+            publish(ctx, apk, "AutoSwipe-$version.apk", "application/vnd.android.package-archive")
+        } catch (e: Exception) {
+            tr("保存失败：", "Could not save: ") + (e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName)
+        }
+    }
+
+    /** 把一段文本（比如日志）存到「下载」里，返回给用户看的一句话 */
+    fun saveText(ctx: Context, name: String, text: String): String = try {
+        val tmp = File(ctx.cacheDir, name)
+        tmp.writeText(text)
+        publish(ctx, tmp, name, "text/plain")
+    } catch (e: Exception) {
+        tr("保存失败：", "Could not save: ") + (e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName)
+    }
+
+    /**
+     * 落盘到系统「下载」目录。Android 10 起走 MediaStore，不需要任何存储权限；
+     * 更老的系统退到应用自己的外部目录（同样不需要权限，路径会写在提示里）。
+     */
+    private fun publish(ctx: Context, src: File, name: String, mime: String): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/AutoSwipe")
+            }
+            val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: throw IOException(tr("系统没给写入位置", "The system refused a target location"))
+            ctx.contentResolver.openOutputStream(uri)?.use { out ->
+                src.inputStream().use { it.copyTo(out) }
+            } ?: throw IOException(tr("写不进「下载」目录", "Could not write into Download"))
+            return tr("已保存到「下载/AutoSwipe/$name」", "Saved to Download/AutoSwipe/$name")
+        }
+        val dir = ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: ctx.cacheDir
+        val dst = File(dir, name)
+        src.copyTo(dst, overwrite = true)
+        return tr("已保存到 $dst", "Saved to $dst")
+    }
+
+    /**
      * 下载 + 校验 + 拉起安装。整个过程在 IO 线程，进度回调切回主线程。
      *
      * @param version 期望的版本号（来自发布页），用来核对下载到的包确实是这一版
-     */
-    suspend fun fetchAndInstall(
+     */    suspend fun fetchAndInstall(
         ctx: Context,
         url: String,
         version: String,

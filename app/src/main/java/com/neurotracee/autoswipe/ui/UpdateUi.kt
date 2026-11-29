@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,6 +62,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.neurotracee.autoswipe.BuildConfig
 import com.neurotracee.autoswipe.AppPrefs
+import com.neurotracee.autoswipe.LogBook
 import com.neurotracee.autoswipe.ReleaseDigest
 import com.neurotracee.autoswipe.UpdateApk
 import com.neurotracee.autoswipe.Updater
@@ -200,6 +203,7 @@ fun ManualUpdateDialog(onClose: () -> Unit) {
 @Composable
 private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     val strong = r.strong
     val accent = if (strong) DangerRed else BrandBlue
     val dig = r.digest?.pick(false)
@@ -246,7 +250,7 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
                         tr("不更新也能照常用，只是新版顺手修了几个小毛病，用起来更稳。\n\n", "You can keep using the old build; the new one just smooths a few rough edges.\n\n") +
                             tr("下次打开还会再提醒一次，到时候想换也来得及。", "You'll be reminded once next launch, so there's still time to switch.")
                     hasDigest ->
-                        tr("当前是 v", "You are on v") + r.current + tr("。下面是最近几版的说明，可以左右滑动翻看；翻到哪一版就下哪一版。", "; the notes for the latest few versions are below — swipe sideways, and whichever page you stop on is the one that installs.")
+                        tr("当前是 v", "You are on v") + r.current + tr("。下面是最近几版的说明，可以左右滑动翻看；说明只是说明，点「立即更新」装的永远是最新版 v" + r.latest + "。", "; the notes for the latest few versions are below — swipe through them if you like, but “Update now” always installs the latest v" + r.latest + ".")
                     strong ->
                         tr("当前是 v", "You are on v") + r.current + tr("。这一版修了一直在影响使用的问题，强烈建议尽快换上——", "; this build fixes problems that were affecting normal use, so updating soon is worth it —") +
                             tr("更新只要一分钟，原来的设置和用法都不变。", " it takes a minute and your settings stay as they are.")
@@ -269,11 +273,26 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             SoftCard(tint = accent.copy(alpha = 0.06f), stroke = accent.copy(alpha = 0.20f)) {
                 UpdateActionBlock(
-                    entry = curEntry,
+                    latest = entries.first(),
+                    viewing = curEntry,
                     installed = r.current,
                     accent = accent,
-                    onOpenBrowser = { openUrlInBrowser(ctx, curEntry.url) },
-                    onCopyLink = { copyLink(ctx, curEntry.url) }
+                    onOpenBrowser = { openUrlInBrowser(ctx, entries.first().url) },
+                    onCopyLink = { copyLink(ctx, entries.first().url) },
+                    onSaveApk = {
+                        scope.launch {
+                            val msg = UpdateApk.saveApk(ctx, curEntry.url, curEntry.version)
+                            Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                        }
+                    },
+                    onSaveLog = {
+                        val msg = UpdateApk.saveText(
+                            ctx,
+                            "AutoSwipe-log-" + curEntry.version + ".txt",
+                            LogBook.readAll(ctx)
+                        )
+                        Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                    }
                 )
             }
         }
@@ -362,28 +381,32 @@ private fun SourceNote(r: Updater.Result) {
  * 「立即更新」这一块：应用内下载 + 交给系统安装器。
  * 启动自动检查与设置里的手动检查共用，保证两处行为一字不差。
  *
- * 下载的是 [entry] 那一版——用户把说明翻到哪一版，这里就下哪一版。
- * 如果翻到的是比自己已装版本更旧的一版，[downgrade] 为真：安卓不允许覆盖降级，
- * 这里只提示原因，把「用浏览器下载」留作唯一出路，不假装能装。
+ * 铁律：这里永远只下 [latest]——不管用户把说明翻到哪一版。
+ * 旧版页面只用来读说明；真要回到旧版，安卓不允许覆盖降级，
+ * 所以只提供「保存这一版安装包 / 保存日志」，让用户先备好再自己卸载重装。
  */
 @Composable
 private fun UpdateActionBlock(
-    entry: Updater.Entry,
+    latest: Updater.Entry,
+    viewing: Updater.Entry,
     installed: String,
     accent: Color,
     onOpenBrowser: () -> Unit,
     onCopyLink: () -> Unit,
+    onSaveApk: () -> Unit,
+    onSaveLog: () -> Unit,
     onDone: () -> Unit = {}
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    val version = entry.version
-    val downgrade = remember(version, installed) {
-        val a = Updater.ver(version)
+    val version = latest.version
+    val viewingOlder = remember(viewing.version, installed) {
+        val a = Updater.ver(viewing.version)
         val b = Updater.ver(installed)
         a != null && b != null && Updater.cmp(a, b) < 0
     }
+    val onOtherPage = viewing.version != latest.version
 
     var downloading by remember(version) { mutableStateOf(false) }
     var percent by remember(version) { mutableStateOf(0) }
@@ -400,7 +423,7 @@ private fun UpdateActionBlock(
         scope.launch {
             val f = UpdateApk.fetchAndInstall(
                 ctx = ctx,
-                url = entry.url,
+                url = latest.url,
                 version = version
             ) { done, total ->
                 percent = if (total > 0) ((done * 100) / total).toInt().coerceIn(0, 100) else 0
@@ -434,7 +457,6 @@ private fun UpdateActionBlock(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val obs = LifecycleEventObserver { _, event ->
-            // 用户去系统设置开了「安装应用」再回来：不用再点一次
             if (event == Lifecycle.Event.ON_RESUME && needPerm && UpdateApk.canInstall(ctx)) {
                 needPerm = false
             }
@@ -446,29 +468,32 @@ private fun UpdateActionBlock(
     Column(Modifier.fillMaxWidth()) {
         Text(
             when {
-                downgrade -> tr(
-                    "这一版（v$version）比你正在用的 v$installed 更旧。安卓不允许覆盖降级，应用内装不上；" +
-                        "确实要用旧版，只能用「用浏览器下载」拿到安装包，先卸载当前版本再装（设置会一起清掉）。",
-                    "This build (v$version) is older than the v$installed you have. Android refuses in-app downgrades; " +
-                        "if you really need it, use “Browser download”, uninstall the current version, then install (settings are lost)."
-                )
-                downloading -> tr("正在下载 v", "Downloading v") + version + "… $percent%" + tr("（不用离开这个页面，下完直接弹出安装）", " (stay here; the installer opens when it finishes)")
+                downloading -> tr("正在下载最新版 v", "Downloading the latest v") + version + "… $percent%" + tr("（不用离开这个页面，下完直接弹出安装）", " (stay here; the installer opens when it finishes)")
                 needPerm -> tr("安装包已经下好了，但系统还没允许本应用「安装应用」。点「继续安装」会带你去开那个开关，开完回来再点一次就好。", "The APK is downloaded, but the system has not allowed this app to install packages. “Continue” takes you to that switch; come back and tap it again.")
                 started -> tr("已经打开系统安装界面。装完覆盖旧版即可，不用先卸载。", "The system installer is open. Install over the old version; no need to uninstall first.")
                 error.isNotBlank() -> error
                 else -> tr(
-                    "点「立即更新」直接在这里下载并安装 v$version，不用经过浏览器，也不用自己去文件夹里找文件。",
-                    "Tap “Update now” to download and install v$version right here — no browser, no hunting for files."
+                    "点「立即更新」直接在这里下载并安装最新版 v$version，不用经过浏览器，也不用自己去文件夹里找文件。",
+                    "Tap “Update now” to download and install the latest v$version right here — no browser, no hunting for files."
                 )
             },
             fontSize = 11.5.sp,
             lineHeight = 18.sp,
-            color = when {
-                downgrade -> MaterialTheme.colorScheme.onSurfaceVariant
-                error.isNotBlank() && !downloading -> DangerRed
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            }
+            color = if (error.isNotBlank() && !downloading) DangerRed else MaterialTheme.colorScheme.onSurfaceVariant
         )
+
+        if (onOtherPage) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                tr(
+                    "你正在看 v${viewing.version} 的说明；这一页只是说明，「立即更新」装的始终是最新版 v$version。",
+                    "You are reading the notes for v${viewing.version}; they are notes only — “Update now” always installs the latest v$version."
+                ),
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
+                color = accent
+            )
+        }
 
         if (downloading) {
             Spacer(Modifier.height(8.dp))
@@ -479,10 +504,10 @@ private fun UpdateActionBlock(
             )
         }
 
-        Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Button(
-                enabled = !downloading && !downgrade,
+                enabled = !downloading,
                 onClick = {
                     when {
                         needPerm && UpdateApk.canInstall(ctx) -> resume()
@@ -499,25 +524,56 @@ private fun UpdateActionBlock(
                     }
                 },
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accent)
+                colors = ButtonDefaults.buttonColors(containerColor = accent),
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
                     when {
-                        downgrade -> tr("不能直接降级", "Downgrade blocked")
                         downloading -> tr("下载中 $percent%", "Downloading $percent%")
                         needPerm -> tr("继续安装", "Continue")
                         apk != null -> tr("继续安装", "Continue")
                         error.isNotBlank() -> tr("重试", "Retry")
-                        else -> tr("立即更新", "Update now")
+                        else -> tr("立即更新到 v$version", "Update to v$version")
                     },
                     fontSize = 12.5.sp
                 )
             }
-            TextButton(enabled = !downloading, onClick = onOpenBrowser) {
-                Text(tr("用浏览器下载", "Browser download"), fontSize = 12.sp)
-            }
+            Spacer(Modifier.width(6.dp))
             TextButton(onClick = onCopyLink) {
-                Text(tr("复制链接", "Copy link"), fontSize = 12.sp)
+                Text(tr("复制链接", "Copy link"), fontSize = 11.5.sp)
+            }
+        }
+
+        if (viewingOlder) {
+            Spacer(Modifier.height(10.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                tr(
+                    "想回到 v${viewing.version}？安卓不允许覆盖降级，只能用安装包自己重装：先保存这一版的安装包（需要的话顺手存一份日志），再卸载本应用，然后装上保存好的包。卸载会把设置和日志一起清掉。",
+                    "Want to go back to v${viewing.version}? Android does not allow in-place downgrades: save this build's APK (and a copy of the logs if you need them), uninstall the app, then install the saved file. Uninstalling clears settings and logs."
+                ),
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = onSaveApk,
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) { Text(tr("保存 v${viewing.version} 安装包", "Save v${viewing.version} APK"), fontSize = 11.5.sp) }
+                OutlinedButton(
+                    onClick = onSaveLog,
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) { Text(tr("保存日志", "Save logs"), fontSize = 11.5.sp) }
             }
         }
 
@@ -674,13 +730,13 @@ private fun VersionPager(
         Text(
             if (state.currentPage == 0)
                 tr(
-                    "下载和安装用的就是你正在看的这一版：v${cur.version}（最新）。",
-                    "Downloading uses the page you are on: v${cur.version} (the newest)."
+                    "这一页就是最新版 v${cur.version}，点「立即更新」下的是它。",
+                    "This page is the latest v${cur.version}; “Update now” installs it."
                 )
             else
                 tr(
-                    "下载和安装跟着你翻到的这一页走：现在停在 v${cur.version}，点「立即更新」下的就是它。",
-                    "Downloading follows the page you are on: v${cur.version} right now — that is what “Update now” installs."
+                    "这只是 v${cur.version} 的旧说明；「立即更新」不会下这一版，永远装最新版。",
+                    "These are the notes for v${cur.version}; “Update now” never installs this one — always the latest."
                 ),
             fontSize = 10.5.sp,
             lineHeight = 15.sp,
