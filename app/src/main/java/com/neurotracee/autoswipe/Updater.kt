@@ -103,7 +103,7 @@ object Updater {
         val fallbackFrom: String = "",
         /**
          * 最新的若干版（按版本号从高到低，最多 [MAX_HISTORY] 条）。
-         * 第 0 条永远是最新版——下载和安装只认它；其余条目只用来翻阅说明。
+         * 第 0 条永远是最新版；弹窗里翻到哪一条，下载就下哪一条。
          */
         val history: List<Entry> = emptyList()
     )
@@ -221,21 +221,27 @@ object Updater {
             // 一条发布里可能有多个安装包，取版本号最高的那个当这一版的下载地址
             var entryVer: IntArray? = null
             var entryUrl = page
+            // 安装包名里没写版本（Gitee 常把文件存成 app-release.apk）时留个兜底地址，
+            // 版本号改从 tag 取，不至于整条发布被丢掉
+            var apkUrl: String? = null
             for (j in 0 until assets.length()) {
                 val a = assets.optJSONObject(j) ?: continue
                 val name = a.optString("name")
                 if (!name.lowercase().endsWith(ASSET_SUFFIX)) continue
-                val v = ver(name) ?: continue
                 val raw = a.optString("browser_download_url")
                 val url = if (allowedDownload(raw)) raw else page
+                if (apkUrl == null) apkUrl = url
+                val v = ver(name) ?: continue
                 val old = entryVer
                 if (old == null || cmp(v, old) > 0) {
                     entryVer = v
                     entryUrl = url
                 }
             }
-            val vv = entryVer ?: continue
-            entries.add(Entry(fmt(vv), entryUrl, page, strong, date, ReleaseDigest.of(body)))
+            // 版本号优先取安装包名里的；取不到就用这条发布自己的 tag（v1.1.2.0 → 1.1.2.0）
+            val vv = entryVer ?: ver(rel.optString("tag_name")) ?: continue
+            val dl = if (entryVer != null) entryUrl else (apkUrl ?: page)
+            entries.add(Entry(fmt(vv), dl, page, strong, date, ReleaseDigest.of(body)))
         }
 
         // 按版本号从高到低，同版本只留一条，最多留 MAX_HISTORY 条
