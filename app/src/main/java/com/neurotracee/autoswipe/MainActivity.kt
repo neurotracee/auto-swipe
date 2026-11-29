@@ -223,7 +223,8 @@ private fun AppRoot() {
         }
     }
 
-    AutoUpdateGate()
+    // 首次引导还没选完就先不查更新，免得两个弹窗叠在一起
+    if (!showGap) AutoUpdateGate()
 
     if (showSettings) {
         SettingsDialog(
