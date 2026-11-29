@@ -1,4 +1,6 @@
-# 自动翻页
+# AutoSwipe · 自动滑屏器
+
+> 安卓无障碍自动上滑工具 · Android accessibility-based auto swipe
 
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](https://github.com/neurotracee/auto-swipe/blob/main/LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/neurotracee/auto-swipe?label=latest)](https://github.com/neurotracee/auto-swipe/releases/latest)
@@ -9,7 +11,7 @@
 **中文** | [English](#english)
 
 <p align="center">
-  <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动翻页：2–30 秒随机间隔的安卓上滑工具">
+  <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器：2–30 秒随机间隔的安卓上滑工具">
 </p>
 
 <p align="center"><sub>安卓端：首页、设置、关于与开源信息</sub></p>
@@ -65,10 +67,10 @@
 
 1. 下载后点开安装；系统提示「未知来源」时允许即可，**装新版本直接覆盖，不用先卸载**。
 2. 打开应用，按首页两行权限依次打开：
-   - **无障碍**：设置 → 无障碍 → 已安装的服务 → 自动翻页 → 开启。
+   - **无障碍**：设置 → 无障碍 → 已安装的服务 → 自动滑屏器 → 开启。
      Android 13 及以上，侧载应用的开关默认是灰的：先到
      「应用信息 → 右上角菜单 → 允许受限设置」，再回来开启。
-   - **悬浮窗**：设置 → 应用 → 特殊权限 → 悬浮窗 → 自动翻页 → 允许。
+   - **悬浮窗**：设置 → 应用 → 特殊权限 → 悬浮窗 → 自动滑屏器 → 允许。
 3. 回应用点「显示小球」→ 球出现 → 点球上的 ▶ 开始 → 图标变 ⏸，再点一下停。
 
 ## 这个项目是谁做的
@@ -132,7 +134,7 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 - **一并开放源代码**：分发 apk 时提供可构建出该 apk 的完整源码（第 4–6 条）。
 - **网络服务也要给源码**：把修改版做成网站让别人用，必须向这些使用者提供源码获取方式（第 13 条）。
 - **不要加更严的限制**：不能改成「禁止商用」「禁止修改」，那与 AGPL-3.0 冲突，写了也不生效。
-- **换个名字**：程序名「自动翻页」与图标不在授权范围内（第 7 条 (e) 项），fork 请改名换图标。
+- **换个名字**：程序名「自动滑屏器」（曾用名「自动翻页」）与图标不在授权范围内（第 7 条 (e) 项），fork 请改名换图标。
 
 ---
 
@@ -454,7 +456,7 @@ in `LICENSE` or a source comment far from the UI does not count.
 AGPL itself also requires: ship the corresponding source when you distribute an APK (Sections
 4–6); offer source to users if you run a modified version as a network service (Section 13); do
 not add stricter terms such as "no commercial use"; and rename your fork, since the name
-"自动翻页" / "AutoSwipe" and the icon are not licensed (Section 7(e)).
+"自动滑屏器" (formerly "自动翻页") / "AutoSwipe" and the icon are not licensed (Section 7(e)).
 
 ### Permissions — three, each revocable at any time
 

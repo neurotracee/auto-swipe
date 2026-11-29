@@ -32,7 +32,7 @@ import kotlin.random.Random
  * 并且拆成「起步慢 → 中间快 → 收尾缓」三段不同速度（用 willContinue 连续笔画实现，
  * 手指全程不抬起）。漂移幅度被压得很小，纵向始终单调向上，保证一定滑得上去。
  *
- * 生命周期完全由系统管：用户在系统设置里打开「自动翻页」后，系统绑定这个服务；
+ * 生命周期完全由系统管：用户在系统设置里打开「自动滑屏器」后，系统绑定这个服务；
  * 关掉开关或服务被系统回收时，循环、悬浮球、状态一并收干净。
  *
  * 循环本身的开关来自悬浮球：点一下开始，再点一下停止（见 [toggleLoop]）。
@@ -61,7 +61,7 @@ class SwipeAccessibilityService : AccessibilityService() {
         private const val SEG2_SHARE = 0.36f
 
         /**
-         * 系统里「自动翻页」的开关是否真的打开。
+         * 系统里「自动滑屏器」的开关是否真的打开。
          * 不依赖服务实例：应用冷启动、服务还没回调时也能正确显示状态。
          */
         fun isEnabled(ctx: Context): Boolean {

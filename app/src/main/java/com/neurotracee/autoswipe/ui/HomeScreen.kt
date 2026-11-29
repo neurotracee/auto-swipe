@@ -181,7 +181,7 @@ private fun HeroCard(
         Column(Modifier.padding(horizontal = 22.dp, vertical = 24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    tr("自动翻页", "AUTO SWIPE"),
+                    tr("自动滑屏器", "AUTO SWIPE"),
                     fontSize = 11.sp,
                     lineHeight = 16.sp,
                     letterSpacing = 2.4.sp,

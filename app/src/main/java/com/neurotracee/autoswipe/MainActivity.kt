@@ -114,7 +114,7 @@ private fun AppRoot() {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         } catch (e: Exception) {
-            toast(tr("请到系统设置 → 无障碍 中手动开启「自动翻页」", "Please enable “AutoSwipe” in Settings → Accessibility"))
+            toast(tr("请到系统设置 → 无障碍 中手动开启「自动滑屏器」", "Please enable “AutoSwipe” in Settings → Accessibility"))
         }
     }
 
@@ -160,13 +160,13 @@ private fun AppRoot() {
             openAccessibility()
             return
         }
-        LogBook.log("Swipe", "开始自动翻页")
+        LogBook.log("Swipe", "开始自动滑屏")
         svc.start()
         toast(tr("已开始：第一次约 1.5 秒后上滑，之后每 2–30 秒随机一次", "Started: first swipe in ~1.5 s, then every 2–30 s at random"))
     }
 
     fun stopAuto() {
-        LogBook.log("Swipe", "暂停自动翻页，已翻 " + AppState.swipeCount + " 页")
+        LogBook.log("Swipe", "暂停自动滑屏，已滑 " + AppState.swipeCount + " 页")
         SwipeAccessibilityService.instance?.stop()
         toast(tr("已暂停", "Paused"))
     }
@@ -251,7 +251,7 @@ private fun AppTopBar(onSettings: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                tr("自动翻页", "AutoSwipe"),
+                tr("自动滑屏器", "AutoSwipe"),
                 fontSize = 20.sp,
                 lineHeight = 28.sp,
                 letterSpacing = 0.4.sp,
