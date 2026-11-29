@@ -24,7 +24,7 @@ import kotlin.random.Random
 /**
  * 自动上滑的核心。
  *
- * 只做一件事：每隔 2–30 秒随机取一个间隔，在屏幕上模拟一次「从下往上滑」。
+ * 只做一件事：按用户选好的节奏（固定秒数，或在区间里随机），在屏幕上模拟一次「从下往上滑」。
  * 手势是标准 AccessibilityService.dispatchGesture，不点击、不读取屏幕内容、
  * 不碰输入框，也不联网。
  *
@@ -48,9 +48,12 @@ class SwipeAccessibilityService : AccessibilityService() {
         /** 点小球后到第一次上滑之间的固定等待：留出切回视频 App 的时间 */
         const val FIRST_DELAY_MS = 1_500L
 
-        /** 随机间隔的下限 / 上限（题目要求 2–30 秒） */
-        const val MIN_GAP_MS = 2_000L
-        const val MAX_GAP_MS = 30_000L
+        /**
+         * 出厂默认的随机区间：2–30 秒。
+         * 用户可以在首次启动的引导里改，也可以在设置里随时换（见 [AppPrefs.gapMode]）。
+         */
+        const val DEFAULT_MIN_GAP_SEC = 2
+        const val DEFAULT_MAX_GAP_SEC = 30
 
         /** 一次上滑的总时长范围：慢一点更像手指，太快会被识别成甩动 */
         private const val SWIPE_MS_MIN = 380L
@@ -219,9 +222,22 @@ class SwipeAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** 2–30 秒内的随机间隔（含两端，毫秒级随机） */
-    private fun randomGap(): Long =
-        Random.nextLong(MIN_GAP_MS, MAX_GAP_MS + 1)
+    /**
+     * 下一个间隔，按用户选的节奏来：
+     * - fixed：固定秒数，每次一样；
+     * - random：在 [AppPrefs.gapMinSec]–[AppPrefs.gapMaxSec] 之间随机（含两端，毫秒级）。
+     * 上下限在设置里已经夹过，这里再兜一次底，避免存进历史偏好里的旧值越界。
+     */
+    private fun randomGap(): Long {
+        val minSec = AppPrefs.gapMinSec.coerceIn(AppPrefs.MIN_GAP_SEC, AppPrefs.MAX_GAP_SEC)
+        val maxSec = AppPrefs.gapMaxSec.coerceIn(minSec, AppPrefs.MAX_GAP_SEC)
+        return if (AppPrefs.gapMode == "fixed") {
+            AppPrefs.gapFixedSec.coerceIn(AppPrefs.MIN_GAP_SEC, AppPrefs.MAX_GAP_SEC) * 1000L
+        } else {
+            if (maxSec <= minSec) minSec * 1000L
+            else Random.nextLong(minSec * 1000L, maxSec * 1000L + 1)
+        }
+    }
 
     /**
      * 一次上滑手势。

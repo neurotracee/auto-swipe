@@ -103,10 +103,7 @@ fun HomeScreen(
 
         Spacer(Modifier.height(30.dp))
         Text(
-            tr(
-                "2–30 秒随机 · 拟人轨迹 · 全程离线",
-                "2–30 s · human-like · offline"
-            ),
+            gapSummary() + tr(" · 拟人轨迹 · 全程离线", " · human-like · offline"),
             fontSize = 12.sp,
             lineHeight = 22.sp,
             letterSpacing = 0.4.sp,

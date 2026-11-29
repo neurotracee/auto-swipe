@@ -46,6 +46,29 @@ object AppPrefs {
         private set
 
     /**
+     * 滑动节奏：random = 在区间里随机；fixed = 固定秒数。
+     * 首次启动会让用户自己选一次，之后可以在设置里随时改。
+     */
+    var gapMode by mutableStateOf("random")
+        private set
+
+    /** 随机区间的下限（秒），默认 2 */
+    var gapMinSec by mutableStateOf(2)
+        private set
+
+    /** 随机区间的上限（秒），默认 30 */
+    var gapMaxSec by mutableStateOf(30)
+        private set
+
+    /** 固定间隔（秒），默认 5 */
+    var gapFixedSec by mutableStateOf(5)
+        private set
+
+    /** 首次启动的节奏选择是否已经做过：只在第一次安装后问一遍，不再骚扰 */
+    var gapChosen by mutableStateOf(false)
+        private set
+
+    /**
      * 「这台机器默认该走 Gitee 吗」——启动时算一次就固定，之后不再变。
      * 只看系统环境：中文系统直接 Gitee；非中文但人在东八区也按国内网络走；
      * 任何一项取不到一律按 Gitee 兜底。
@@ -69,6 +92,11 @@ object AppPrefs {
         ballY = p.getInt("ballY", -1)
         autoCheck = p.getBoolean("autoCheck", true)
         pauseOnScreenOff = p.getBoolean("pauseOnScreenOff", true)
+        gapMode = if (p.getString("gapMode", "random") == "fixed") "fixed" else "random"
+        gapMinSec = p.getInt("gapMinSec", 2).coerceIn(MIN_GAP_SEC, MAX_GAP_SEC)
+        gapMaxSec = p.getInt("gapMaxSec", 30).coerceIn(gapMinSec, MAX_GAP_SEC)
+        gapFixedSec = p.getInt("gapFixedSec", 5).coerceIn(MIN_GAP_SEC, MAX_GAP_SEC)
+        gapChosen = p.getBoolean("gapChosen", false)
         lang = p.getString("lang", null)?.takeIf { it == "zh" || it == "en" }
             ?: detectSystemLang(ctx)
         updateSource = p.getString("updateSource", "auto")
@@ -84,6 +112,30 @@ object AppPrefs {
         pauseOnScreenOff = v
         sp?.edit()?.putBoolean("pauseOnScreenOff", v)?.apply()
     }
+
+    /** 一次写全节奏设置：超出范围的秒数在这里统一夹住，界面不用各自校验一遍 */
+    fun updateGap(mode: String, minSec: Int, maxSec: Int, fixedSec: Int) {
+        gapMode = if (mode == "fixed") "fixed" else "random"
+        gapMinSec = minSec.coerceIn(MIN_GAP_SEC, MAX_GAP_SEC)
+        gapMaxSec = maxSec.coerceIn(gapMinSec, MAX_GAP_SEC)
+        gapFixedSec = fixedSec.coerceIn(MIN_GAP_SEC, MAX_GAP_SEC)
+        sp?.edit()
+            ?.putString("gapMode", gapMode)
+            ?.putInt("gapMinSec", gapMinSec)
+            ?.putInt("gapMaxSec", gapMaxSec)
+            ?.putInt("gapFixedSec", gapFixedSec)
+            ?.apply()
+    }
+
+    /** 首次引导选完就置位：之后启动不再弹，只有设置里能改 */
+    fun markGapChosen() {
+        gapChosen = true
+        sp?.edit()?.putBoolean("gapChosen", true)?.apply()
+    }
+
+    /** 秒数的合法范围：1 秒到 1 小时。太快手指还没落稳，再慢就没意义了 */
+    const val MIN_GAP_SEC = 1
+    const val MAX_GAP_SEC = 3600
 
     fun updateTheme(v: String) {
         themeMode = if (v == "light" || v == "dark") v else "system"

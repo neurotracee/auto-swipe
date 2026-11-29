@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -195,6 +196,7 @@ fun ManualUpdateDialog(onClose: () -> Unit) {
 }
 
 /** 发现新版本时的窗口。两档都只是「建议」：永远留着关闭，只在真关之前劝一次 */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
     val ctx = LocalContext.current
@@ -204,6 +206,13 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
     val hasDigest = dig != null && (dig.brief.isNotBlank() || dig.items.isNotEmpty())
     var pleading by remember(r) { mutableStateOf(false) }
     val tryClose: () -> Unit = { if (pleading) onClose() else pleading = true }
+
+    // 版本列表和翻页状态放在这里，让「下载」那一块也能看见用户翻到了哪一版
+    val entries = remember(r) {
+        r.history.ifEmpty { listOf(Updater.Entry(r.latest, r.url, r.page, r.strong, "", r.digest)) }
+    }
+    val pager = rememberPagerState { entries.size }
+    val curEntry = entries[pager.currentPage.coerceIn(0, entries.lastIndex)]
 
     Dialog(
         onDismissRequest = tryClose,
@@ -274,7 +283,7 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
 
                 if (!pleading) {
                     Spacer(Modifier.height(10.dp))
-                    VersionPager(r = r, accent = accent)
+                    VersionPager(r = r, entries = entries, state = pager, accent = accent)
 
                     Spacer(Modifier.height(12.dp))
                     Surface(
@@ -284,10 +293,11 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
                     ) {
                         Column(Modifier.padding(12.dp)) {
                             UpdateActionBlock(
-                                r = r,
+                                entry = curEntry,
+                                installed = r.current,
                                 accent = accent,
-                                onOpenBrowser = { openUrlInBrowser(ctx, r.url) },
-                                onCopyLink = { copyLink(ctx, r.url) }
+                                onOpenBrowser = { openUrlInBrowser(ctx, curEntry.url) },
+                                onCopyLink = { copyLink(ctx, curEntry.url) }
                             )
                         }
                     }
@@ -388,10 +398,15 @@ private fun SourceNote(r: Updater.Result) {
 /**
  * 「立即更新」这一块：应用内下载 + 交给系统安装器。
  * 启动自动检查与设置里的手动检查共用，保证两处行为一字不差。
+ *
+ * 下载的是 [entry] 那一版——用户把说明翻到哪一版，这里就下哪一版。
+ * 如果翻到的是比自己已装版本更旧的一版，[downgrade] 为真：安卓不允许覆盖降级，
+ * 这里只提示原因，把「用浏览器下载」留作唯一出路，不假装能装。
  */
 @Composable
 private fun UpdateActionBlock(
-    r: Updater.Result,
+    entry: Updater.Entry,
+    installed: String,
     accent: Color,
     onOpenBrowser: () -> Unit,
     onCopyLink: () -> Unit,
@@ -400,12 +415,19 @@ private fun UpdateActionBlock(
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var downloading by remember(r) { mutableStateOf(false) }
-    var percent by remember(r) { mutableStateOf(0) }
-    var needPerm by remember(r) { mutableStateOf(false) }
-    var started by remember(r) { mutableStateOf(false) }
-    var error by remember(r) { mutableStateOf("") }
-    var apk by remember(r) { mutableStateOf<File?>(null) }
+    val version = entry.version
+    val downgrade = remember(version, installed) {
+        val a = Updater.ver(version)
+        val b = Updater.ver(installed)
+        a != null && b != null && Updater.cmp(a, b) < 0
+    }
+
+    var downloading by remember(version) { mutableStateOf(false) }
+    var percent by remember(version) { mutableStateOf(0) }
+    var needPerm by remember(version) { mutableStateOf(false) }
+    var started by remember(version) { mutableStateOf(false) }
+    var error by remember(version) { mutableStateOf("") }
+    var apk by remember(version) { mutableStateOf<File?>(null) }
 
     fun begin() {
         downloading = true
@@ -415,8 +437,8 @@ private fun UpdateActionBlock(
         scope.launch {
             val f = UpdateApk.fetchAndInstall(
                 ctx = ctx,
-                url = r.url,
-                version = r.latest
+                url = entry.url,
+                version = version
             ) { done, total ->
                 percent = if (total > 0) ((done * 100) / total).toInt().coerceIn(0, 100) else 0
             }
@@ -461,16 +483,28 @@ private fun UpdateActionBlock(
     Column(Modifier.fillMaxWidth()) {
         Text(
             when {
-                downloading -> tr("正在下载 v", "Downloading v") + r.latest + "… $percent%" + tr("（不用离开这个页面，下完直接弹出安装）", " (stay here; the installer opens when it finishes)")
+                downgrade -> tr(
+                    "这一版（v$version）比你正在用的 v$installed 更旧。安卓不允许覆盖降级，应用内装不上；" +
+                        "确实要用旧版，只能用「用浏览器下载」拿到安装包，先卸载当前版本再装（设置会一起清掉）。",
+                    "This build (v$version) is older than the v$installed you have. Android refuses in-app downgrades; " +
+                        "if you really need it, use “Browser download”, uninstall the current version, then install (settings are lost)."
+                )
+                downloading -> tr("正在下载 v", "Downloading v") + version + "… $percent%" + tr("（不用离开这个页面，下完直接弹出安装）", " (stay here; the installer opens when it finishes)")
                 needPerm -> tr("安装包已经下好了，但系统还没允许本应用「安装应用」。点「继续安装」会带你去开那个开关，开完回来再点一次就好。", "The APK is downloaded, but the system has not allowed this app to install packages. “Continue” takes you to that switch; come back and tap it again.")
                 started -> tr("已经打开系统安装界面。装完覆盖旧版即可，不用先卸载。", "The system installer is open. Install over the old version; no need to uninstall first.")
                 error.isNotBlank() -> error
-                else -> tr("点「立即更新」直接在这里下载并安装，不用经过浏览器，也不用自己去文件夹里找文件。", "Tap “Update now” to download and install right here — no browser, no hunting for files.")
+                else -> tr(
+                    "点「立即更新」直接在这里下载并安装 v$version，不用经过浏览器，也不用自己去文件夹里找文件。",
+                    "Tap “Update now” to download and install v$version right here — no browser, no hunting for files."
+                )
             },
             fontSize = 11.5.sp,
             lineHeight = 18.sp,
-            color = if (error.isNotBlank() && !downloading) DangerRed
-            else MaterialTheme.colorScheme.onSurfaceVariant
+            color = when {
+                downgrade -> MaterialTheme.colorScheme.onSurfaceVariant
+                error.isNotBlank() && !downloading -> DangerRed
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
         )
 
         if (downloading) {
@@ -485,7 +519,7 @@ private fun UpdateActionBlock(
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Button(
-                enabled = !downloading,
+                enabled = !downloading && !downgrade,
                 onClick = {
                     when {
                         needPerm && UpdateApk.canInstall(ctx) -> resume()
@@ -506,6 +540,7 @@ private fun UpdateActionBlock(
             ) {
                 Text(
                     when {
+                        downgrade -> tr("不能直接降级", "Downgrade blocked")
                         downloading -> tr("下载中 $percent%", "Downloading $percent%")
                         needPerm -> tr("继续安装", "Continue")
                         apk != null -> tr("继续安装", "Continue")
@@ -538,18 +573,20 @@ private fun UpdateActionBlock(
 /**
  * 更新说明区：一条横向分页器，可以在最近几版之间左右滑。
  *
- * 第 0 页永远是最新版，也是下载唯一的来源；往后翻到的旧版只用来读说明。
+ * 翻到哪一版，下面「立即更新」就下哪一版——列表与下载共用同一个 [state]，
+ * 所以不会再出现「能看旧版说明、却只能下最新版」的拧巴。
  * 每页的正文自己可上下滚动（高度封顶），所以再长的发布正文也能读完，
  * 不会把整个弹窗顶到屏幕外。
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun VersionPager(r: Updater.Result, accent: Color) {
+private fun VersionPager(
+    r: Updater.Result,
+    entries: List<Updater.Entry>,
+    state: PagerState,
+    accent: Color
+) {
     val ctx = LocalContext.current
-    val entries = r.history.ifEmpty {
-        listOf(Updater.Entry(r.latest, r.url, r.page, r.strong, "", r.digest))
-    }
-    val state = rememberPagerState { entries.size }
     val scope = rememberCoroutineScope()
     val cur = entries[state.currentPage.coerceIn(0, entries.lastIndex)]
 
@@ -672,11 +709,16 @@ private fun VersionPager(r: Updater.Result, accent: Color) {
 
         Spacer(Modifier.height(6.dp))
         Text(
-            tr(
-                "上面的说明只是供你翻阅，翻到旧版也不会下旧版：下载与安装始终是最新版 v" + r.latest + "。",
-                "These notes are for reading only. Downloading and installing always use the newest build, v" +
-                    r.latest + ", whichever page you are on."
-            ),
+            if (state.currentPage == 0)
+                tr(
+                    "下载和安装用的就是你正在看的这一版：v${cur.version}（最新）。",
+                    "Downloading uses the page you are on: v${cur.version} (the newest)."
+                )
+            else
+                tr(
+                    "下载和安装跟着你翻到的这一页走：现在停在 v${cur.version}，点「立即更新」下的就是它。",
+                    "Downloading follows the page you are on: v${cur.version} right now — that is what “Update now” installs."
+                ),
             fontSize = 10.5.sp,
             lineHeight = 15.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)

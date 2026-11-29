@@ -84,7 +84,8 @@ fun SettingsDialog(
     onClose: () -> Unit,
     onCheckUpdate: () -> Unit,
     onToggleBall: () -> Unit,
-    onOpenLogs: () -> Unit = {}
+    onOpenLogs: () -> Unit = {},
+    onOpenGap: () -> Unit = {}
 ) {
     var page by remember { mutableStateOf(0) }
 
@@ -113,7 +114,8 @@ fun SettingsDialog(
                         onCheckUpdate = onCheckUpdate,
                         onToggleBall = onToggleBall,
                         onOpenAbout = { page = 1 },
-                        onOpenLogs = onOpenLogs
+                        onOpenLogs = onOpenLogs,
+                        onOpenGap = onOpenGap
                     )
                 } else {
                     SettingsHeader(
@@ -174,7 +176,8 @@ private fun RootPage(
     onCheckUpdate: () -> Unit,
     onToggleBall: () -> Unit,
     onOpenAbout: () -> Unit,
-    onOpenLogs: () -> Unit
+    onOpenLogs: () -> Unit,
+    onOpenGap: () -> Unit
 ) {
     var lang by remember { mutableStateOf(AppPrefs.lang) }
     var theme by remember { mutableStateOf(AppPrefs.themeMode) }
@@ -272,6 +275,22 @@ private fun RootPage(
                 pauseOff = it
                 AppPrefs.updatePauseOnScreenOff(it)
             }
+        )
+
+        Spacer(Modifier.height(18.dp))
+        DividerLine()
+        Spacer(Modifier.height(14.dp))
+
+        SettingLabel(tr("滑动节奏", "Swipe pace"))
+        PaceRow(
+            summary = gapSummary(),
+            onClick = onOpenGap
+        )
+        Hint(
+            tr(
+                "点开可以换成固定秒数，或者在区间里随机。正在自动滑的时候改，下一次就按新节奏走。",
+                "Tap to switch between a fixed interval and a random range. Changes apply from the next swipe."
+            )
         )
 
         Spacer(Modifier.height(18.dp))
@@ -439,12 +458,12 @@ private fun AboutPage() {
         SettingLabel(tr("这个应用是什么", "What this app is"))
         Text(
             tr(
-                "一个只做一件事的小工具：按 2–30 秒的随机间隔，用无障碍手势替你从下往上滑一次；" +
+                "一个只做一件事的小工具：按你设定的节奏（默认 2–30 秒随机），用无障碍手势替你从下往上滑一次；" +
                     "悬浮球点一下开始、再点一下停。它不读屏幕内容、不模拟点击按钮、不上传任何东西，" +
                     "唯一的联网是检查更新。",
-                "One small tool that does one thing: every 2–30 seconds at random it performs a swipe-up " +
-                    "gesture for you. Tap the floating ball to start, tap again to stop. It does not read the " +
-                    "screen, does not tap buttons, and uploads nothing; the only network use is the update check."
+                "One small tool that does one thing: at the pace you set (2–30 s at random by default) it performs " +
+                    "a swipe-up gesture for you. Tap the floating ball to start, tap again to stop. It does not read " +
+                    "the screen, does not tap buttons, and uploads nothing; the only network use is the update check."
             ),
             fontSize = 12.5.sp,
             lineHeight = 20.sp,
@@ -824,6 +843,37 @@ private fun ToggleRow(
             checked = checked,
             onCheckedChange = onChecked,
             colors = SwitchDefaults.colors(checkedTrackColor = BrandBlue)
+        )
+    }
+}
+
+/** 滑动节奏一行：左边标题，右边当前摘要 + 箭头，点一下进节奏对话框 */
+@Composable
+private fun PaceRow(summary: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant, shape)
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            tr("每一次间隔", "Interval"),
+            fontSize = 13.5.sp,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            summary,
+            fontSize = 12.5.sp,
+            color = BrandBlue
+        )
+        Text(
+            "  ›",
+            fontSize = 15.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

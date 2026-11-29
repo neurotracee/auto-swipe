@@ -47,10 +47,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.neurotracee.autoswipe.ui.AutoUpdateGate
 import com.neurotracee.autoswipe.ui.AutoSwipeTheme
 import com.neurotracee.autoswipe.ui.BrandBlue
+import com.neurotracee.autoswipe.ui.GapDialog
 import com.neurotracee.autoswipe.ui.HomeScreen
 import com.neurotracee.autoswipe.ui.LogDialog
 import com.neurotracee.autoswipe.ui.ManualUpdateDialog
 import com.neurotracee.autoswipe.ui.SettingsDialog
+import com.neurotracee.autoswipe.ui.gapSummary
 import com.neurotracee.autoswipe.ui.tr
 
 class MainActivity : ComponentActivity() {
@@ -76,6 +78,9 @@ private fun AppRoot() {
     var showSettings by remember { mutableStateOf(false) }
     var showUpdate by remember { mutableStateOf(false) }
     var showLogs by remember { mutableStateOf(false) }
+    // 首次启动的节奏引导：装完第一次打开时问一遍，选过就再也不弹
+    var showGap by remember { mutableStateOf(!AppPrefs.gapChosen) }
+    val gapFirstRun = remember { !AppPrefs.gapChosen }
     var accessibilityOn by remember { mutableStateOf(SwipeAccessibilityService.isEnabled(ctx)) }
     var overlayOn by remember { mutableStateOf(SwipeAccessibilityService.canOverlay(ctx)) }
 
@@ -162,7 +167,12 @@ private fun AppRoot() {
         }
         LogBook.log("Swipe", "开始自动滑屏")
         svc.start()
-        toast(tr("已开始：第一次约 1.5 秒后上滑，之后每 2–30 秒随机一次", "Started: first swipe in ~1.5 s, then every 2–30 s at random"))
+        toast(
+            tr(
+                "已开始：第一次约 1.5 秒后上滑，之后" + gapSummary(),
+                "Started: first swipe in ~1.5 s, then " + gapSummary()
+            )
+        )
     }
 
     fun stopAuto() {
@@ -223,8 +233,16 @@ private fun AppRoot() {
                 showUpdate = true
             },
             onToggleBall = { toggleBall() },
-            onOpenLogs = { showLogs = true }
+            onOpenLogs = { showLogs = true },
+            onOpenGap = {
+                showSettings = false
+                showGap = true
+            }
         )
+    }
+
+    if (showGap) {
+        GapDialog(firstRun = gapFirstRun, onDone = { showGap = false })
     }
 
     if (showLogs) {
@@ -264,7 +282,7 @@ private fun AppTopBar(onSettings: () -> Unit) {
                 color = BrandBlue.copy(alpha = 0.12f)
             ) {
                 Text(
-                    tr("2–30 秒随机", "2–30 s random"),
+                    gapSummary(),
                     Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     fontSize = 10.5.sp,
                     lineHeight = 15.sp,

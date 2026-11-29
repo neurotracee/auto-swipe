@@ -11,13 +11,13 @@
 **中文** | [English](#english)
 
 <p align="center">
-  <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器：2–30 秒随机间隔的安卓上滑工具">
+  <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器：可自定义间隔（默认 2–30 秒随机）的安卓上滑工具">
 </p>
 
 <p align="center"><sub>安卓端：首页、设置、关于与开源信息</sub></p>
 
-只做一件事的安卓小工具：用无障碍服务按 **2–30 秒的随机间隔**，替你从下往上滑一次；
-配一个可拖动的悬浮球，点一下开始、再点一下立刻停。
+只做一件事的安卓小工具：用无障碍服务按 **你自己设定的节奏**（默认 2–30 秒随机，也可固定秒数），
+替你从下往上滑一次；配一个可拖动的悬浮球，点一下开始、再点一下立刻停。
 
 不用脚本、不用 root、不装框架，两个系统开关（无障碍、悬浮窗）打开就能用。全程本地运行，
 不读取屏幕内容、不模拟点击、不上传任何东西。
@@ -150,8 +150,9 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 
 ## 它是怎么滑的
 
-- **间隔**：第一次在点开始后固定等 1.5 秒（留出切回视频 App 的时间），之后每两次之间
-  取 `Random.nextLong(2000, 30001)`，即 **2–30 秒随机**，含两端、毫秒级，不固定节奏。
+- **间隔**：第一次在点开始后固定等 1.5 秒（留出切回视频 App 的时间），之后每两次之间按你选的节奏走——
+  **随机区间**：在设置的最小–最大秒之间每次重新抽一个（默认 2–30 秒，含两端、毫秒级）；
+  **固定秒数**：每次都一样。两种都在首次启动时选一次，之后可在「设置 → 滑动节奏」随时改，范围 1–3600 秒。
 - **起止漂移**：每次起点在横向 40%–60%、纵向 73.5%–80% 里随机，终点在 27.5%–34.5% 里随机，
   起止横向差最多 5% 屏宽。漂移有上限，不会落到侧边栏、导航条或屏幕边缘——
   **有变化，但每一次都还是一次有效上滑**。
@@ -166,7 +167,7 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
   点球时如果无障碍还没开，会明确提示「还差一步」并跳到无障碍设置。
 - **停下来的方式**：再点一次小球 / 应用内暂停 / 息屏自动暂停 / 系统里关掉无障碍开关（循环与小球一起收干净）。
 - **状态显示**：首页实时显示「已翻 N 页 · 下次约 X 秒 · 上次间隔 Y 秒」，
-  上一次的间隔是真实取值，不是显示 2–30 的字样糊弄人。
+  上一次的间隔是真实取值，不是显示一个固定区间的字样糊弄人。
 - **兼容边界**：部分应用对无障碍手势有限制（尤其带安全键盘、支付页面、部分游戏和部分短视频极速版），
   滑不动是目标应用的限制，不是本应用故障。遇到这类界面建议直接手动。
 
@@ -181,6 +182,7 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 | **外观** | 跟随系统 / 浅色 / 深色。深色下状态栏、导航栏图标自动转白 |
 | **悬浮球** | 显示 / 隐藏。隐藏时正在跑的循环一并停掉，不会「界面停了、背地里还在滑」 |
 | **运行状态 → 息屏时自动暂停** | 默认开；关掉后黑屏也继续按节奏滑（更费电，自己权衡） |
+| **滑动节奏** | 随机区间（自填最小 / 最大秒，每次在区间里重新抽）或固定秒数，1–3600 秒；首次启动先问一遍，之后在这里改 |
 | **更新检查方式** | 自动检查（启动时）/ 手动检查。更新器直接读这个偏好 |
 | **更新源** | Gitee（建议中国大陆用户）/ GitHub（海外用户）单选，选中项蓝框高亮；连不上自动换另一个并在弹窗里说明 |
 | **版本与更新** | 显示当前版本，右侧「检查更新」当场查一次 |
@@ -236,8 +238,9 @@ GitHub / Gitee 两个仓库地址（可点开，打不开浏览器就复制链�
 - **多版本翻阅**：弹窗里能左右滑动，一次带回最多 6 个最近版本（至少覆盖最新 4 版），
   每页都显示该版的版本号、日期、摘要与分平台条目；正文长了就在这一页里上下滚动，不会把弹窗顶出屏幕。
   顶上有 `‹` `›` 箭头和页码点，滑到头会禁用。
-- **下载永远是最新版**：翻阅只影响你看到哪一页的说明。点「立即更新」时用的始终是第 1 页那版
-  （`history[0]`），不会因为翻到了旧版就去下旧版；弹窗底部也写了一句提示说明这件事。
+- **下载跟着你翻到的这一页走**：翻到哪一版，点「立即更新」下哪一版，列表与下载共用同一个翻页状态；
+  弹窗底部会实时写清「现在停在 vX，点立即更新下的就是它」。翻到的版本比已装版本更旧时直接说明：
+  安卓不允许覆盖降级，应用内装不上，只能用「用浏览器下载」拿到安装包、先卸载再装（设置会一起清掉）。
 
 ### 发布正文怎么写（决定更新弹窗长什么样）
 
@@ -303,7 +306,7 @@ A：Android 13+ 的侧载保护。到「应用信息 → 右上角菜单 → 允
 
 **Q：滑不动 / 只翻了一页就停？**
 A：目标应用限制了无障碍手势，或它的列表不在一个可滚动容器里。这不是本应用能绕过的。
-另外确认间隔没有被你手动改小——本应用固定 2–30 秒随机。
+另外确认间隔没有被改得太短或太长——节奏由你在「设置 → 滑动节奏」里定，不是写死的。
 
 **Q：会不会偷偷联网、上传我看了什么？**
 A：不会。没有统计 SDK；联网只有检查更新这一个入口，且只发一个读版本号的请求。
@@ -345,14 +348,14 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 ## English
 
 <p align="center">
-  <img src="docs/img/hero-en.png" width="100%" alt="AutoSwipe: tap-free swipe-up with random 2–30 s gaps">
+  <img src="docs/img/hero-en.png" width="100%" alt="AutoSwipe: tap-free swipe-up with a configurable pace (2–30 s at random by default)">
 </p>
 
 <p align="center"><sub>Android: home, settings, about &amp; open source</sub></p>
 
-**AutoSwipe** does exactly one thing: every **2–30 seconds at random** it performs a swipe-up
-gesture for you through the Accessibility Service, and a draggable floating ball starts and stops
-it with a single tap.
+**AutoSwipe** does exactly one thing: at **the pace you pick** (2–30 s at random by default, or a
+fixed interval) it performs a swipe-up gesture for you through the Accessibility Service, and a
+draggable floating ball starts and stops it with a single tap.
 
 No root, no scripting framework, no companion app — two system switches (accessibility and
 overlay) and it works. Everything runs on the device: it does not read the screen, does not
@@ -470,9 +473,10 @@ No storage, location, camera, microphone, contacts or installed-apps permissions
 
 ### How it swipes
 
-- **Timing:** 1.5 s fixed wait after you tap start (time to switch back to the video app), then
-  `Random.nextLong(2000, 30001)` per gap — **2–30 seconds**, both ends included, millisecond
-  precision.
+- **Timing:** 1.5 s fixed wait after you tap start (time to switch back to the video app), then the
+  pace you chose — **random range**: a fresh draw between your min and max (2–30 s by default, both
+  ends included, millisecond precision); **fixed**: the same gap every time. Both are picked once on
+  first launch and can be changed later under Settings → Swipe pace; range 1–3600 s.
 - **Start/end drift:** each gesture picks a start inside 40%–60% width and 73.5%–80% height, and
   an end inside 27.5%–34.5% height, with at most 5% width of horizontal difference. The drift is
   bounded so a swipe always stays a valid upward swipe and never lands on a side rail or the
@@ -505,6 +509,7 @@ them are stored locally in `SharedPreferences`.
 | **Appearance** | System / Light / Dark, with status- and navigation-bar icons flipping accordingly |
 | **Floating ball** | Show / hide. Hiding also stops a running loop, so it never keeps swiping behind your back |
 | **Pause when the screen turns off** | On by default; turn it off to keep swiping with the screen off (costs battery) |
+| **Swipe pace** | Random range (your own min / max, drawn again each time) or a fixed interval, 1–3600 s; asked once on first launch, editable here afterwards |
 | **Update check** | Auto (on launch) / Manual — the updater reads this preference directly |
 | **Update source** | Gitee (mainland China) / GitHub (elsewhere), single choice with a blue highlight; if the chosen source fails, the other is tried and the dialog says so |
 | **Version** | Shows the current version; "Check" runs a check right there |
@@ -557,9 +562,11 @@ No background networking, no analytics SDK, no crash reporting, no cloud model.
   (always at least the latest 4). Each page shows its own version, date, summary and per-platform
   items; long notes scroll vertically inside that page instead of pushing the dialog off screen.
   `‹` `›` arrows and page dots sit on top of the notes.
-- **Download is always the newest:** browsing only changes which notes you read. "Update now"
-  always uses page 1's build (`history[0]`), so flipping back does not download an old APK — a
-  line of small print at the bottom of the dialog says exactly that.
+- **Downloads follow the page you are on:** whichever version you browse to is the one "Update now"
+  installs — the list and the download button share one pager state, and the small print at the
+  bottom names the exact version currently selected. If that page is older than your installed
+  version the dialog says so plainly: Android refuses in-app downgrades, so the only route is
+  "Browser download" plus uninstall-then-install (settings are lost).
 
 Release bodies are bilingual: a Chinese section, then an English section headed
 `## English · Release Notes`. The app picks the section matching your language and falls back to
