@@ -348,7 +348,7 @@ fun CardRow(
                 CardHint(subtitle)
             }
         }
-        Text(trailing, fontSize = 16.sp, color = trailingColor)
+        Text(trailing, fontSize = 16.sp, color = trailingColor, modifier = Modifier.padding(start = 10.dp))
     }
 }
 

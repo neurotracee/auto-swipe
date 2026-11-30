@@ -68,7 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.neurotracee.autoswipe.BuildConfig
+import com.neurotracee.autoswipe.AppVersion
 import com.neurotracee.autoswipe.LogBook
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -677,7 +677,7 @@ private fun FeedbackCard(
 ) {
     val summary = remember { LogBook.summary(ctx) }
     val template = tr(
-        """版本号：v${BuildConfig.VERSION_NAME}
+        """版本号：v${AppVersion.name}
 机型系统：$summary
 问题一句话：
 
@@ -690,7 +690,7 @@ private fun FeedbackCard(
 预期结果：
 
 日志：已随本 Issue 附上 TXT（日志页「存为 TXT」导出）""",
-        """Version: v${BuildConfig.VERSION_NAME}
+        """Version: v${AppVersion.name}
 Device: $summary
 In one sentence:
 

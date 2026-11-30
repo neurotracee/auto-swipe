@@ -60,7 +60,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.neurotracee.autoswipe.BuildConfig
+import com.neurotracee.autoswipe.AppVersion
 import com.neurotracee.autoswipe.AppPrefs
 import com.neurotracee.autoswipe.LogBook
 import com.neurotracee.autoswipe.ReleaseDigest
@@ -92,7 +92,7 @@ fun AutoUpdateGate() {
     LaunchedEffect(Unit) {
         if (!AppPrefs.autoCheck) return@LaunchedEffect
         val job = async(Dispatchers.IO) {
-            Updater.check(BuildConfig.VERSION_NAME, AppPrefs.updateSource)
+            Updater.check(AppVersion.name, AppPrefs.updateSource)
         }
 
         var r = withTimeoutOrNull(SLOW_HINT_MS) { job.await() }
@@ -138,7 +138,7 @@ fun ManualUpdateDialog(onClose: () -> Unit) {
 
     LaunchedEffect(Unit) {
         result = withContext(Dispatchers.IO) {
-            Updater.check(BuildConfig.VERSION_NAME, AppPrefs.updateSource)
+            Updater.check(AppVersion.name, AppPrefs.updateSource)
         }
         loading = false
     }

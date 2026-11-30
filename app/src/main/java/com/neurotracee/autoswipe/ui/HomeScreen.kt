@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Canvas
 import com.neurotracee.autoswipe.AppState
-import com.neurotracee.autoswipe.BuildConfig
+import com.neurotracee.autoswipe.AppVersion
 
 /**
  * 首页：一张渐变主卡说明「现在在不在翻」，下面两行权限，最后一行三枚小标签。
@@ -461,7 +461,7 @@ private fun Footer(onOpenRepo: () -> Unit, onOpenGitee: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            "v" + BuildConfig.VERSION_NAME,
+            "v" + AppVersion.name,
             fontSize = 11.sp,
             lineHeight = 18.sp,
             letterSpacing = 0.4.sp,

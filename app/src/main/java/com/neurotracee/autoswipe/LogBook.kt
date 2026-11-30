@@ -204,7 +204,7 @@ object LogBook {
 
     fun summary(ctx: Context): String {
         val model = (Build.MANUFACTURER + " " + Build.MODEL).trim()
-        return "v" + BuildConfig.VERSION_NAME + " · " + model + " · Android " + Build.VERSION.RELEASE +
+        return "v" + AppVersion.name + " · " + model + " · Android " + Build.VERSION.RELEASE +
             "(API " + Build.VERSION.SDK_INT + ")"
     }
 

@@ -58,7 +58,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.neurotracee.autoswipe.AppPrefs
 import com.neurotracee.autoswipe.AppState
-import com.neurotracee.autoswipe.BuildConfig
+import com.neurotracee.autoswipe.AppVersion
 import com.neurotracee.autoswipe.R
 import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
@@ -171,7 +171,7 @@ private fun SettingsHeader(
             Spacer(Modifier.height(2.dp))
             Text(
                 if (onBack == null) tr("每一项都立即生效", "Everything applies instantly")
-                else tr("自动滑屏器 · v" + BuildConfig.VERSION_NAME, "AutoSwipe · v" + BuildConfig.VERSION_NAME),
+                else tr("自动滑屏器 · v" + AppVersion.name, "AutoSwipe · v" + AppVersion.name),
                 fontSize = 10.5.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -382,7 +382,7 @@ private fun RootPage(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        tr("当前版本", "Current version") + " v" + BuildConfig.VERSION_NAME,
+                        tr("当前版本", "Current version") + " v" + AppVersion.name,
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
@@ -546,7 +546,7 @@ private fun AboutPage() {
 
         CardGap(14)
         Text(
-            tr("版本 v", "Version v") + BuildConfig.VERSION_NAME,
+            tr("版本 v", "Version v") + AppVersion.name,
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
             modifier = Modifier.fillMaxWidth(),
@@ -933,7 +933,7 @@ private fun CreditLine(label: String, value: String) {
             label,
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(64.dp)
+            modifier = Modifier.width(96.dp)
         )
         Text(
             value,
