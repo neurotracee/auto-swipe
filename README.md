@@ -26,6 +26,8 @@
 
 真机截图，不是画稿。外壳是为了好看套上去的，屏幕里的东西一个字没改。
 
+<p align="center"><sub>截图取自 OPPO Find X6 Pro（Android 16，1440×3168），系统字号调大过一档，因此一屏能装的内容比默认字号少；<br>不同机型、字号与深色模式下换行位置可能略有差别，具体以应用在你的手机上实际显示为准。外壳是后期套的装饰性边框，屏幕内的像素未做改动。</sub></p>
+
 <br>
 <h3 align="center">设置分两级，每一项都真生效</h3>
 <p align="center">一级管语言、外观、悬浮球、息屏暂停、更新检查方式与更新源；最下面一行进二级，放署名、协议、来源说明、Star 和赞赏码。</p>
@@ -178,6 +180,12 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 - **兼容边界**：部分应用对无障碍手势有限制（尤其带安全键盘、支付页面、部分游戏和部分短视频极速版），
   滑不动是目标应用的限制，不是本应用故障。遇到这类界面建议直接手动。
 
+<p align="center">
+  <img src="docs/img/gesture-loop.gif" width="200" alt="一次上滑的 S 形轨迹示意动画">
+</p>
+
+<p align="center"><sub>轨迹示意：一次从下往上的滑动，路径带轻微 S 弯、速度先慢后快再放缓。<br>这是示意动画——线被放大加粗、节奏也放慢，只为看清形状；应用运行时并不在屏幕上画这条线，<br>起点、终点、弯曲方向与幅度每次随机，具体轨迹以应用实际表现为准。</sub></p>
+
 ## 设置
 
 右上角齿轮进入**两级设置页**，每一项都真的起作用，改完立即生效并写回本机
@@ -189,7 +197,7 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 | **外观** | 跟随系统 / 浅色 / 深色。深色下状态栏、导航栏图标自动转白 |
 | **悬浮球** | 显示 / 隐藏。隐藏时正在跑的循环一并停掉，不会「界面停了、背地里还在滑」 |
 | **运行状态 → 息屏时自动暂停** | 默认开；关掉后黑屏也继续按节奏滑（更费电，自己权衡） |
-| **滑动节奏** | 随机区间（自填最小 / 最大秒，每次在区间里重新抽）或固定秒数，1–3600 秒；首次启动先问一遍，之后在这里改 |
+| **滑动节奏** | 随机区间（自填最小 / 最大秒，每次在区间里重新抽）或固定秒数，1–86400 秒（最长 1 天）；首次启动先问一遍，之后在这里改 |
 | **更新检查方式** | 自动检查（启动时）/ 手动检查。更新器直接读这个偏好 |
 | **更新源** | Gitee（建议中国大陆用户）/ GitHub（海外用户）单选，选中项蓝框高亮；连不上自动换另一个并在弹窗里说明 |
 | **版本与更新** | 显示当前版本，右侧「检查更新」当场查一次 |
@@ -215,10 +223,14 @@ GitHub / Gitee 两个仓库地址（可点开，打不开浏览器就复制链�
 
 <img src="docs/img/log-zh.png" width="320" alt="日志与问题反馈（中文）">
 
+<p align="center"><sub>日志页实拍（已裁掉状态栏与手势条）。标题里的版本号随安装包变化，图中所示版本仅代表截图当时。</sub></p>
+
 
 上一次真正崩溃（未捕获异常）时，首页会多这么一行提示：
 
 <img src="docs/img/crash-zh.png" width="320" alt="首页的崩溃提示">
+
+<p align="center"><sub>示意用的历史截图，崩溃提示的文案与行数会随版本、异常类型变化，以实际出现的内容为准。</sub></p>
 
 ## 隐私
 
@@ -357,6 +369,8 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 
 ![赞赏码：微信扫码，金额随意](docs/img/thanks_qr.png)
 
+<p align="center"><sub>金额随意，一分不付也不影响任何功能；这张码只用于自愿赞赏，不换取任何权益。</sub></p>
+
 > 微信扫码 · 金额随意 · 长按图片可保存
 > App 内「设置 → 关于与开源信息」最下方也有同一张码，长按即可保存到相册（不申请存储权限）。
 
@@ -389,6 +403,11 @@ simulate taps, and uploads nothing.
 
 Real device captures, not mockups. The phone body is a decorative frame; nothing inside the screen
 was retouched.
+<p align="center"><sub>Captured on an OPPO Find X6 Pro (Android 16, 1440×3168) with the system font size
+raised one step, so a little less content fits per screen than at the default size. Line breaks may
+differ slightly on other devices, font sizes and dark mode; what the app actually shows on your phone
+is the reference. The phone body is a decorative frame added afterwards; the pixels inside the screen
+were not altered.</sub></p>
 
 <br>
 <h3 align="center">Settings in two levels, every item real</h3>
@@ -500,7 +519,7 @@ No storage, location, camera, microphone, contacts or installed-apps permissions
 - **Timing:** 1.5 s fixed wait after you tap start (time to switch back to the video app), then the
   pace you chose — **random range**: a fresh draw between your min and max (2–30 s by default, both
   ends included, millisecond precision); **fixed**: the same gap every time. Both are picked once on
-  first launch and can be changed later under Settings → Swipe pace; range 1–3600 s.
+  first launch and can be changed later under Settings → Swipe pace; range 1–86400 s (up to 1 day).
 - **Start/end drift:** each gesture picks a start inside 40%–60% width and 73.5%–80% height, and
   an end inside 27.5%–34.5% height, with at most 5% width of horizontal difference. The drift is
   bounded so a swipe always stays a valid upward swipe and never lands on a side rail or the
@@ -522,6 +541,15 @@ No storage, location, camera, microphone, contacts or installed-apps permissions
 - **Compatibility:** some apps restrict accessibility gestures (secure keyboards, payment pages,
   some games and "lite" builds). If a screen will not move, that is the target app's limitation.
 
+<p align="center">
+  <img src="docs/img/gesture-loop.gif" width="200" alt="Illustration of one upward swipe with a slight S-curve">
+</p>
+
+<p align="center"><sub>Illustration: one bottom-to-top swipe with a slight S-bend and a slow-fast-slow pace.
+This is an illustration only — the path is drawn thicker and slower so the shape is visible; the app
+never draws this line on screen, and start point, end point, bend direction and amplitude are
+randomized every gesture. The real path is whatever the app actually does.</sub></p>
+
 ### Settings (two levels)
 
 The gear opens a full two-level settings screen. Every item works and applies immediately; all of
@@ -533,7 +561,7 @@ them are stored locally in `SharedPreferences`.
 | **Appearance** | System / Light / Dark, with status- and navigation-bar icons flipping accordingly |
 | **Floating ball** | Show / hide. Hiding also stops a running loop, so it never keeps swiping behind your back |
 | **Pause when the screen turns off** | On by default; turn it off to keep swiping with the screen off (costs battery) |
-| **Swipe pace** | Random range (your own min / max, drawn again each time) or a fixed interval, 1–3600 s; asked once on first launch, editable here afterwards |
+| **Swipe pace** | Random range (your own min / max, drawn again each time) or a fixed interval, 1–86400 s (up to 1 day); asked once on first launch, editable here afterwards |
 | **Update check** | Auto (on launch) / Manual — the updater reads this preference directly |
 | **Update source** | Gitee (mainland China) / GitHub (elsewhere), single choice with a blue highlight; if the chosen source fails, the other is tried and the dialog says so |
 | **Version** | Shows the current version; "Check" runs a check right there |
@@ -557,6 +585,8 @@ Since 1.1.0.0 the app keeps its own log, so a bug report does not have to be a g
 Everything is written to the app's own `filesDir/logs/`; nothing is networked or uploaded.
 
 <img src="docs/img/log-en.png" width="320" alt="Logs & feedback (English)">
+
+<p align="center"><sub>Real capture of the log page (status bar and gesture bar cropped). The version shown in the title follows the installed build; the number in this image is from the time of capture.</sub></p>
 
 ### Privacy
 
@@ -670,6 +700,8 @@ The app stays free and fully functional either way — nothing is locked behind 
 really want to, scan this in WeChat; any amount:
 
 ![Tip QR code — scan in WeChat, any amount](docs/img/thanks_qr.png)
+
+<p align="center"><sub>Any amount, and paying nothing changes nothing: the code is for voluntary tips only and unlocks no extra features.</sub></p>
 
 > Scan in WeChat · any amount · long-press to save
 > The same code sits at the bottom of Settings → About & open source in the app; long-press it to
