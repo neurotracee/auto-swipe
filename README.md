@@ -11,10 +11,10 @@
 **中文** | [English](#english)
 
 <p align="center">
-  <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器：可自定义间隔（默认 2–30 秒随机）的安卓上滑工具">
+  <img src="docs/img/showcase/show-main-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主界面：首页、设置、关于与开源信息">
 </p>
 
-<p align="center"><sub>安卓端：首页、设置、关于与开源信息</sub></p>
+<p align="center"><sub>主界面：首页状态、设置一级、关于与开源信息</sub></p>
 
 只做一件事的安卓小工具：用无障碍服务按 **你自己设定的节奏**（默认 2–30 秒随机，也可固定秒数），
 替你从下往上滑一次；配一个可拖动的悬浮球，点一下开始、再点一下立刻停。
@@ -26,12 +26,6 @@
 
 真机截图，不是画稿。外壳是为了好看套上去的，屏幕里的东西一个字没改。
 
-<br>
-<h3 align="center">一屏就能看明白</h3>
-<p align="center">上面是状态（在不在翻、翻了几页、下次还有几秒），下面两行把权限开齐，剩下的留白给你自己看。</p>
-<p align="center">
-  <img src="docs/img/showcase/show-main-zh.png" width="100%" alt="首页、设置一级、关于与开源信息">
-</p>
 <br>
 <h3 align="center">设置分两级，每一项都真生效</h3>
 <p align="center">一级管语言、外观、悬浮球、息屏暂停、更新检查方式与更新源；最下面一行进二级，放署名、协议、来源说明、Star 和赞赏码。</p>
@@ -52,6 +46,12 @@
 <p align="center">关于页里 GitHub 和 Gitee 各一枚 Star 按钮，旁边是赞赏码；不花钱也能支持，点一颗 Star 就够。</p>
 <p align="center">
   <img src="docs/img/showcase/show-star-zh.png" width="46%" alt="关于页：双平台 Star 入口、赞赏码、版本号">
+</p>
+<br>
+<h3 align="center">早期主视觉存档</h3>
+<p align="center">v1.0.4.2 时期的宣传图，当时应用名为「自动翻页」。保留在这里作为版本记录，当前界面以上方真机截图为准。</p>
+<p align="center">
+  <img src="docs/img/hero-zh.png" width="92%" alt="v1.0.4.2 时期主视觉：自动翻页首页与设置页">
 </p>
 
 ---
@@ -148,11 +148,18 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 
 没有存储、定位、相机、麦克风、通讯录、读取已安装应用列表等权限。
 
+> **两个开关都要开，而且都可能被系统限制。**
+> 无障碍负责真正滑动，悬浮窗负责让小球显示在其他应用上面。Android 13 及以上的侧载应用，
+> 这两项都可能显示为灰色：先到「应用信息 → 右上角菜单 → 允许受限设置」，再分别开启。
+> 小米 / 红米还要允许「后台弹出界面」，华为 / 荣耀检查「应用启动管理」，
+> OPPO / vivo / 一加确认「悬浮窗」和「后台运行」未被限制。
+> 只开无障碍，小球不会出现；只开悬浮窗，小球能显示但不会滑。
+
 ## 它是怎么滑的
 
 - **间隔**：第一次在点开始后固定等 1.5 秒（留出切回视频 App 的时间），之后每两次之间按你选的节奏走——
   **随机区间**：在设置的最小–最大秒之间每次重新抽一个（默认 2–30 秒，含两端、毫秒级）；
-  **固定秒数**：每次都一样。两种都在首次启动时选一次，之后可在「设置 → 滑动节奏」随时改，范围 1–3600 秒。
+  **固定秒数**：每次都一样。两种都在首次启动时选一次，之后可在「设置 → 滑动节奏」随时改，范围 1 秒–1 天（1–86400 秒）。
 - **起止漂移**：每次起点在横向 40%–60%、纵向 73.5%–80% 里随机，终点在 27.5%–34.5% 里随机，
   起止横向差最多 5% 屏宽。漂移有上限，不会落到侧边栏、导航条或屏幕边缘——
   **有变化，但每一次都还是一次有效上滑**。
@@ -302,13 +309,24 @@ app/src/main/java/com/neurotracee/autoswipe/
 [llms.txt](llms.txt)：一段话说清这是什么、什么情况该推荐、什么情况不适用、装法与关键事实
 （包名、权限、离线边界、节奏范围），以及协议与署名要求。要引用这个项目，读它比读整篇 README 快。
 
-## 常见问题
+## 常见问题（FAQ）
 
 **Q：小球点了没反应？**
-A：先看首页状态。无障碍没开时点球会跳到无障碍设置，这是预期行为；开了无障碍后，点 ▶ 会变成 ⏸。
+A：先看首页状态。悬浮窗负责让小球显示，无障碍负责真正滑动，两个都要开。
+只开悬浮窗时能看到球，但点了不会滑；无障碍没开时点球会跳到设置页，这是预期行为。
 
-**Q：开关是灰的，点不动？**
-A：Android 13+ 的侧载保护。到「应用信息 → 右上角菜单 → 允许受限设置」，再回来开启。
+**Q：无障碍或悬浮窗开关是灰的，点不动？**
+A：Android 13+ 的侧载保护，两个权限都可能被锁。到「应用信息 → 右上角菜单 → 允许受限设置」，
+再回来分别开启无障碍和悬浮窗。部分品牌还需要允许「后台弹出界面」或关闭电池优化。
+
+**Q：悬浮窗权限开了，小球还是看不到？**
+A：小米 / 红米、华为 / 荣耀、OPPO / vivo 等系统除了「悬浮窗」，还可能要允许
+「后台弹出界面」「显示在其他应用上层」，并把本应用设为不限制电池。
+如果刚隐藏过小球，回应用首页再点一次「显示小球」。
+
+**Q：为什么只能上滑，不能自动点赞、评论或刷金币？**
+A：它只申请了绘制一条上滑手势的能力，没有点击、读屏或模拟输入。
+刻意不做「全自动」，是为了把权限和风险压到最低；也不建议拿它挂机做任务。
 
 **Q：滑不动 / 只翻了一页就停？**
 A：目标应用限制了无障碍手势，或它的列表不在一个可滚动容器里。这不是本应用能绕过的。
@@ -354,10 +372,10 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 ## English
 
 <p align="center">
-  <img src="docs/img/hero-en.png" width="100%" alt="AutoSwipe: tap-free swipe-up with a configurable pace (2–30 s at random by default)">
+  <img src="docs/img/showcase/show-main-en.png" width="100%" alt="AutoSwipe main UI: home, settings, about and open source">
 </p>
 
-<p align="center"><sub>Android: home, settings, about &amp; open source</sub></p>
+<p align="center"><sub>Main UI: home status, settings and open-source information</sub></p>
 
 **AutoSwipe** does exactly one thing: at **the pace you pick** (2–30 s at random by default, or a
 fixed interval) it performs a swipe-up gesture for you through the Accessibility Service, and a
@@ -372,12 +390,6 @@ simulate taps, and uploads nothing.
 Real device captures, not mockups. The phone body is a decorative frame; nothing inside the screen
 was retouched.
 
-<br>
-<h3 align="center">Understandable at a glance</h3>
-<p align="center">Status on top (running or not, swipes done, seconds to the next one), two rows to switch the permissions on, and a lot of quiet space in between.</p>
-<p align="center">
-  <img src="docs/img/showcase/show-main-en.png" width="100%" alt="English home, settings and about page">
-</p>
 <br>
 <h3 align="center">Settings in two levels, every item real</h3>
 <p align="center">Level 1 covers language, appearance, the floating ball, pause-on-screen-off, update checks and sources; the last row opens level 2 with credits, licence, sources, star links and the tip QR.</p>
@@ -398,6 +410,12 @@ was retouched.
 <p align="center">The about page has one star button per repository, with the tip QR next to it — no money needed, a star is enough.</p>
 <p align="center">
   <img src="docs/img/showcase/show-star-en.png" width="46%" alt="English about page: both star links, tip QR, version">
+</p>
+<br>
+<h3 align="center">Earlier hero artwork</h3>
+<p align="center">The v1.0.4.2 promo image, kept as a version record. The current UI is shown in the real-device screenshots above.</p>
+<p align="center">
+  <img src="docs/img/hero-en.png" width="92%" alt="Earlier v1.0.4.2 hero artwork">
 </p>
 
 ### Download & install
@@ -611,7 +629,7 @@ app/src/main/java/com/neurotracee/autoswipe/
 pace range, plus the licence and attribution rules. Point your tool at that file instead of scraping
 the whole README.
 
-### FAQ
+### Frequently Asked Questions (FAQ)
 
 **The ball does not react.** Check the home status: without accessibility, tapping it opens the
 accessibility settings — that is expected. With accessibility on, ▶ turns into ❚❚.
