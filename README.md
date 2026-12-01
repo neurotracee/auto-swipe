@@ -379,7 +379,7 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 > 微信扫码 · 金额随意 · 长按图片可保存
 > App 内「设置 → 关于与开源信息」最下方也有同一张码，长按即可保存到相册（不申请存储权限）。
 
-> 另一个项目：[PDF 隐私打码工具](https://neurotracee.github.io/pdf-privacy-masker/)——本地离线给 PDF 打码，同样不上传、不联网。
+> 另一个项目：[PDF 隐私打码工具](https://neurotracee.github.io/pdf-privacy-masker/)——**不需要 AI 大模型、不需要高配置**，低配电脑和手机也能本地离线自动识别并打码 PDF 里的手机号、身份证号、姓名等隐私信息，不上传、不联网。
 
 ## 维护节奏与反馈
 
@@ -720,7 +720,7 @@ really want to, scan this in WeChat; any amount:
 > The same code sits at the bottom of Settings → About & open source in the app; long-press it to
 > save to your gallery (no storage permission requested).
 
-> Another project by the same author: [PDF Privacy Masker](https://neurotracee.github.io/pdf-privacy-masker/) — offline PDF redaction, nothing uploaded.
+> Another project by the same author: [PDF Privacy Masker](https://neurotracee.github.io/pdf-privacy-masker/) — **no large AI model, no high-end hardware**: it detects and redacts phone numbers, ID numbers and names in PDFs fully offline, on an ordinary low-spec PC or phone; nothing is uploaded.
 
 ### Maintenance & feedback
 
