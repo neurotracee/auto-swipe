@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自动滑屏器 AutoSwipe — 刷视频，不用动手｜开源 · 免 root · 无广告</title>
+<meta name="description" content="AutoSwipe（自动滑屏器，曾用名自动翻页）是一个开源安卓小工具：用系统无障碍手势按你设定的节奏替你从下往上滑一次。免 root、免脚本，两个开关就能用；只要 3 个权限，全程本地运行，不读屏、不上传、无广告。">
+<meta name="keywords" content="自动滑屏器,AutoSwipe,自动翻页,安卓自动上滑,无障碍自动滑动,免root,开源安卓工具,auto-swipe">
+<meta name="theme-color" content="#15172b">
+<meta name="author" content="neurotracee">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="applicable-device" content="pc,mobile">
+<meta property="og:type" content="website">
+<meta property="og:title" content="自动滑屏器 AutoSwipe — 刷视频，不用动手">
+<meta property="og:description" content="免 root、免脚本，两个系统开关就能用。节奏自己定，默认 2–30 秒随机，范围 1 秒–1 天。开源 AGPL-3.0，无广告、不上传。">
+<meta property="og:url" content="https://neurotracee.github.io/auto-swipe/">
+<meta property="og:site_name" content="自动滑屏器 · AutoSwipe">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://neurotracee.github.io/auto-swipe/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="自动滑屏器 AutoSwipe：刷视频，不用动手">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="自动滑屏器 AutoSwipe — 刷视频，不用动手">
+<meta name="twitter:description" content="两个开关，一个悬浮球，点一下开始、再点一下停。开源 AGPL-3.0，无广告、不上传。">
+<meta name="twitter:image" content="https://neurotracee.github.io/auto-swipe/assets/og-cover.png">
+<!-- 权威链接：GitHub Pages 主站。换域名时同步改 og:url / og:image / canonical。 -->
+<link rel="canonical" href="https://neurotracee.github.io/auto-swipe/">
+<link rel="alternate" hreflang="zh-CN" href="https://neurotracee.github.io/auto-swipe/">
+<link rel="alternate" hreflang="en" href="https://neurotracee.github.io/auto-swipe/en/">
+<link rel="alternate" hreflang="x-default" href="https://neurotracee.github.io/auto-swipe/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='4' x2='102' y2='104' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%233B82F6'/%3E%3Cstop offset='.48' stop-color='%234F46E5'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='108' height='108' rx='24' fill='url(%23g)'/%3E%3Cg stroke='%23fff' fill='none' stroke-linecap='round'%3E%3Cpath d='M54 74 L54 38' stroke-width='8'/%3E%3Cpath d='M41 51 L54 37.5 L67 51' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M44 82 L64 82' stroke-width='3.6' opacity='.75'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAD5UlEQVR42q2XS28cRRDHf9U947XjONmHYxNAPBZF8Aly4RsgJC58As6cc4VgZCkCBQQKH4ETROF5BIkTJ7gTBSmAUBAEb+xdx/Fud3Hoec/s7mzESqudne6pX3V19b9q5OV3jpXkI17Bh1/xgFfEhevyWGWe0+x60Txx5TFRiObBxWtiuI3Rpnnk165uQ5TcgdJgNnkJfMm8PDL1eSncIET/l9HHgQsQtTbqqIytPq8KNwrRfHgxFxYYrSTrKvAkAvUHswRaZjRxrslGFR6ARbiECDTCC8cKr80AR7KqsAVt4IbkmWIEqBy7mg54GuCKBWanwbnYglajos1wg+ROACbz1DXsa3b0CmfeKZHAw4mnuyV0twwnY8WSLMDNX3kVLioYcVpRqIawu1xwYgPjB54XhxGfXB9w48MBl4YR4wee2CQ2AKOS7XMRborwEIH58OBcvq+xBPjwGcv+Wz36fUO/b9jb6zF8NmJy6IlsCs/3uQiXAjzca4K7sm7jlQgYH3qef9pyba9Ht2vwHryH/sDy7rUBF5+wnIyVyMyHm3TlSh6BUh406LZVODn2PLlj2b/aY3tgATAmfAF2di3717fZvhBxeqJY0wyXwkkQJE/CuiDlW+FnymZH2H+7y+6OxXv4+ssJzoFz8M2tCbMZXHwq4up7fc5sGNRJYb/L22KSyBglJGG96pWjoDNlzcL5c2G5H30w4oubE6wFa+GrzybceH8EQK9vWYsFHOXsn5MT0bKCkibf4YHjypX77AwMP3z3kMuXO2klp9c3fPv5hMP7jn//9oxHnvWOgF8Ml1QJa+rlyiKkXunEwm+/Trn7i7K5EYxnHwebZ4SffzzFCvPh6TZQK8dNhaeshnhlPRbsGhwfaWI6aWYAnHD2rKCO1vCsGNULjzbKr2qgmRI+LzJZ/rSBZzngaFF4CtIqghD+q6btXG6cWtGRsvRmTgRHozbwVE5TXbeorkUgSRjiOBWVcCdPssXwSjmuwF25eUzhfir4aSR3b8O9P4IDv98GnUb4qWJFy3K7AC6AvPL6XzqvDa92MTih25NHzw2jo0cTlf4FiyiM/vGsb4j+ecdtHR1oxxakeBHcFDuiXPub4VZUT6dWLr0Uj95489yd0YGL1aFiQMTI+Z5MP/346IWfvne7axszRUWK0luDpx3Sq6/d07b9m0HACSiIF4wEw3gwIljAGi0nX1H3K3CTH8MW8NSgSU6EKRgzNBadZfDwYrIKvFHbZSG81AXVOqSCFLeDl894W3j+TCUhNdWBFeHmMeCp7SI8RECbw2qqzeO8c6zLK151PLUHEC3q2ZfB6y8bq8EB/gNV7wvsdYh3NQAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='4' x2='102' y2='104' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%233B82F6'/%3E%3Cstop offset='.48' stop-color='%234F46E5'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='108' height='108' fill='url(%23g)'/%3E%3Cg stroke='%23fff' fill='none' stroke-linecap='round'%3E%3Cpath d='M54 74 L54 38' stroke-width='8'/%3E%3Cpath d='M41 51 L54 37.5 L67 51' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M44 82 L64 82' stroke-width='3.6' opacity='.75'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
+<link rel="preload" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/files/noto-sans-sc-118-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/files/noto-sans-sc-113-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/400.css">
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/500.css">
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/700.css">
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/900.css">
+<!-- 页面版本：对应应用 v1.1.2.3 —— 发版时同步更新版本号与下载直链 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "自动滑屏器 AutoSwipe",
+  "alternateName": "自动翻页",
+  "url": "https://neurotracee.github.io/auto-swipe/",
+  "description": "开源安卓小工具：用系统无障碍手势按你设定的节奏替你从下往上滑一次。免 root、免脚本，两个开关就能用；只要 3 个权限，全程本地运行，不读屏、不上传、无广告。",
+  "operatingSystem": "Android 8.0+",
+  "applicationCategory": "UtilitiesApplication",
+  "softwareVersion": "1.1.2.3",
+  "inLanguage": "zh-CN",
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+  "downloadUrl": "https://github.com/neurotracee/auto-swipe/releases/latest",
+  "installUrl": "https://gitee.com/bio234/auto-swipe/releases/latest",
+  "author": { "@type": "Person", "name": "neurotracee", "url": "https://github.com/neurotracee" },
+  "featureList": [
+    "免 root 免脚本，无障碍 + 悬浮窗两个开关即可使用",
+    "滑动节奏可自定：默认 2–30 秒随机，范围 1 秒–1 天",
+    "拟人轨迹：起止漂移、S 形弯曲、三段变速",
+    "仅 3 项权限，不读屏幕内容、不上传任何数据",
+    "悬浮球一键启停，息屏自动暂停",
+    "本机日志与崩溃记录，中文 / English 即时切换"
+  ],
+  "sameAs": [
+    "https://github.com/neurotracee/auto-swipe",
+    "https://gitee.com/bio234/auto-swipe"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "小球点了没反应？", "acceptedAnswer": { "@type": "Answer", "text": "先看首页状态。悬浮窗负责让小球显示，无障碍负责真正滑动，两个都要开。只开悬浮窗时能看到球，但点了不会滑；无障碍没开时点球会跳到设置页，这是预期行为。" } },
+    { "@type": "Question", "name": "无障碍或悬浮窗开关是灰的，点不动？", "acceptedAnswer": { "@type": "Answer", "text": "Android 13 及以上的侧载保护，两个权限都可能被锁。到「应用信息 → 右上角菜单 → 允许受限设置」，再回来分别开启。部分品牌还需要允许后台弹出界面或关闭电池优化。" } },
+    { "@type": "Question", "name": "悬浮窗权限开了，小球还是看不到？", "acceptedAnswer": { "@type": "Answer", "text": "部分系统除了悬浮窗外，还要允许「后台弹出界面」「显示在其他应用上层」，并把本应用设为不限制电池。若刚隐藏过小球，回应用首页再点一次显示小球。" } },
+    { "@type": "Question", "name": "为什么只能上滑，不能自动点赞、评论或刷金币？", "acceptedAnswer": { "@type": "Answer", "text": "它只申请了绘制一条上滑手势的能力，没有点击、读屏或模拟输入。刻意不做全自动，是为了压低权限和风险，也不建议挂机做任务。" } },
+    { "@type": "Question", "name": "滑不动，或者只翻了一页就停？", "acceptedAnswer": { "@type": "Answer", "text": "目标应用限制了无障碍手势，或它的列表不在一个可滚动容器里，这不是本应用能绕过的。另外确认节奏没有被改得太短或太长——间隔由你在「设置 → 滑动节奏」里定，不是写死的。" } },
+    { "@type": "Question", "name": "会不会偷偷联网、上传我看了什么？", "acceptedAnswer": { "@type": "Answer", "text": "不会。没有统计 SDK，没有崩溃上报。联网只有检查更新这一个入口，且只发一个读版本号的请求；下载也要你点确认。日志只写在本机。" } },
+    { "@type": "Question", "name": "会不会被平台判定为异常、封号？", "acceptedAnswer": { "@type": "Answer", "text": "它下发的是系统标准无障碍手势，不注入触摸、不修改任何应用，但这不等于平台一定认不出来。任何自动化操作都有被判定异常的风险，所以不建议挂机刷金币、刷时长、做任务。当普通工具用。" } },
+    { "@type": "Question", "name": "耗电吗？能挂一整夜吗？", "acceptedAnswer": { "@type": "Answer", "text": "只在你点开始之后才跑手势。「息屏时自动暂停」默认开着，所以挂不了整夜——这是故意的。你也可以在设置里关掉它，但会更费电，自己权衡。" } },
+    { "@type": "Question", "name": "iOS 或电脑上能用吗？", "acceptedAnswer": { "@type": "Answer", "text": "不能。这两种系统的辅助功能接口不对第三方开放手势模拟，本项目只做安卓，最低 Android 8.0（API 26），目标 API 34。" } },
+    { "@type": "Question", "name": "安装时提示「未知来源」或「应用存在风险」，要不要紧？", "acceptedAnswer": { "@type": "Answer", "text": "这是侧载（不走应用商店）的常规提示，点「仍然安装」即可。Android 14 起还要在「应用信息 → 右上角菜单 → 允许受限设置」里放行，否则无障碍和悬浮窗开关会是灰的。「信息将被第三方收集」是系统给所有侧载应用的模板文案，本项目没有任何第三方 SDK，也没有账号体系。" } },
+    { "@type": "Question", "name": "需要 root、装框架或者连电脑吗？", "acceptedAnswer": { "@type": "Answer", "text": "都不需要。装完打开两个系统开关就能用，不刷机、不装 Xposed、不用 adb。Android 8.0（API 26）及以上机型即可运行，每隔几秒才下发一次手势，平时不占 CPU 和内存。" } },
+    { "@type": "Question", "name": "和自动点击器、按键脚本有什么不一样？", "acceptedAnswer": { "@type": "Answer", "text": "那类工具走「录制坐标 + 模拟点击」，往往要 root 或无障碍全权限。本应用只调用系统标准手势接口画一条上滑，不读屏幕内容、不点固定坐标、不录脚本，权限只有无障碍和悬浮窗两项，代价是只会滑。" } },
+    { "@type": "Question", "name": "可以商用、二次开发吗？是什么协议？", "acceptedAnswer": { "@type": "Answer", "text": "可以，商用和二次开发都不收费、不需申请。协议为 AGPL-3.0-or-later，另有第 7 条 (b) 的三条硬要求：保留两句作者署名、在程序可见处标注原项目地址、改过的版本注明非原作者发布。分发 apk 须同时提供完整源码，程序名与图标不在授权范围内。" } },
+    { "@type": "Question", "name": "怎么回到旧版本？", "acceptedAnswer": { "@type": "Answer", "text": "应用内「立即更新」永远装最新版，不提供降级。在旧版说明页点「保存安装包」和「保存日志」，然后自己卸载本应用、再装回保存的包。注意卸载会把设置和日志一起清掉，所以先存日志。" } }
+  ]
+}
+</script>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<!-- 内容说明：本页由 AI 生成，文案按语言在 build.py 里注入，不参与翻译抽取 -->
+<div class="ai-note" data-skip-i18n><div class="wrap">本页由 AI 生成，部分内容由 AI 辅助整理；界面截图、版本与功能信息仅供参考，具体以实际页面、正式说明与实际使用结果为准。</div></div>
+
+<!-- ===== 顶部导航 ===== -->
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <span class="logo"><svg viewBox="0 0 108 108" fill="none" stroke="#fff" stroke-linecap="round" aria-hidden="true"><path d="M54 74 L54 38" stroke-width="8"/><path d="M41 51 L54 37.5 L67 51" stroke-width="8" stroke-linejoin="round"/><path d="M44 82 L64 82" stroke-width="3.6" opacity=".75"/></svg></span>
+      <span class="brand-txt"><b>自动滑屏器</b><i>AutoSwipe · Open Source</i></span>
+    </a>
+    <nav class="links" aria-label="页面导航">
+      <a href="#start">上手</a>
+      <a href="#download">下载</a>
+      <a href="#screens">界面</a>
+      <a href="#pace">滑动节奏</a>
+      <a href="#gesture">怎么滑的</a>
+      <a href="#privacy">权限隐私</a>
+      <a href="#license">开源署名</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="nav-act">
+      <a class="btn sm langbtn" href="en/" hreflang="en" title="English version">EN</a>
+      <a class="btn primary sm" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span>下载 <span data-latest-version>最新版</span></span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ===== Hero（宽幅海报） ===== -->
+  <div class="wrap">
+    <section class="hero-solo">
+      <div class="poster">
+        <div class="poster-copy">
+          <span class="eyebrow"><span class="dot"></span>开源 AGPL-3.0 · 无广告 · 全程本机运行</span>
+          <h1>刷视频，<br><span class="ul"><span class="grad">不用动手。</span></span></h1>
+          <p class="lead">自动滑屏器 <b>AutoSwipe</b> 用系统无障碍手势，按<b>你自己设定的节奏</b>替你从下往上滑一次。屏幕上一个小球，<b>点一下开始，再点一下停</b>。做饭、吃饭、洗漱时把手机支在一旁，视频自己往下走。</p>
+          <div class="cta">
+            <a class="btn primary" href="https://gitee.com/bio234/auto-swipe/releases/latest" target="_blank" rel="noopener" data-download="gitee">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+              <span>下载安装包</span><small>.apk · Gitee 国内更快</small>
+            </a>
+            <a class="btn" href="https://github.com/neurotracee/auto-swipe/releases/latest" target="_blank" rel="noopener" data-download="github">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+              <span>GitHub 下载</span><small>同一份文件</small>
+            </a>
+          </div>
+          <p class="meta">
+            <span>Android 8.0+</span><span>免 root · 免脚本</span><span data-apk-size>约 5.9 MB</span><span>仅 3 项权限</span><span data-latest-version>最新版</span>
+          </p>
+          <span class="poster-stamp"><b>0</b><span>广告 · 统计 · 上传</span></span>
+        </div>
+        <div class="poster-art">
+          <img class="ph ph-a" src="assets/web/hero-phone-main-zh.webp" alt="自动滑屏器首页真机截图：待机状态、开始翻页按钮、无障碍与悬浮窗两个开关" width="520" height="1042" fetchpriority="high">
+          <img class="ph ph-b" src="assets/web/hero-phone-set-zh.webp" alt="设置页真机截图：语言、外观、悬浮球、息屏暂停与更新来源" width="520" height="1042" fetchpriority="high">
+        </div>
+      </div>
+      <p class="poster-cap">真机截图 v1.1.2.3（OPPO PGEM10 · Android 16）。外壳为装饰，屏幕内容未修图。</p>
+    </section>
+  </div>
+
+  <!-- ===== 关键事实 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="facts">
+      <div class="sec-head">
+        <span class="kicker">WHY AUTOSWIPE</span>
+        <h2>只做一件事，所以足够小、足够干净</h2>
+        <p>同商店里的「全能自动化助手」相比，它把功能砍到只剩一个动作，于是权限、体积和风险都跟着变小。四个数字说清楚。</p>
+      </div>
+      <div class="oss">
+        <div class="otile"><b>2 个开关</b><span>无障碍 + 悬浮窗，不用 root、不装框架、不连电脑</span></div>
+        <div class="otile"><b>3 项权限</b><span>没有存储、定位、相机、麦克风、通讯录</span></div>
+        <div class="otile"><b>0 广告</b><span>无付费墙、无统计 SDK，代码全部公开可查</span></div>
+        <div class="otile"><b>1 秒–1 天</b><span>节奏自己定，默认 2–30 秒随机，开箱即用</span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 四步上手 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="start">
+      <div class="sec-head">
+        <span class="kicker">GET STARTED</span>
+        <h2>四步，两分钟</h2>
+        <p>全程在手机上完成，不需要电脑。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="n">01</span>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v9"/><path d="M8.5 8.5 12 12l3.5-3.5"/><path d="M4 15v4.5h16V15"/></svg></span>
+          <h3>下载并安装</h3>
+          <p>从 Gitee 或 GitHub 下载 <span class="mono" data-apk-name>AutoSwipe-最新版.apk</span>，点开安装。提示「未知来源」时允许即可；装新版直接覆盖。</p>
+        </div>
+        <div class="step">
+          <span class="n">02</span>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2"/><path d="M4.5 9.5c2.5.8 5 1.2 7.5 1.2s5-.4 7.5-1.2"/><path d="M12 10.7v4.3"/><path d="M12 15l-3 6M12 15l3 6"/></svg></span>
+          <h3>打开无障碍</h3>
+          <p>设置 → 无障碍 → 已安装的服务 → 自动滑屏器 → 开启。这是系统唯一允许第三方下发滑动手势的通道。</p>
+        </div>
+        <div class="step">
+          <span class="n">03</span>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="13" height="13" rx="2.5"/><rect x="9" y="9" width="11.5" height="11.5" rx="2.5" fill="#fff"/></svg></span>
+          <h3>允许悬浮窗</h3>
+          <p>设置 → 应用 → 特殊权限 → 悬浮窗 → 自动滑屏器 → 允许。小球才能画在其他应用上面。</p>
+        </div>
+        <div class="step">
+          <span class="n">04</span>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.8v6.4l5.2-3.2z" fill="currentColor" stroke="none"/></svg></span>
+          <h3>显示小球，点一下</h3>
+          <p>回应用点「显示小球」，切到你要看的 App，点球上的播放键开始、再点一下就停。首次开始固定等 1.5 秒，留给你切回去。</p>
+        </div>
+      </div>
+      <div class="callout">
+        <b>Android 13 及以上必看：</b>侧载应用的无障碍开关默认是灰的、点不动。先到「应用信息 → 右上角菜单 → 允许受限设置」，再回来开启——这是系统保护，不是应用的问题。
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 下载 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="download">
+      <div class="dl">
+        <div class="dl-in">
+          <div>
+            <span class="kicker">GET IT</span>
+            <h2>拿去用</h2>
+            <p>安装包名 <span class="mono" data-apk-name>AutoSwipe-最新版.apk</span>，<span data-apk-size>大小以发布页为准</span>。Gitee 与 GitHub 是同一份文件，任选其一；装新版直接覆盖，不用先卸载。历史版本都在 Releases 页。</p>
+          </div>
+          <div class="dl-btns">
+            <a class="btn primary" href="https://gitee.com/bio234/auto-swipe/releases/latest" target="_blank" rel="noopener" data-download="gitee">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+              <span>直接下载 .apk</span><span>Gitee · 国内推荐</span>
+            </a>
+            <a class="btn" href="https://github.com/neurotracee/auto-swipe/releases/latest" target="_blank" rel="noopener" data-download="github">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+              <span>直接下载 .apk</span><span>GitHub · 同一份文件</span>
+            </a>
+            <a class="btn" href="https://github.com/neurotracee/auto-swipe/releases" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              <span>历史版本与发布说明</span>
+            </a>
+          </div>
+        </div>
+        <p class="dl-note">应用内更新检查默认跟随环境（中文系统 / 东八区优先 Gitee），连不上自动换 GitHub，并在弹窗里写明。</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 界面 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="screens">
+      <div class="sec-head">
+        <span class="kicker">SCREENS</span>
+        <h2>真机截图，不是画稿</h2>
+        <p>外壳是为了好看套上去的，屏幕里的内容一个字没改。截图摄于早期版本，界面文案以当前版本为准。</p>
+      </div>
+      <div class="shots two">
+        <figure class="shotcard wide">
+          <img src="assets/web/show-main.jpg" alt="自动滑屏器三屏总览：首页待机、运行状态、设置页" width="1600" height="973" loading="lazy">
+          <figcaption class="cap">一眼看全：首页（待机 / 运行）、设置一级页。首页徽章「每 2 秒 – 30 秒随机」会随你选的节奏实时改写，不是写死的文案。</figcaption>
+        </figure>
+        <figure class="shotcard">
+          <img src="assets/web/two-levels.jpg" alt="设置一级页与关于开源信息页：语言、外观、悬浮球、更新源与署名协议" width="1400" height="1261" loading="lazy">
+          <figcaption class="cap">设置分两级：一级每一项都真生效，改完立即写回本机；二级放署名、协议与两个仓库地址。</figcaption>
+        </figure>
+        <figure class="shotcard">
+          <img src="assets/web/lang.jpg" alt="同一套界面的中文与英文对照" width="1400" height="1274" loading="lazy">
+          <figcaption class="cap">中文，也说 English：右上角切换，首页、设置、关于、更新弹窗一起换，不用重启。</figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 滑动节奏（交互演示） ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="pace">
+      <div class="sec-head">
+        <span class="kicker">SWIPE PACE</span>
+        <h2>节奏你自己定</h2>
+        <p>默认就是 <b>2–30 秒随机</b>，不改也能直接用。想快想慢、想稳想随机都可以：范围 <b>1 秒 – 1 天（1–86400 秒）</b>，首次启动问一次，之后在「设置 → 滑动节奏」随时改，下一次就生效。下面这块可以直接玩。</p>
+      </div>
+      <div class="pace">
+        <div>
+          <div class="seg" role="group" aria-label="节奏模式">
+            <button id="modeRand" class="on" type="button">随机区间</button>
+            <button id="modeFix" type="button">固定秒数</button>
+          </div>
+          <div class="pace-panel" id="panelRand">
+            <div class="slider-field">
+              <div class="pace-row">
+                <label for="inMin">最小秒数</label>
+                <input id="inMin" type="number" min="1" max="86400" value="2" inputmode="numeric">
+              </div>
+              <input id="rangeMin" type="range" min="0" max="1000" value="0" aria-label="最小秒数滑块">
+            </div>
+            <div class="slider-field">
+              <div class="pace-row">
+                <label for="inMax">最大秒数</label>
+                <input id="inMax" type="number" min="1" max="86400" value="30" inputmode="numeric">
+              </div>
+              <input id="rangeMax" type="range" min="0" max="1000" value="0" aria-label="最大秒数滑块">
+            </div>
+          </div>
+          <div class="pace-panel" id="panelFix" style="display:none">
+            <div class="slider-field">
+              <div class="pace-row">
+                <label for="inFix">固定间隔</label>
+                <input id="inFix" type="number" min="1" max="86400" value="8" inputmode="numeric">
+              </div>
+              <input id="rangeFix" type="range" min="0" max="1000" value="0" aria-label="固定间隔滑块">
+            </div>
+            <span class="sec-note" style="margin:0">每次都一样，适合要稳定速度的场景</span>
+          </div>
+          <div class="pace-actions">
+          <div class="presets" aria-label="常用节奏">
+            <button type="button" data-s="8">8 秒</button>
+            <button type="button" data-s="30">30 秒</button>
+            <button type="button" data-s="45">45 秒</button>
+            <button type="button" data-s="150">2 分 30 秒</button>
+            <button type="button" data-s="3600">1 小时</button>
+            <button type="button" data-s="12000">3 小时 20 分</button>
+            <button type="button" data-s="86400">1 天</button>
+          </div>
+          <div class="pace-apply">
+            <button type="button" id="paceApply" class="apply">应用</button>
+            <span class="pace-ok" id="paceOk" aria-live="polite"></span>
+          </div>
+          </div>
+          <p class="pace-err" id="paceErr" role="alert"></p>
+        </div>
+        <div class="readout" aria-live="polite">
+          <div class="big" id="outBig">2–30 秒随机</div>
+          <div class="sm" id="outSm">这就是新装用户的默认值：每次在 2 到 30 秒之间重新抽一个。</div>
+          <div class="bar"><i id="outBar"></i></div>
+        </div>
+        <p class="pace-note">这是一个网页演示，用来说明「填进去的秒数会被翻成人话」——应用里首页徽章、底部说明、设置那一行都会跟着变，填 5400 不会看到一串裸数字。真实滑动请在手机上进行。</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 手势原理 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="gesture">
+      <div class="sec-head">
+        <span class="kicker">HOW IT SWIPES</span>
+        <h2>它是怎么滑的</h2>
+        <p>手势来自 <span class="mono">AccessibilityService.dispatchGesture</span>——系统标准无障碍手势，不注入触摸事件。为了让这一次滑动不像机器，参数没有一个是整数。</p>
+      </div>
+      <div class="gesture">
+        <div class="phone-demo">
+          <svg viewBox="0 0 260 540" role="img" aria-label="滑动轨迹示意：起点漂移区、S 形轨迹、终点漂移区">
+            <defs>
+              <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8673E"/><stop offset="1" stop-color="#C53A15"/></linearGradient>
+              <linearGradient id="trail" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#3B82F6"/></linearGradient>
+            </defs>
+            <rect x="8" y="8" width="244" height="524" rx="30" fill="#15172B"/>
+            <rect x="30" y="30" width="200" height="480" rx="14" fill="#F7F8FF"/>
+            <rect x="100" y="16" width="60" height="8" rx="4" fill="#4A443A"/>
+            <rect x="110" y="382" width="40" height="32" rx="6" fill="#4F46E5" opacity=".15"/>
+            <rect x="110" y="162" width="40" height="34" rx="6" fill="#3B82F6" opacity=".15"/>
+            <text x="156" y="402" font-size="11" fill="#6D6457" font-family="sans-serif">起点区</text>
+            <text x="156" y="182" font-size="11" fill="#6D6457" font-family="sans-serif">终点区</text>
+            <path id="swipePath" d="M 130 398 C 120 355, 143 320, 132 275 C 123 235, 139 200, 128 178" fill="none" stroke="url(#trail)" stroke-width="4" stroke-linecap="round" stroke-dasharray="240" stroke-dashoffset="240" opacity="0"></path>
+            <circle id="swipeDot" cx="130" cy="398" r="9" fill="url(#pg)" opacity="0"></circle>
+            <circle cx="205" cy="470" r="17" fill="#FFFDF8" stroke="#D6C9B5" stroke-width="2"/>
+            <rect x="200" y="463" width="3.5" height="14" rx="1.5" fill="#4F46E5"/>
+            <rect x="207" y="463" width="3.5" height="14" rx="1.5" fill="#4F46E5"/>
+            <text x="130" y="500" font-size="11" fill="#9B9283" text-anchor="middle" font-family="sans-serif">轨迹示意，非等比</text>
+          </svg>
+          <p class="cap">每一次滑动：起点小幅漂移 → S 形轨迹 → 三段变速，全程手指不抬起。</p>
+        </div>
+        <div class="params">
+          <div class="param">
+            <h4>起止漂移</h4>
+            <p>起点在横向 40%–60%、纵向 73.5%–80% 之间随机，终点落在纵向 27.5%–34.5%，起止横向差最多 5% 屏宽。漂移有上限，不会落到侧边栏或屏幕边缘——有变化，但每次都还是一次有效上滑。</p>
+          </div>
+          <div class="param">
+            <h4>S 形轨迹</h4>
+            <p>带 0.6%–1.6% 屏宽的 S 形弯曲，再叠 0.2%–0.7% 屏宽的细波动，方向和强弱每拍都不同；纵向严格单调向上，不会滑到一半折回来。</p>
+          </div>
+          <div class="param">
+            <h4>三段真实变速</h4>
+            <p>用 <span class="mono">willContinue</span> 把三段连成一整笔——先慢、中间快、末尾缓，不是三次独立滑动。单次总时长 0.38–0.64 秒随机。</p>
+            <div class="speedrow"><span>起步</span><span class="track"><i style="width:30%"></i></span><span>距离 30%</span></div>
+            <div class="speedrow"><span></span><span class="track"><i class="t" style="width:42%"></i></span><span>时间 42%</span></div>
+            <div class="speedrow"><span>主体</span><span class="track"><i style="width:50%"></i></span><span>距离 50%</span></div>
+            <div class="speedrow"><span></span><span class="track"><i class="t" style="width:36%"></i></span><span>时间 36%</span></div>
+            <div class="speedrow"><span>收尾</span><span class="track"><i style="width:20%"></i></span><span>距离 20%</span></div>
+            <div class="speedrow"><span></span><span class="track"><i class="t" style="width:22%"></i></span><span>时间 22%</span></div>
+          </div>
+          <div class="param">
+            <h4>怎么停下来</h4>
+            <p>再点一次小球 / 应用内暂停 / 息屏自动暂停 / 在系统里关掉无障碍开关。隐藏小球时，正在跑的循环会一并停掉，不会「界面停了、背地里还在滑」。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 能力边界 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="what">
+      <div class="sec-head">
+        <span class="kicker">SCOPE</span>
+        <h2>它做什么，不做什么</h2>
+        <p>先说清楚不做什么，比夸它能做什么更有用。</p>
+      </div>
+      <div class="bounds">
+        <div class="bcard">
+          <h3><i></i>它做这些</h3>
+          <ul>
+            <li>按你设定的节奏，反复做一次「从下往上滑」的手势</li>
+            <li>提供一个可拖动的悬浮球，点一下开始、再点一下停，位置会被记住</li>
+            <li>首页实时显示：已翻 N 页 · 下次约 X 秒 · 上次间隔 Y 秒</li>
+            <li>息屏自动暂停（默认开，可关）</li>
+            <li>中文 / English 应用内切换，不用重启</li>
+            <li>本机日志、崩溃记录、反馈模板一键复制</li>
+          </ul>
+        </div>
+        <div class="bcard warn">
+          <h3><i></i>它不做这些</h3>
+          <ul>
+            <li>不模拟点击按钮、不填表、不抢购</li>
+            <li>不识别屏幕文字，也不根据内容做判断</li>
+            <li>没有 iOS 版、没有电脑版</li>
+            <li>没有定时启动、次数上限、多设备云端控制</li>
+            <li>不注入触摸事件、不修改任何应用</li>
+            <li>不承诺「绝对不会被平台判定异常」——任何自动化都有这个风险</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">
+        <b>一句实话：</b>部分应用会限制无障碍手势（安全键盘、支付页面、部分游戏、部分短视频极速版）。这类界面滑不动是目标应用的限制，不是本应用故障，建议直接手动。也请不要拿它挂机刷金币、刷时长。
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 权限与隐私 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="privacy">
+      <div class="sec-head">
+        <span class="kicker">PRIVACY</span>
+        <h2>只要三个权限，每个都能随时收回</h2>
+        <p>无障碍负责“滑”，悬浮窗负责“让小球显示在别的应用上面”，两个都要开。每一项都写清楚「用来做什么」和「明确不做什么」。</p>
+      </div>
+      <div class="tablewrap">
+        <table class="compat">
+          <colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup>
+          <thead><tr><th>权限</th><th>用来做什么</th><th>明确不做</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>无障碍服务<span class="tiny mono">BIND_ACCESSIBILITY_SERVICE</span></td>
+              <td>用系统给的 dispatchGesture 画一条从下往上的滑动路径</td>
+              <td>不读屏幕内容、不读输入框、不模拟点击按钮</td>
+            </tr>
+            <tr>
+              <td>悬浮窗<span class="tiny mono">SYSTEM_ALERT_WINDOW</span></td>
+              <td>把小球画在其他 App 的上面</td>
+              <td>不截屏、不录屏、不读别的应用界面</td>
+            </tr>
+            <tr>
+              <td>网络 + 安装应用<span class="tiny mono">INTERNET / REQUEST_INSTALL_PACKAGES</span></td>
+              <td>只在你检查更新时读公开版本号，你确认后下载并安装新版</td>
+              <td>平时完全不联网，不上传任何内容</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <b>两个开关都可能被系统“锁住”：</b>Android 13 及以上的侧载应用，无障碍和悬浮窗都可能显示为灰色、点不动。先到「应用信息 → 右上角菜单 → 允许受限设置」，再回来分别开启。小米 / 红米还要在权限管理里允许「后台弹出界面」，华为 / 荣耀检查「应用启动管理」，OPPO / vivo / 一加确认「悬浮窗」和「后台运行」没有被限制。只开无障碍、不给悬浮窗，小球不会出现；只给悬浮窗、不开无障碍，小球能显示但不会滑。
+      </div>
+      <div class="pillrow">
+        <span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16.5 9"/></svg>根本没申请的权限</span>
+        <span class="pill">存储</span><span class="pill">定位</span><span class="pill">相机</span><span class="pill">麦克风</span><span class="pill">通讯录</span><span class="pill">已安装应用列表</span>
+      </div>
+      <div class="priv-cards">
+        <div class="pcard">
+          <span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
+          <div><h3>数据只存在你手机里</h3><p>设置（主题、球的位置、更新源）只存本机 <span class="mono">SharedPreferences</span>；运行日志与崩溃堆栈只写本机 <span class="mono">filesDir/logs/</span>，保留 365 天，可随时复制或删除，不会自动上报。</p></div>
+        </div>
+        <div class="pcard">
+          <span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M8.5 8.5a5.5 5.5 0 0 0 7.7 7.7"/><path d="M6.5 8.8C5.2 9.8 4.2 11 3.2 12c1.6 3 5 5.5 8.8 5.5" opacity=".55"/><path d="M12 6.5c4 0 7.5 3 8.8 5.5-.4.9-1.2 1.8-2.1 2.6" opacity=".55"/></svg></span>
+          <div><h3>没有统计，没有上报</h3><p>没有统计 SDK、没有崩溃上报、没有云端模型。滑动轨迹不记录、不上传——它不知道你看了什么，也没有兴趣知道。</p></div>
+        </div>
+      </div>
+      <div class="callout blue">
+        <b>唯一的联网行为：</b>你点「检查更新」（或开启启动时自动检查）时，向 Gitee / GitHub 读一次公开发布列表；点「立即更新」后，才从这两个官方域名下载安装包。断网时直接跳过，不弹窗、不卡住、不影响滑动。
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 更新机制 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="update">
+      <div class="sec-head">
+        <span class="kicker">UPDATES</span>
+        <h2>更新怎么装，旧版怎么回</h2>
+        <p>v1.1.2.2 把这件事说清楚了：少一个会骗人的按钮，比多一个功能重要。</p>
+      </div>
+      <div class="mgrid">
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V7"/><path d="M6.5 12.5 12 7l5.5 5.5"/><path d="M4 21h16" opacity=".45"/></svg></span>
+          <h3>「立即更新」永远装最新版</h3>
+          <p>弹窗里可以左右翻历代版本的说明，但不管翻到哪一页，点「立即更新」下载并安装的都是<b>最新版</b>。翻到旧版页时会多一行蓝字提醒你：这一页只是说明。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/></svg></span>
+          <h3>想降级：存包 + 存日志，再自己重装</h3>
+          <p>安卓不允许覆盖降级，所以不再给一个点不动的灰按钮。旧版页面下方直接给两个按钮：<b>保存安装包</b>（存到系统「下载/AutoSwipe/」，不需要存储权限）和<b>保存日志</b>，然后自己卸载重装。<b>卸载会清掉设置和日志，先存日志。</b></p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11"/><path d="M12 4l3 3-3 3"/><path d="M20 17H9"/><path d="M12 14l-3 3 3 3"/></svg></span>
+          <h3>双通道，连不上自动换</h3>
+          <p>默认跟随环境：中文系统或东八区优先 Gitee，其余走 GitHub。选中的源连不上会自动换另一个，并在弹窗里写明「Gitee 这次没连上，已自动改用 GitHub」，不让人猜。也可以在设置里手动单选。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 9.5"/></svg></span>
+          <h3>装之前先核对</h3>
+          <p>应用自己下载并校验：文件头两字节是 <span class="mono">PK</span>、大小一致、包名是本应用、版本号对得上，再交给系统安装器。不走浏览器，避开 Gitee 把 .apk 存成 .apk.zip 的老问题。</p>
+        </div>
+      </div>
+      <p class="sec-note">更新提醒分「建议」和「强烈建议」两档，但两档都只是建议：<b>永远留关闭按钮</b>，没有任何「不更新就不给用」的路径。</p>
+    </section>
+  </div>
+
+  <!-- ===== 日志 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="logs">
+      <div class="sec-head">
+        <span class="kicker">DIAGNOSTICS</span>
+        <h2>应用自己会记日志，你不必靠猜</h2>
+        <p>从 v1.1.0.0 起，出问题时有据可查。日志全部写在本机，不联网、不上传。</p>
+      </div>
+      <div class="shots side">
+        <div class="logstack">
+          <div class="mcard">
+            <h3>自动记，崩溃也留</h3>
+            <p>每次打开写一行「版本 · 机型 · Android 版本」，开始、暂停、显示/隐藏小球各留一条。只有未捕获异常才算崩溃，堆栈写进当天日志，下次启动首页多一行提示。按 Home 切走、低内存回收、强制停止都不算崩溃。</p>
+          </div>
+          <div class="mcard">
+            <h3>两个视角，按分钟找</h3>
+            <p>「本次启动」只看这次打开之后的；「最近一年」能翻 365 天内全部记录。时间选择器是卡片式滚轮，时、分各一只，手指上下推、松手吸附，也可以轻点直接打字。</p>
+          </div>
+          <div class="mcard">
+            <h3>复制 / 存 TXT / 清除</h3>
+            <p>复制进剪贴板；存 TXT 走系统「保存到…」，不申请存储权限；清除要过两次确认。页面末尾还有写好的反馈模板，一键复制，旁边直达两个平台的 Issues。</p>
+          </div>
+        </div>
+        <figure class="shotcard tall">
+          <img src="assets/web/logs.jpg" alt="日志与问题反馈页面：本次启动记录、复制与保存按钮、反馈模板" width="900" height="1839" loading="lazy">
+          <figcaption class="cap">日志页（v1.1.0.0 时期截图）：最近 365 天 · 只在本机。当前版本已换成与首页一致的卡片风格。</figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 开源与署名 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="license">
+      <div class="sec-head">
+        <span class="kicker">OPEN SOURCE</span>
+        <h2>允许商用、允许改，但有三条硬要求</h2>
+        <p>协议是 <b>GNU AGPL-3.0-or-later</b>，另附 ADDITIONAL-TERMS。不需要付钱、不需要申请、不需要等作者批准。但下面三条依据 AGPL-3.0 第 7 条 (b) 项声明，删掉任何一条都不合规。</p>
+      </div>
+      <div class="terms">
+        <div class="term">
+          <h4><i>1</i>保留作者署名</h4>
+          <p>原文保留这两句，不要替换成别人的名字：</p>
+          <div class="quote">指导作者：项目创作时为初中生<br>由 豆包工作任务 × DeepSeek-V4.1-Flash 开发</div>
+        </div>
+        <div class="term">
+          <h4><i>2</i>在程序里标注原项目地址</h4>
+          <p>必须让使用者<b>看得见</b>——「设置 → 关于」或首页页脚，任选一处。只写在 LICENSE 文件或源码注释里不算数，因为使用者正常操作时看不到。</p>
+          <div class="quote">https://github.com/neurotracee/auto-swipe<br>https://gitee.com/bio234/auto-swipe（镜像）</div>
+        </div>
+        <div class="term">
+          <h4><i>3</i>改过的版本必须说明改过</h4>
+          <p>只要不是原样分发，就在程序里显著注明「基于原项目修改，非原作者发布」——尤其当你的版本有 bug、有风险，或者开始收费的时候。</p>
+        </div>
+      </div>
+      <div class="mgrid" style="margin-top:16px">
+        <div class="mcard">
+          <h3>AGPL 本身还要求</h3>
+          <p>分发 apk 时一并提供可构建出该 apk 的完整源码；把修改版做成网站给别人用，也要向使用者提供源码获取方式（第 13 条）；不能改成「禁止商用」「禁止修改」，那与 AGPL 冲突，写了也不生效。</p>
+        </div>
+        <div class="mcard">
+          <h3>fork 请改名换图标</h3>
+          <p>程序名「自动滑屏器」（曾用名「自动翻页」）与图标不在授权范围内（第 7 条 (e) 项）。代码随便拿去改，但名字和图标请换成你自己的。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 作者 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="author">
+      <div class="sec-head">
+        <span class="kicker">THE AUTHOR</span>
+        <h2>一个人定方向，AI 写代码</h2>
+      </div>
+      <div class="mgrid">
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M4 19c0-3 2.2-5 5-5s5 2 5 5"/><path d="M16 7h4M16 11h4M16 15h2"/></svg></span>
+          <h3>指导作者：项目创作时为初中生</h3>
+          <p>需求、交互设计、验收测试全部由本人完成。代码由 <b>豆包工作任务 × DeepSeek-V4.1-Flash</b> 在指令与反复验收下实现——这是本人常用的模型，不是临时换一个来凑数。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+          <h3>维护节奏：说实话</h3>
+          <p>个人业余时间维护，大约一两个月看一两次；能修的问题会修，<b>不保证时间</b>。代码全部公开，欢迎任何人 fork 自行改进，不必询问。反馈走 GitHub / Gitee Issues，两边都会看，Gitee 更快。</p>
+        </div>
+      </div>
+      <p class="sec-note">来源说明：检查更新模块（双通道、四段版本号、发布正文解析、应用内下载安装）改编自同一作者的另一个项目 <a href="https://github.com/neurotracee/pdf-privacy-masker" target="_blank" rel="noopener" style="color:var(--accent-d)">PDF 隐私打码工具</a>，同一套 AGPL 授权，不是第三方代码。</p>
+      <p class="sec-note" data-skip-i18n style="margin-top:10px">同源说明：这一页的文字同样由 AI 在作者给定的事实与验收意见下整理，截图取自真机；若某处描述与程序实际表现不一致，以程序为准。</p>
+    </section>
+  </div>
+
+  <!-- ===== FAQ ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="faq">
+      <div class="sec-head">
+        <span class="kicker">COMMON QUESTIONS</span>
+        <h2>常见问题（FAQ）</h2>
+        <p>安装、权限、使用中最容易卡住的几件事，先看这里。</p>
+      </div>
+      <div class="faq">
+        <details open><summary>小球点了没反应？</summary><p>先看首页状态。无障碍没开时点球会跳到无障碍设置，这是预期行为；开了之后，点播放会变成暂停。悬浮窗负责让小球显示出来，无障碍负责真正滑动——两个都要开。只开悬浮窗时能看到球，但点了不会滑。</p></details>
+        <details><summary>无障碍或悬浮窗开关是灰的，点不动？</summary><p>Android 13 及以上的侧载保护，两个权限都可能被锁。到「应用信息 → 右上角菜单 → 允许受限设置」，再回来分别开启无障碍和悬浮窗。部分品牌还需要额外允许「后台弹出界面」或关闭电池优化。</p></details>
+        <details><summary>安装时提示「未知来源」或「应用存在风险」，要不要紧？</summary><p>这是侧载（不走应用商店）的常规提示：安装包不是从商店下的，系统会先警告一次，点「仍然安装」即可。Android 14 起还要在「应用信息 → 右上角菜单 → 允许受限设置」里放行，否则无障碍和悬浮窗开关会是灰的。如果提示里出现「信息将被第三方收集」，那是系统给所有侧载应用的模板文案——本项目没有任何第三方 SDK，也没有账号体系，收不到也传不出东西。</p></details>
+        <details><summary>悬浮窗权限开了，小球还是看不到？</summary><p>常见于小米 / 红米、华为 / 荣耀、OPPO / vivo 等系统：除了“悬浮窗”，还要允许「后台弹出界面」「显示在其他应用上层」，并在电池设置里把本应用设为“不限制”。如果刚隐藏过小球，回应用首页再点一次「显示小球」。</p></details>
+        <details><summary>需要 root、装框架或者连电脑吗？</summary><p>都不需要。装完打开两个系统开关就能用，不刷机、不装 Xposed、不用 adb，卸载也干净。Android 8.0（API 26）及以上的机型就能跑，几百块的旧手机也行——它每隔几秒才下发一次手势，平时不占 CPU、不吃内存。</p></details>
+        <details><summary>为什么只能上滑，不能自动点赞、评论或刷金币？</summary><p>因为它只申请了“画一条上滑手势”这一项能力，没有点击、读取屏幕或模拟输入。刻意不做“全自动”，是为了把权限和风险都压到最低；也不建议拿它挂机做任务，任何自动化操作都可能被平台判定异常。</p></details>
+        <details><summary>和自动点击器、按键脚本有什么不一样？</summary><p>那类工具走的是「录制坐标 + 模拟点击」，往往要 root、要无障碍全权限，或者干脆能被应用检测出来。这个只做一件事：调用系统标准手势接口画一条上滑，不读屏幕内容、不点固定坐标、不录脚本，所以权限只有无障碍和悬浮窗两项。代价是它只会滑，不会点赞、不会自动回复、不会点广告——本来也没打算做成那样。</p></details>
+        <details><summary>滑不动，或者只翻了一页就停？</summary><p>目标应用限制了无障碍手势，或它的列表不在一个可滚动容器里，这不是本应用能绕过的。另外确认一下节奏有没有被改得太短或太长——间隔由你在「设置 → 滑动节奏」里定，不是写死的。</p></details>
+        <details><summary>会不会偷偷联网、上传我看了什么？</summary><p>不会。没有统计 SDK，没有崩溃上报。联网只有检查更新这一个入口，且只发一个读版本号的请求；下载也要你点确认。日志只写在本机。</p></details>
+        <details><summary>会不会被平台判定为异常、封号？</summary><p>它下发的是系统标准无障碍手势，不注入触摸、不修改任何应用，但这不等于平台一定认不出来。任何自动化操作都有被判定异常的风险，所以不建议挂机刷金币、刷时长、做任务。当普通工具用。</p></details>
+        <details><summary>耗电吗？能挂一整夜吗？</summary><p>只在你点开始之后才跑手势。「息屏时自动暂停」默认开着，所以挂不了整夜——这是故意的。你也可以在设置里关掉它，但会更费电，自己权衡。</p></details>
+        <details><summary>iOS 或电脑上能用吗？</summary><p>不能。这两种系统的辅助功能接口不对第三方开放手势模拟，本项目只做安卓，最低 Android 8.0（API 26），目标 API 34。</p></details>
+        <details><summary>可以商用、二次开发吗？是什么协议？</summary><p>可以，商用和改代码都不用付钱、不用申请、不用等回复（作者大概一两个月才看一次仓库）。协议是 <b>AGPL-3.0-or-later</b>，另加第 7 条 (b) 声明的三条硬要求：① 保留「指导作者：项目创作时为初中生」「由 豆包工作任务 × DeepSeek-V4.1-Flash 开发」两句署名；② 在程序里用户看得见的地方（关于页或页脚）标注原项目地址；③ 改过的版本必须注明「基于原项目修改，非原作者发布」。另外分发 apk 要一并提供完整源码；程序名「自动滑屏器」和图标不在授权范围内，fork 请改名换图标。全文见 <a href="https://github.com/neurotracee/auto-swipe/blob/main/ADDITIONAL-TERMS.md" target="_blank" rel="noopener">附加条款</a>。</p></details>
+        <details><summary>怎么回到旧版本？</summary><p>应用内「立即更新」永远装最新版，不提供降级。在旧版说明页点「保存安装包」和「保存日志」，然后自己卸载本应用、再装回保存的包。注意卸载会把设置和日志一起清掉，所以先存日志。</p></details>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 支持 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="support">
+      <div class="sec-head">
+        <span class="kicker">SUPPORT</span>
+        <h2>不花钱也一样管用</h2>
+      </div>
+      <div class="support">
+        <div>
+          <h3>点一颗 Star，就是最实际的支持</h3>
+          <p>Star 多了别人才搜得到，作者也更有动力继续修。两个仓库代码完全一样，各算各的：国内的人多半只在 Gitee 搜，海外的人只翻 GitHub，<b>两边都留一颗最管用</b>。</p>
+          <div class="star-btns">
+            <a class="btn" href="https://github.com/neurotracee/auto-swipe" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.9z"/></svg>
+              <span>Star · GitHub</span>
+            </a>
+            <a class="btn" href="https://gitee.com/bio234/auto-swipe" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.9z"/></svg>
+              <span>Star · Gitee</span>
+            </a>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink3)">本来就是顺手做的小工具，能派上用场就挺好。不打赏也照样免费、功能不缺，没有任何东西被锁在后面。如果确实想请作者喝杯奶茶，微信扫右边这张码，金额随意。</p>
+        </div>
+        <div class="qr">
+          <img src="assets/web/donate.png" alt="微信赞赏码，金额随意" width="1000" height="670" loading="lazy">
+          <p>微信扫码 · 金额随意 · 长按可保存<br>App 内「设置 → 关于与开源信息」最下方也有同一张码</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer class="foot">
+  <div class="foot-in">
+    <div class="credit">
+      <h5>关于这个项目</h5>
+      <p><b>指导作者：</b>项目创作时为初中生。需求、交互设计、验收测试全部由本人完成。</p>
+      <p><b>开发：</b>豆包工作任务 × DeepSeek-V4.1-Flash，在指导作者的指令与反复验收下实现。</p>
+      <p style="margin-top:12px">个人业余时间维护，代码全部公开，欢迎 fork 自行改进，不必询问。</p>
+      <ul class="foot-links">
+        <li><a href="https://github.com/neurotracee/auto-swipe/blob/main/README.md" target="_blank" rel="noopener">README</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/ADDITIONAL-TERMS.md" target="_blank" rel="noopener">附加条款</a></li>
+        <li><a href="https://gitee.com/bio234/auto-swipe/issues" target="_blank" rel="noopener">Gitee Issues（更快）</a> · <a href="https://github.com/neurotracee/auto-swipe/issues" target="_blank" rel="noopener">GitHub Issues</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">参与贡献</a></li>
+        <li><a href="https://github.com/neurotracee/auto-swipe/blob/main/llms.txt" target="_blank" rel="noopener">llms.txt（给 AI 的简报）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>原项目地址</h5>
+      <div class="urlrow">
+        <button class="urlbtn" type="button" data-copy="https://github.com/neurotracee/auto-swipe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+          <span>github.com/neurotracee/auto-swipe</span>
+        </button>
+        <button class="urlbtn" type="button" data-copy="https://gitee.com/bio234/auto-swipe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.5 6.5h9.5a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3H9.5"/><circle cx="8.5" cy="12.5" r="2.6"/><path d="M14 17.5h6.5"/></svg>
+          <span>gitee.com/bio234/auto-swipe</span>
+        </button>
+      </div>
+      <p class="copyhint">点一下即可复制地址</p>
+    </div>
+    <div>
+      <h5>许可</h5>
+      <p class="lic"><b>GNU AGPL-3.0-or-later</b>，另附附加条款（AGPL-3.0 第 7 条 (b) 项）：保留作者署名、程序内标注原项目地址、修改版注明已修改。程序名与图标不在授权范围内，fork 请改名换图标。</p>
+      <p class="lic" style="margin-top:10px">包名 <span class="mono">com.neurotracee.autoswipe</span><br>本页内容依据项目 README 与最新发布说明整理。</p>
+    </div>
+  </div>
+  <div class="foot-note" data-skip-i18n><b>内容说明</b> — 本页由 AI 生成，文案与结构部分由 AI 辅助整理。我们尽量让每一句与实际行为对齐，但页面可能滞后于当前版本：版本号、安装包体积、界面文案、功能细节，请以下载页的发布说明和安装后的实际界面为准。截图与演示用于说明效果，在你的设备上可能略有差异；发现描述有出入，欢迎在仓库提 issue 指正。</div>
+  <div class="foot-bot">
+    <span>本页是项目主页，下载与源码都在上面的仓库里。</span>
+    <span>全程本机运行 · 不读屏 · 不上传 · 无广告</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status">已复制</div>
+
+<script src="assets/js/app-zh.js"></script>
+</body>
+</html>

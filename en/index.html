@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AutoSwipe — swipe up for you, hands free | Open source, no root, no ads</title>
+<meta name="description" content="AutoSwipe (自动滑屏器, formerly 自动翻页) is a small open-source Android utility: it swipes up once for you at the pace you set, using the system accessibility gesture. No root, no scripts — two switches and you are done. Three permissions, fully on-device, no screen reading, no uploads, no ads.">
+<meta name="keywords" content="AutoSwipe,auto swipe android,accessibility auto scroll,swipe up tool,no root,open source android utility,auto-swipe">
+<meta name="theme-color" content="#15172b">
+<meta name="author" content="neurotracee">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AutoSwipe — swipe up for you, hands free">
+<meta property="og:description" content="No root, no scripts, two system switches. You pick the pace — default 2–30 s random, range 1 s to 1 day. Open source AGPL-3.0, no ads, nothing uploaded.">
+<meta property="og:url" content="https://neurotracee.github.io/auto-swipe/en/">
+<meta property="og:site_name" content="AutoSwipe">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:image" content="https://neurotracee.github.io/auto-swipe/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoSwipe: swipe up for you, hands free">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AutoSwipe — swipe up for you, hands free">
+<meta name="twitter:description" content="Two switches, one floating ball: tap to start, tap again to stop. Open source AGPL-3.0, no ads, nothing uploaded.">
+<meta name="twitter:image" content="https://neurotracee.github.io/auto-swipe/assets/og-cover.png">
+<link rel="canonical" href="https://neurotracee.github.io/auto-swipe/en/">
+<link rel="alternate" hreflang="en" href="https://neurotracee.github.io/auto-swipe/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://neurotracee.github.io/auto-swipe/">
+<link rel="alternate" hreflang="x-default" href="https://neurotracee.github.io/auto-swipe/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='4' x2='102' y2='104' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%233B82F6'/%3E%3Cstop offset='.48' stop-color='%234F46E5'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='108' height='108' rx='24' fill='url(%23g)'/%3E%3Cg stroke='%23fff' fill='none' stroke-linecap='round'%3E%3Cpath d='M54 74 L54 38' stroke-width='8'/%3E%3Cpath d='M41 51 L54 37.5 L67 51' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M44 82 L64 82' stroke-width='3.6' opacity='.75'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAD5UlEQVR42q2XS28cRRDHf9U947XjONmHYxNAPBZF8Aly4RsgJC58As6cc4VgZCkCBQQKH4ETROF5BIkTJ7gTBSmAUBAEb+xdx/Fud3Hoec/s7mzESqudne6pX3V19b9q5OV3jpXkI17Bh1/xgFfEhevyWGWe0+x60Txx5TFRiObBxWtiuI3Rpnnk165uQ5TcgdJgNnkJfMm8PDL1eSncIET/l9HHgQsQtTbqqIytPq8KNwrRfHgxFxYYrSTrKvAkAvUHswRaZjRxrslGFR6ARbiECDTCC8cKr80AR7KqsAVt4IbkmWIEqBy7mg54GuCKBWanwbnYglajos1wg+ROACbz1DXsa3b0CmfeKZHAw4mnuyV0twwnY8WSLMDNX3kVLioYcVpRqIawu1xwYgPjB54XhxGfXB9w48MBl4YR4wee2CQ2AKOS7XMRborwEIH58OBcvq+xBPjwGcv+Wz36fUO/b9jb6zF8NmJy6IlsCs/3uQiXAjzca4K7sm7jlQgYH3qef9pyba9Ht2vwHryH/sDy7rUBF5+wnIyVyMyHm3TlSh6BUh406LZVODn2PLlj2b/aY3tgATAmfAF2di3717fZvhBxeqJY0wyXwkkQJE/CuiDlW+FnymZH2H+7y+6OxXv4+ssJzoFz8M2tCbMZXHwq4up7fc5sGNRJYb/L22KSyBglJGG96pWjoDNlzcL5c2G5H30w4oubE6wFa+GrzybceH8EQK9vWYsFHOXsn5MT0bKCkibf4YHjypX77AwMP3z3kMuXO2klp9c3fPv5hMP7jn//9oxHnvWOgF8Ml1QJa+rlyiKkXunEwm+/Trn7i7K5EYxnHwebZ4SffzzFCvPh6TZQK8dNhaeshnhlPRbsGhwfaWI6aWYAnHD2rKCO1vCsGNULjzbKr2qgmRI+LzJZ/rSBZzngaFF4CtIqghD+q6btXG6cWtGRsvRmTgRHozbwVE5TXbeorkUgSRjiOBWVcCdPssXwSjmuwF25eUzhfir4aSR3b8O9P4IDv98GnUb4qWJFy3K7AC6AvPL6XzqvDa92MTih25NHzw2jo0cTlf4FiyiM/vGsb4j+ecdtHR1oxxakeBHcFDuiXPub4VZUT6dWLr0Uj95489yd0YGL1aFiQMTI+Z5MP/346IWfvne7axszRUWK0luDpx3Sq6/d07b9m0HACSiIF4wEw3gwIljAGi0nX1H3K3CTH8MW8NSgSU6EKRgzNBadZfDwYrIKvFHbZSG81AXVOqSCFLeDl894W3j+TCUhNdWBFeHmMeCp7SI8RECbw2qqzeO8c6zLK151PLUHEC3q2ZfB6y8bq8EB/gNV7wvsdYh3NQAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='4' x2='102' y2='104' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%233B82F6'/%3E%3Cstop offset='.48' stop-color='%234F46E5'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='108' height='108' fill='url(%23g)'/%3E%3Cg stroke='%23fff' fill='none' stroke-linecap='round'%3E%3Cpath d='M54 74 L54 38' stroke-width='8'/%3E%3Cpath d='M41 51 L54 37.5 L67 51' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M44 82 L64 82' stroke-width='3.6' opacity='.75'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
+<link rel="preload" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/files/noto-sans-sc-118-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/files/noto-sans-sc-113-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/400.css">
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/500.css">
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/700.css">
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/900.css">
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AutoSwipe",
+"alternateName":"自动滑屏器","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 8.0+",
+"softwareVersion":"1.1.2.3","inLanguage":"en","isAccessibleForFree":true,"license":"https://www.gnu.org/licenses/agpl-3.0.html",
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+"downloadUrl":"https://github.com/neurotracee/auto-swipe/releases/latest",
+"description":"AutoSwipe (自动滑屏器) is an open-source Android utility that swipes up for you at a pace you choose, using the system accessibility gesture. No root, no scripts, three permissions, fully offline.","url":"https://neurotracee.github.io/auto-swipe/en/","sameAs":["https://github.com/neurotracee/auto-swipe","https://gitee.com/bio234/auto-swipe"]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Tapped the ball and nothing happened?","acceptedAnswer":{"@type":"Answer","text":"Check the home screen first. With accessibility off, tapping the ball jumps to the accessibility settings — that is intended. With it on, tapping play turns into pause. The overlay makes the ball appear, accessibility does the actual swiping, and you need both: with overlay only you can see the ball but it will not swipe."}}, {"@type":"Question","name":"The accessibility or overlay switch is greyed out and won't budge?","acceptedAnswer":{"@type":"Answer","text":"That is Android 13+ sideload protection, and both permissions can be locked. Go to App info → ⋮ → Allow restricted settings, then come back and enable accessibility and overlay separately. Some vendors also need \"display pop-up windows while running in the background\" or the battery optimisation turned off."}}, {"@type":"Question","name":"Install warns about \"unknown sources\" or \"this app may be harmful\"?","acceptedAnswer":{"@type":"Answer","text":"That is a normal sideload prompt: the APK did not come from an app store, so the system warns once — tap \"Install anyway\". On Android 14+ you also need to allow restricted settings (App info → ⋮) or the accessibility and overlay switches stay grey. If the dialog mentions \"information may be collected by third parties\", that is boilerplate the system shows for every sideloaded app — this project has no third-party SDK and no account system, so there is nothing to collect and nowhere to send it."}}, {"@type":"Question","name":"Overlay permission granted but the ball still isn't visible?","acceptedAnswer":{"@type":"Answer","text":"Common on Xiaomi / Redmi, Huawei / Honor, OPPO / vivo: besides \"display over other apps\", you may need to allow \"display pop-up windows while running in the background\" and set the app to \"no restrictions\" in battery settings. If you just hid the ball, go back to the home screen and tap \"Show ball\" again."}}, {"@type":"Question","name":"Does it need root, a framework, or a computer?","acceptedAnswer":{"@type":"Answer","text":"No, none of it. Install it, flip the two system switches, done — no flashing, no Xposed, no adb, and it uninstalls cleanly. Any device on Android 8.0 (API 26) or newer works, including a cheap old phone: it dispatches one gesture every few seconds and sits idle in between, so it costs neither CPU nor memory."}}, {"@type":"Question","name":"Why only swipe up — no auto-like, comments or coin farming?","acceptedAnswer":{"@type":"Answer","text":"Because it requests exactly one capability: drawing an upward swipe. No tapping, no screen reading, no input simulation. Staying away from \"fully automatic\" is deliberate — it keeps both permissions and risk at the floor. Nor is it meant to farm tasks while you are away: any automated behaviour can be flagged by a platform."}}, {"@type":"Question","name":"How is it different from auto-clickers and macro scripts?","acceptedAnswer":{"@type":"Answer","text":"Those work by recording coordinates and replaying taps; they usually need root or the full accessibility permission, and some can be detected outright. This does one thing: call the system's standard gesture API to draw one upward swipe. It does not read the screen, does not tap fixed coordinates and does not record scripts, so it needs only accessibility and overlay. The trade-off is that it only swipes — no likes, no auto-replies, no clicking ads. It was never meant to."}}, {"@type":"Question","name":"It won't move, or stops after one page?","acceptedAnswer":{"@type":"Answer","text":"The target app restricts accessibility gestures, or its list is not inside a scrollable container — the app cannot work around that. Also check that the pace was not set extremely short or long: the interval is whatever you chose under Settings → Swipe pace, not a hard-coded value."}}, {"@type":"Question","name":"Does it secretly go online or upload what I watch?","acceptedAnswer":{"@type":"Answer","text":"No. There is no analytics SDK and no crash reporting. The only network entry point is the update check, which sends a single request for a version number; downloading also requires your confirmation. Logs are written locally only."}}, {"@type":"Question","name":"Will a platform flag me or ban my account?","acceptedAnswer":{"@type":"Answer","text":"It dispatches the system's standard accessibility gesture — no injected touches, no modification of any other app — but that does not guarantee a platform cannot tell. Any automation carries that risk, so do not leave it farming coins, watch-time or tasks. Use it as an ordinary tool."}}, {"@type":"Question","name":"Does it drain the battery? Can I leave it on all night?","acceptedAnswer":{"@type":"Answer","text":"Gestures only run after you tap start. \"Pause when the screen turns off\" is on by default, so it will not run all night — deliberately. You can turn that off in settings, but it will cost more battery; that trade-off is yours."}}, {"@type":"Question","name":"Does it work on iOS or desktop?","acceptedAnswer":{"@type":"Answer","text":"No. Those systems do not expose gesture simulation to third-party apps. This project is Android only: minimum Android 8.0 (API 26), target API 34."}}, {"@type":"Question","name":"Can I use it commercially or build on it? What licence?","acceptedAnswer":{"@type":"Answer","text":"Yes — commercial use and modification cost nothing, need no application and no waiting for a reply (the author looks at the repo roughly every month or two). The licence is AGPL-3.0-or-later with three hard requirements declared under Section 7(b): ① keep the two credit lines (指导作者：项目创作时为初中生 / 由 豆包工作任务 × DeepSeek-V4.1-Flash 开发); ② show the original project URLs somewhere users can see (about page or footer); ③ modified builds must state that they are modified and not released by the original author. Distributing the APK also requires shipping the full source; the name \"自动滑屏器\" and the icon are outside the licence, so forks must rename and re-icon. Full text: additional terms."}}, {"@type":"Question","name":"How do I go back to an older version?","acceptedAnswer":{"@type":"Answer","text":"The in-app \"Update now\" always installs the latest and offers no downgrade. On the older-version page tap \"Save installer\" and \"Save log\", then uninstall the app yourself and install the saved APK. Note that uninstalling wipes settings and logs, so save the log first."}}]}
+</script>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div aria-hidden="true" class="bg"></div>
+<!-- 内容说明：本页由 AI 生成，文案按语言在 build.py 里注入，不参与翻译抽取 -->
+<div class="ai-note" data-skip-i18n=""><div class="wrap">This page is AI-generated, with parts drafted and organised with AI assistance. Screenshots, version and feature details are for reference only — the live page, the release notes and how the app actually behaves prevail.</div></div>
+<!-- ===== 顶部导航 ===== -->
+<header class="nav">
+<div class="nav-in">
+<a class="brand" href="#top">
+<span class="logo"><svg aria-hidden="true" fill="none" stroke="#fff" stroke-linecap="round" viewbox="0 0 108 108"><path d="M54 74 L54 38" stroke-width="8"></path><path d="M41 51 L54 37.5 L67 51" stroke-linejoin="round" stroke-width="8"></path><path d="M44 82 L64 82" opacity=".75" stroke-width="3.6"></path></svg></span>
+<span class="brand-txt"><b>AutoSwipe</b><i>AutoSwipe · Open Source</i></span>
+</a>
+<nav aria-label="Page navigation" class="links">
+<a href="#start">Setup</a>
+<a href="#download">Download</a>
+<a href="#screens">Screens</a>
+<a href="#pace">Swipe pace</a>
+<a href="#gesture">How it swipes</a>
+<a href="#privacy">Permissions</a>
+<a href="#license">License</a>
+<a href="#faq">FAQ</a>
+</nav>
+<div class="nav-act">
+<a class="btn sm langbtn" href="../" hreflang="zh-CN" title="中文版">中文</a>
+<a class="btn primary sm" href="#download"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3v12"></path><path d="M7 11l5 5 5-5"></path><path d="M4 20h16"></path></svg><span>Download<span data-latest-version="">latest</span></span></a>
+</div>
+</div>
+</header>
+<main id="top">
+<!-- ===== Hero（宽幅海报） ===== -->
+<div class="wrap">
+<section class="hero-solo">
+<div class="poster">
+<div class="poster-copy">
+<span class="eyebrow"><span class="dot"></span>Open source AGPL-3.0 · No ads · Runs entirely on your phone</span>
+<h1>Scroll videos,<br/><span class="ul"><span class="grad">hands free.</span></span></h1>
+<p class="lead"><b>AutoSwipe</b> uses the system accessibility gesture to swipe up once for you, at <b>the pace you set</b>. A small ball floats on screen — <b>tap to start, tap again to stop</b>. Prop the phone up while you cook, eat or brush your teeth, and the feed moves on its own.</p>
+<div class="cta">
+<a class="btn primary" data-download="gitee" href="https://gitee.com/bio234/auto-swipe/releases/latest" rel="noopener" target="_blank">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3v12"></path><path d="M7 11l5 5 5-5"></path><path d="M4 20h16"></path></svg>
+<span>Download the APK</span><small>.apk · Gitee, faster in China</small>
+</a>
+<a class="btn" data-download="github" href="https://github.com/neurotracee/auto-swipe/releases/latest" rel="noopener" target="_blank">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
+<span>Download from GitHub</span><small>Same file</small>
+</a>
+</div>
+<p class="meta"><span>Android 8.0+</span><span>No root, no scripts</span><span data-apk-size="">~5.9 MB</span><span>Only 3 permissions</span><span data-latest-version="">latest</span></p>
+<span class="poster-stamp"><b>0</b><span>ads · trackers · uploads</span></span>
+</div>
+<div class="poster-art">
+<img alt="Real-device screenshot of the AutoSwipe home screen: idle state, start button, accessibility and overlay switches" class="ph ph-a" fetchpriority="high" height="1042" src="../assets/web/hero-phone-main-en.webp" width="520"/>
+<img alt="Real-device screenshot of the settings screen: language, appearance, floating ball, pause on screen-off, update source" class="ph ph-b" fetchpriority="high" height="1042" src="../assets/web/hero-phone-set-en.webp" width="520"/>
+</div>
+</div>
+<p class="poster-cap">Real-device screenshots from v1.1.2.3 (OPPO PGEM10 · Android 16). Device frames are decorative; screen content is unedited.</p>
+</section>
+</div>
+<!-- ===== 关键事实 ===== -->
+<div class="wrap">
+<section class="sec rv" id="facts">
+<div class="sec-head">
+<span class="kicker">WHY AUTOSWIPE</span>
+<h2>One job, so it stays small and clean</h2>
+<p>Compared with the "all-in-one automation assistants" in app stores, it cuts everything down to a single action — so the permissions, the download size and the risk all shrink with it. Four numbers say most of it.</p>
+</div>
+<div class="oss">
+<div class="otile"><b>2 switches</b><span>Accessibility + overlay. No root, no framework, no computer</span></div>
+<div class="otile"><b>3 permissions</b><span>No storage, location, camera, microphone or contacts access</span></div>
+<div class="otile"><b>0 ads</b><span>No paywall, no analytics SDK, all code public</span></div>
+<div class="otile"><b>1 s – 1 day</b><span>You pick the pace. Default is a random 2–30 s, ready to use</span></div>
+</div>
+</section>
+</div>
+<!-- ===== 四步上手 ===== -->
+<div class="wrap">
+<section class="sec rv" id="start">
+<div class="sec-head">
+<span class="kicker">GET STARTED</span>
+<h2>Four steps, two minutes</h2>
+<p>Everything happens on the phone. No computer needed.</p>
+</div>
+<div class="steps">
+<div class="step">
+<span class="n">01</span>
+<span class="ic"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 3v9"></path><path d="M8.5 8.5 12 12l3.5-3.5"></path><path d="M4 15v4.5h16V15"></path></svg></span>
+<h3>Download and install</h3>
+<p>Get <span class="mono" data-apk-name="">AutoSwipe-latest.apk</span> from Gitee or GitHub and open it. If the system warns about "unknown sources", allow it. New versions install over the old one.</p>
+</div>
+<div class="step">
+<span class="n">02</span>
+<span class="ic"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="12" cy="5.5" r="2"></circle><path d="M4.5 9.5c2.5.8 5 1.2 7.5 1.2s5-.4 7.5-1.2"></path><path d="M12 10.7v4.3"></path><path d="M12 15l-3 6M12 15l3 6"></path></svg></span>
+<h3>Turn on accessibility</h3>
+<p>Settings → Accessibility → Installed services → AutoSwipe → On. This is the only channel Android gives a third-party app to dispatch swipe gestures.</p>
+</div>
+<div class="step">
+<span class="n">03</span>
+<span class="ic"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><rect height="13" rx="2.5" width="13" x="3.5" y="4"></rect><rect fill="#fff" height="11.5" rx="2.5" width="11.5" x="9" y="9"></rect></svg></span>
+<h3>Allow the overlay</h3>
+<p>Settings → Apps → Special access → Display over other apps → AutoSwipe → Allow. That is what lets the ball float above other apps.</p>
+</div>
+<div class="step">
+<span class="n">04</span>
+<span class="ic"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M10 8.8v6.4l5.2-3.2z" fill="currentColor" stroke="none"></path></svg></span>
+<h3>Show the ball, tap it</h3>
+<p>Tap "Show ball" in the app, switch to the app you want to read, then tap the play icon on the ball to start and tap again to stop. It waits a fixed 1.5 s on the first start so you have time to switch back.</p>
+</div>
+</div>
+<div class="callout"><b>Android 13 and newer — read this:</b> for sideloaded apps the accessibility switch is greyed out by default and cannot be tapped. Go to App info → ⋮ → Allow restricted settings, then come back and turn it on. That is system protection, not a bug in the app.</div>
+</section>
+</div>
+<!-- ===== 下载 ===== -->
+<div class="wrap">
+<section class="sec rv" id="download">
+<div class="dl">
+<div class="dl-in">
+<div>
+<span class="kicker">GET IT</span>
+<h2>Get it</h2>
+<p>Package name <span class="mono" data-apk-name="">AutoSwipe-latest.apk</span>, <span data-apk-size="">size shown on the release page</span>. Gitee and GitHub host the same file — either works. New versions install straight over the old one, no uninstall needed. Older builds are on the Releases page.</p>
+</div>
+<div class="dl-btns">
+<a class="btn primary" data-download="gitee" href="https://gitee.com/bio234/auto-swipe/releases/latest" rel="noopener" target="_blank">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3v12"></path><path d="M7 11l5 5 5-5"></path><path d="M4 20h16"></path></svg>
+<span>Download .apk</span><span>Gitee · recommended in China</span>
+</a>
+<a class="btn" data-download="github" href="https://github.com/neurotracee/auto-swipe/releases/latest" rel="noopener" target="_blank">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3v12"></path><path d="M7 11l5 5 5-5"></path><path d="M4 20h16"></path></svg>
+<span>Download .apk</span><span>GitHub · same file</span>
+</a>
+<a class="btn" href="https://github.com/neurotracee/auto-swipe/releases" rel="noopener" target="_blank">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+<span>All releases and notes</span>
+</a>
+</div>
+</div>
+<p class="dl-note">The in-app update check follows your environment (Chinese system or UTC+8 → Gitee first, otherwise GitHub). If the chosen mirror is unreachable it switches automatically and says so in the dialog.</p>
+</div>
+</section>
+</div>
+<!-- ===== 界面 ===== -->
+<div class="wrap">
+<section class="sec rv" id="screens">
+<div class="sec-head">
+<span class="kicker">SCREENS</span>
+<h2>Real screenshots, not mockups</h2>
+<p>The device frames are added for looks; not a single character inside the screens was edited. Some shots are from earlier versions — the current build's wording wins.</p>
+</div>
+<div class="shots two">
+<figure class="shotcard wide">
+<img alt="AutoSwipe three-screen overview: home idle, running state, settings" height="973" loading="lazy" src="../assets/web/show-main-en.jpg" width="1600"/>
+<figcaption class="cap">One glance: home screen (idle / running) and the first settings page. The badge on the home screen ("every 2 s – 30 s, random") is rewritten from your chosen pace, not hard-coded copy.</figcaption>
+</figure>
+<figure class="shotcard">
+<img alt="First-level settings and the about page: language, appearance, floating ball, update source, credits and licence" height="1261" loading="lazy" src="../assets/web/two-levels-en.jpg" width="1400"/>
+<figcaption class="cap">Settings has two levels: every item on the first level really works and is written back to the device immediately; the second level holds credits, the licence and both repository URLs.</figcaption>
+</figure>
+<figure class="shotcard">
+<img alt="The same interface in Chinese and English" height="1274" loading="lazy" src="../assets/web/lang.jpg" width="1400"/>
+<figcaption class="cap">Chinese, and English too: switch from the top-right corner. Home, settings, about and the update dialog all switch together — no restart.</figcaption>
+</figure>
+</div>
+</section>
+</div>
+<!-- ===== 滑动节奏（交互演示） ===== -->
+<div class="wrap">
+<section class="sec rv" id="pace">
+<div class="sec-head">
+<span class="kicker">SWIPE PACE</span>
+<h2>You set the pace</h2>
+<p>The default is <b>a random 2–30 s</b>, which works as-is. Faster, slower, steady or random — your call: the range is <b>1 s – 1 day (1–86400 s)</b>. It asks once on first launch, then it lives under Settings → Swipe pace and applies from the next swipe. The panel below is playable.</p>
+</div>
+<div class="pace">
+<div>
+<div aria-label="Pace mode" class="seg" role="group">
+<button class="on" id="modeRand" type="button">Random range</button>
+<button id="modeFix" type="button">Fixed interval</button>
+</div>
+<div class="pace-panel" id="panelRand">
+<div class="slider-field">
+<div class="pace-row">
+<label for="inMin">Minimum seconds</label>
+<input id="inMin" inputmode="numeric" max="86400" min="1" type="number" value="2"/>
+</div>
+<input aria-label="Minimum seconds slider" id="rangeMin" max="1000" min="0" type="range" value="0"/>
+</div>
+<div class="slider-field">
+<div class="pace-row">
+<label for="inMax">Maximum seconds</label>
+<input id="inMax" inputmode="numeric" max="86400" min="1" type="number" value="30"/>
+</div>
+<input aria-label="Maximum seconds slider" id="rangeMax" max="1000" min="0" type="range" value="0"/>
+</div>
+</div>
+<div class="pace-panel" id="panelFix" style="display:none">
+<div class="slider-field">
+<div class="pace-row">
+<label for="inFix">Fixed interval</label>
+<input id="inFix" inputmode="numeric" max="86400" min="1" type="number" value="8"/>
+</div>
+<input aria-label="Fixed interval slider" id="rangeFix" max="1000" min="0" type="range" value="0"/>
+</div>
+<span class="sec-note" style="margin:0">Identical every time — good when you want a steady speed</span>
+</div>
+<div class="pace-actions">
+<div aria-label="Preset paces" class="presets">
+<button data-s="8" type="button">8 s</button>
+<button data-s="30" type="button">30 s</button>
+<button data-s="45" type="button">45 s</button>
+<button data-s="150" type="button">2 min 30 s</button>
+<button data-s="3600" type="button">1 hour</button>
+<button data-s="12000" type="button">3 h 20 min</button>
+<button data-s="86400" type="button">1 day</button>
+</div>
+<div class="pace-apply">
+<button class="apply" id="paceApply" type="button">Apply</button>
+<span aria-live="polite" class="pace-ok" id="paceOk"></span>
+</div>
+</div>
+<p class="pace-err" id="paceErr" role="alert"></p>
+</div>
+<div aria-live="polite" class="readout">
+<div class="big" id="outBig">Random 2–30 s</div>
+<div class="sm" id="outSm">This is the default for a fresh install: a new draw between 2 and 30 seconds each time.</div>
+<div class="bar"><i id="outBar"></i></div>
+</div>
+<p class="pace-note">This is a web demo showing how the seconds you type get translated into plain English — in the app the home badge, the footer note and the settings row all follow along, so typing 5400 never shows a bare number. Real swiping happens on the phone.</p>
+</div>
+</section>
+</div>
+<!-- ===== 手势原理 ===== -->
+<div class="wrap">
+<section class="sec rv" id="gesture">
+<div class="sec-head">
+<span class="kicker">HOW IT SWIPES</span>
+<h2>How it swipes</h2>
+<p>The gesture comes from <span class="mono">AccessibilityService.dispatchGesture</span> — the standard accessibility API, with no injected touch events. To keep each swipe from looking robotic, not a single parameter is a round number.</p>
+</div>
+<div class="gesture">
+<div class="phone-demo">
+<svg aria-label="Swipe path sketch: start drift zone, S-curve, end drift zone" role="img" viewbox="0 0 260 540">
+<defs>
+<lineargradient id="pg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#E8673E"></stop><stop offset="1" stop-color="#C53A15"></stop></lineargradient>
+<lineargradient id="trail" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#7C3AED"></stop><stop offset="1" stop-color="#3B82F6"></stop></lineargradient>
+</defs>
+<rect fill="#15172B" height="524" rx="30" width="244" x="8" y="8"></rect>
+<rect fill="#F7F8FF" height="480" rx="14" width="200" x="30" y="30"></rect>
+<rect fill="#4A443A" height="8" rx="4" width="60" x="100" y="16"></rect>
+<rect fill="#4F46E5" height="32" opacity=".15" rx="6" width="40" x="110" y="382"></rect>
+<rect fill="#3B82F6" height="34" opacity=".15" rx="6" width="40" x="110" y="162"></rect>
+<text fill="#6D6457" font-family="sans-serif" font-size="11" x="156" y="402">start zone</text>
+<text fill="#6D6457" font-family="sans-serif" font-size="11" x="156" y="182">end zone</text>
+<path d="M 130 398 C 120 355, 143 320, 132 275 C 123 235, 139 200, 128 178" fill="none" id="swipePath" opacity="0" stroke="url(#trail)" stroke-dasharray="240" stroke-dashoffset="240" stroke-linecap="round" stroke-width="4"></path>
+<circle cx="130" cy="398" fill="url(#pg)" id="swipeDot" opacity="0" r="9"></circle>
+<circle cx="205" cy="470" fill="#FFFDF8" r="17" stroke="#D6C9B5" stroke-width="2"></circle>
+<rect fill="#4F46E5" height="14" rx="1.5" width="3.5" x="200" y="463"></rect>
+<rect fill="#4F46E5" height="14" rx="1.5" width="3.5" x="207" y="463"></rect>
+<text fill="#9B9283" font-family="sans-serif" font-size="11" text-anchor="middle" x="130" y="500">trajectory sketch, not to scale</text>
+</svg>
+<p class="cap">Every swipe: a small start drift → an S-curve → three stages of speed, with the finger never lifting.</p>
+</div>
+<div class="params">
+<div class="param">
+<h4>Start and end drift</h4>
+<p>The start is drawn from 40%–60% of the width and 73.5%–80% of the height; the end lands between 27.5% and 34.5% of the height, with at most 5% of screen width between them. The drift is capped, so a swipe never lands on a side rail or the very edge — it varies, but it is always a valid upward swipe.</p>
+</div>
+<div class="param">
+<h4>S-curve</h4>
+<p>An S-curve of 0.6%–1.6% of screen width, plus a 0.2%–0.7% wobble on top; direction and strength differ every time. Vertically it is strictly monotonic — it never turns back halfway.</p>
+</div>
+<div class="param">
+<h4>Three real speed stages</h4>
+<p>The three stages are chained into one stroke with <span class="mono">willContinue</span> — slow at first, fast in the middle, easing out at the end. One swipe, not three. Total duration is a random 0.38–0.64 s.</p>
+<div class="speedrow"><span>Start</span><span class="track"><i style="width:30%"></i></span><span>30% of distance</span></div>
+<div class="speedrow"><span></span><span class="track"><i class="t" style="width:42%"></i></span><span>42% of time</span></div>
+<div class="speedrow"><span>Body</span><span class="track"><i style="width:50%"></i></span><span>50% of distance</span></div>
+<div class="speedrow"><span></span><span class="track"><i class="t" style="width:36%"></i></span><span>36% of time</span></div>
+<div class="speedrow"><span>Finish</span><span class="track"><i style="width:20%"></i></span><span>20% of distance</span></div>
+<div class="speedrow"><span></span><span class="track"><i class="t" style="width:22%"></i></span><span>22% of time</span></div>
+</div>
+<div class="param">
+<h4>How it stops</h4>
+<p>Tap the ball again / pause in the app / screen off (auto-pause) / turn the accessibility switch off in system settings. Hiding the ball also tears down the running loop — the UI never stops while something keeps swiping in the background.</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- ===== 能力边界 ===== -->
+<div class="wrap">
+<section class="sec rv" id="what">
+<div class="sec-head">
+<span class="kicker">SCOPE</span>
+<h2>What it does, what it doesn't</h2>
+<p>Being clear about what it will not do is more useful than praising what it can.</p>
+</div>
+<div class="bounds">
+<div class="bcard">
+<h3><i></i>It does this</h3>
+<ul>
+<li>Repeats one "swipe up from the bottom" gesture at the pace you set</li>
+<li>Provides a draggable floating ball: tap to start, tap again to stop, position remembered</li>
+<li>Live readout on the home screen: N pages swiped · next in ~X s · last gap Y s</li>
+<li>Auto-pause when the screen turns off (on by default, can be disabled)</li>
+<li>Chinese / English switch inside the app, no restart</li>
+<li>On-device logs, crash records and a feedback template, one tap to copy</li>
+</ul>
+</div>
+<div class="bcard warn">
+<h3><i></i>It does not</h3>
+<ul>
+<li>Simulate taps on buttons, fill in forms or snipe flash sales</li>
+<li>Read screen text or make decisions based on content</li>
+<li>Have an iOS or desktop version</li>
+<li>Offer scheduled starts, swipe limits or cloud control across devices</li>
+<li>Inject touch events or modify any other app</li>
+<li>Promise that "no platform will ever notice" — every automation carries that risk</li>
+</ul>
+</div>
+</div>
+<div class="callout"><b>One honest note:</b> some apps restrict accessibility gestures (secure keyboards, payment pages, some games, some "lite" video apps). When a screen will not move, that is the target app's restriction, not a fault in this one — just swipe by hand there. And please do not use it to farm coins or watch-time while you are away.</div>
+</section>
+</div>
+<!-- ===== 权限与隐私 ===== -->
+<div class="wrap">
+<section class="sec rv" id="privacy">
+<div class="sec-head">
+<span class="kicker">PRIVACY</span>
+<h2>Three permissions, each revocable at any time</h2>
+<p>Accessibility does the swiping, the overlay permission puts the ball on top of other apps, and both are required. For each one the page states what it is used for and what it explicitly is not used for.</p>
+</div>
+<div class="tablewrap">
+<table class="compat">
+<colgroup><col style="width:30%"/><col style="width:35%"/><col style="width:35%"/></colgroup>
+<thead><tr><th>Permission</th><th>What it is for</th><th>What it never does</th></tr></thead>
+<tbody>
+<tr>
+<td>Accessibility service<span class="tiny mono">BIND_ACCESSIBILITY_SERVICE</span></td>
+<td>Draws one bottom-to-top swipe path with the system's dispatchGesture</td>
+<td>Does not read screen content or input fields, does not tap buttons</td>
+</tr>
+<tr>
+<td>Overlay<span class="tiny mono">SYSTEM_ALERT_WINDOW</span></td>
+<td>Draws the ball on top of other apps</td>
+<td>No screenshots, no screen recording, no reading other apps' UI</td>
+</tr>
+<tr>
+<td>Network + install apps<span class="tiny mono">INTERNET / REQUEST_INSTALL_PACKAGES</span></td>
+<td>Reads the public version number only when you check for updates; downloads and installs a new build after you confirm</td>
+<td>Offline the rest of the time; nothing is ever uploaded</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout"><b>Both switches can be locked by the system:</b> on Android 13 and newer, sideloaded apps may show accessibility and overlay as greyed out and untappable. Go to App info → ⋮ → Allow restricted settings first, then turn each one on. On Xiaomi / Redmi also allow "display pop-up windows while running in the background"; on Huawei / Honor check App launch management; on OPPO / vivo / OnePlus make sure overlay and background running are not restricted. With accessibility only, the ball never appears; with overlay only, the ball appears but will not swipe.</div>
+<div class="pillrow">
+<span class="t"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.6 2.6L16.5 9"></path></svg>Permissions never requested</span>
+<span class="pill">Storage</span><span class="pill">Location</span><span class="pill">Camera</span><span class="pill">Microphone</span><span class="pill">Contacts</span><span class="pill">Installed app list</span>
+</div>
+<div class="priv-cards">
+<div class="pcard">
+<span class="pi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><rect height="19" rx="2.5" width="12" x="6" y="2.5"></rect><path d="M10.5 18.5h3"></path></svg></span>
+<div><h3>Your data stays on your phone</h3><p>Settings (theme, ball position, update source) live in local <span class="mono">SharedPreferences</span>; run logs and crash traces are written to <span class="mono">filesDir/logs/</span> only, kept for 365 days, copyable or deletable at any time, never reported anywhere.</p></div>
+</div>
+<div class="pcard">
+<span class="pi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M3 3l18 18"></path><path d="M8.5 8.5a5.5 5.5 0 0 0 7.7 7.7"></path><path d="M6.5 8.8C5.2 9.8 4.2 11 3.2 12c1.6 3 5 5.5 8.8 5.5" opacity=".55"></path><path d="M12 6.5c4 0 7.5 3 8.8 5.5-.4.9-1.2 1.8-2.1 2.6" opacity=".55"></path></svg></span>
+<div><h3>No analytics, no reporting</h3><p>No analytics SDK, no crash reporting, no cloud model. Swipe paths are neither recorded nor uploaded — it does not know what you watch, and has no interest in finding out.</p></div>
+</div>
+</div>
+<div class="callout blue"><b>The only network call:</b> when you tap "Check for updates" (or enable the check on launch), it reads the public release list from Gitee / GitHub once. Only after you tap "Update now" does it download the APK from those two official domains. Offline, the check is skipped silently — no dialog, no hang, no effect on swiping.</div>
+</section>
+</div>
+<!-- ===== 更新机制 ===== -->
+<div class="wrap">
+<section class="sec rv" id="update">
+<div class="sec-head">
+<span class="kicker">UPDATES</span>
+<h2>How updates install, how to go back</h2>
+<p>v1.1.2.2 settled this: one less button that lies is worth more than one more feature.</p>
+</div>
+<div class="mgrid">
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 20V7"></path><path d="M6.5 12.5 12 7l5.5 5.5"></path><path d="M4 21h16" opacity=".45"></path></svg></span>
+<h3>"Update now" always installs the latest</h3>
+<p>You can page back and forth through the notes of past versions in the dialog, but whichever page you are on, "Update now" downloads and installs <b>the latest build</b>. On older pages one extra blue line reminds you that the page is documentation only.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 6 6v5"></path></svg></span>
+<h3>To downgrade: save the APK and the log, then reinstall yourself</h3>
+<p>Android does not allow an in-place downgrade, so instead of a dead grey button the old-version page gives you two real ones: <b>Save installer</b> (written to Download/AutoSwipe/, no storage permission needed) and <b>Save log</b>, then you uninstall and reinstall yourself. <b>Uninstalling wipes settings and logs, so save the log first.</b></p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M4 7h11"></path><path d="M12 4l3 3-3 3"></path><path d="M20 17H9"></path><path d="M12 14l-3 3 3 3"></path></svg></span>
+<h3>Two mirrors, automatic failover</h3>
+<p>By default it follows your environment: Chinese systems or UTC+8 prefer Gitee, everything else goes to GitHub. If the chosen mirror fails, it switches to the other and says so — "Gitee did not answer this time, switched to GitHub" — so you never have to guess. You can also pin one mirror in settings.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"></path><path d="M9 12l2.2 2.2L15.5 9.5"></path></svg></span>
+<h3>Verified before it installs</h3>
+<p>The app downloads and checks it itself: the first two bytes are <span class="mono">PK</span>, the size matches, the package name is this app and the version number lines up — only then does it hand the file to the system installer. No browser involved, which avoids Gitee's old habit of saving .apk as .apk.zip.</p>
+</div>
+</div>
+<p class="sec-note">Update prompts come in two strengths, "suggested" and "strongly suggested" — both are only suggestions: <b>the close button is always there</b>, and there is no path where refusing an update locks you out.</p>
+</section>
+</div>
+<!-- ===== 日志 ===== -->
+<div class="wrap">
+<section class="sec rv" id="logs">
+<div class="sec-head">
+<span class="kicker">DIAGNOSTICS</span>
+<h2>The app keeps its own logs, so you never have to guess</h2>
+<p>Since v1.1.0.0 there is something to look at when things go wrong. All logs are written on the device — no network, no uploads.</p>
+</div>
+<div class="shots side">
+<div class="logstack">
+<div class="mcard">
+<h3>Written automatically, crashes included</h3>
+<p>Each launch writes one line with version · device model · Android version; start, pause and show/hide ball each leave a line. Only uncaught exceptions count as a crash, and the stack goes into that day's log with a notice on the home screen next launch. Pressing Home, low-memory collection and force-stop are not crashes.</p>
+</div>
+<div class="mcard">
+<h3>Two views, searchable by minute</h3>
+<p>"This launch" shows only what happened since the app opened; "Last 12 months" reaches back through all 365 days. The time picker is a card-style wheel — one column for hours, one for minutes; push up or down and it snaps on release, or tap and type.</p>
+</div>
+<div class="mcard">
+<h3>Copy / save as TXT / clear</h3>
+<p>Copy to the clipboard; save as TXT through the system "Save to…" dialog without requesting storage permission; clearing asks twice. At the bottom there is a ready-made feedback template — one tap to copy, with direct links to both issue trackers beside it.</p>
+</div>
+</div>
+<figure class="shotcard tall">
+<img alt="Log and feedback page: this-launch records, copy and save buttons, feedback template" height="1839" loading="lazy" src="../assets/web/logs-en.jpg" width="900"/>
+<figcaption class="cap">Log page (screenshot from the v1.1.0.0 era): last 365 days · local only. The current build uses the same card style as the home screen.</figcaption>
+</figure>
+</div>
+</section>
+</div>
+<!-- ===== 开源与署名 ===== -->
+<div class="wrap">
+<section class="sec rv" id="license">
+<div class="sec-head">
+<span class="kicker">OPEN SOURCE</span>
+<h2>Commercial use is allowed, forking is allowed — three hard rules</h2>
+<p>The licence is <b>GNU AGPL-3.0-or-later</b> plus ADDITIONAL-TERMS. No payment, no application, no waiting for the author's approval. But the three rules below are declared under AGPL-3.0 Section 7(b), and dropping any one of them breaks compliance.</p>
+</div>
+<div class="terms">
+<div class="term">
+<h4><i>1</i>Keep the author credits</h4>
+<p>Keep these two lines verbatim, do not replace them with someone else's name:</p>
+<div class="quote">指导作者：项目创作时为初中生<br/>由 豆包工作任务 × DeepSeek-V4.1-Flash 开发<br/><span style="font-size:.92em;opacity:.72">(Guiding author: a junior-high student when the project was built · built by Doubao Tasks × DeepSeek-V4.1-Flash)</span></div>
+</div>
+<div class="term">
+<h4><i>2</i>Show the original project URL inside the app</h4>
+<p>Users must be able to <b>see it</b> — Settings → About, or the home-screen footer, either one. Writing it only in the LICENSE file or in source comments does not count, because users never see those in normal use.</p>
+<div class="quote">https://github.com/neurotracee/auto-swipe<br/>https://gitee.com/bio234/auto-swipe (mirror)</div>
+</div>
+<div class="term">
+<h4><i>3</i>Modified builds must say they are modified</h4>
+<p>If you are not distributing it verbatim, state prominently inside the app: "based on the original project, modified — not released by the original author" — especially if your build has bugs, carries risk, or starts charging money.</p>
+</div>
+</div>
+<div class="mgrid" style="margin-top:16px">
+<div class="mcard">
+<h3>AGPL itself also requires</h3>
+<p>When you distribute the APK, ship the complete corresponding source that can build it; if you run a modified version as a network service, offer users a way to get that source (Section 13); you may not add stricter terms such as "non-commercial" or "no modifications" — that conflicts with AGPL and has no effect anyway.</p>
+</div>
+<div class="mcard">
+<h3>Forks: rename and re-icon</h3>
+<p>The app name "自动滑屏器" (formerly "自动翻页") and the icon are not covered by the licence (Section 7(e)). Take the code and change it as you like, but pick your own name and icon.</p>
+</div>
+</div>
+</section>
+</div>
+<!-- ===== 作者 ===== -->
+<div class="wrap">
+<section class="sec rv" id="author">
+<div class="sec-head">
+<span class="kicker">THE AUTHOR</span>
+<h2>One person sets the direction, AI writes the code</h2>
+</div>
+<div class="mgrid">
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M4 19c0-3 2.2-5 5-5s5 2 5 5"></path><path d="M16 7h4M16 11h4M16 15h2"></path></svg></span>
+<h3>指导作者：项目创作时为初中生<br/><span style="font-size:.92em;opacity:.72">Guiding author: a junior-high student when the project was built</span></h3>
+<p>Requirements, interaction design and acceptance testing were all done by the guiding author. The code was implemented by <b>豆包工作任务 × DeepSeek-V4.1-Flash</b> under those instructions and repeated review — the model the author normally uses, not a last-minute stand-in.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg></span>
+<h3>Maintenance pace: the honest version</h3>
+<p>Maintained in personal spare time, with a look roughly every month or two; fixable issues get fixed, <b>but no timeline is promised</b>. All code is public, and anyone is welcome to fork and improve it without asking. Feedback goes to GitHub / Gitee Issues — both are read, Gitee is faster.</p>
+</div>
+</div>
+<p class="sec-note">Source note: the update module (two mirrors, four-part versions, release-body parsing, in-app download and install) was adapted from another project by the same author, <a href="https://github.com/neurotracee/pdf-privacy-masker" rel="noopener" style="color:var(--accent-d)" target="_blank">PDF Privacy Masker</a>, under the same AGPL licence. It is not third-party code.</p>
+<p class="sec-note" data-skip-i18n="" style="margin-top:10px">Same origin: the copy on this page was also produced by AI from the author's stated facts and review notes, with screenshots taken on a real device. Where the page and the app disagree, the app wins.</p>
+</section>
+</div>
+<!-- ===== FAQ ===== -->
+<div class="wrap">
+<section class="sec rv" id="faq">
+<div class="sec-head">
+<span class="kicker">COMMON QUESTIONS</span>
+<h2>Common questions (FAQ)</h2>
+<p>The handful of things that most often get stuck — install, permissions, day-to-day use. Start here.</p>
+</div>
+<div class="faq">
+<details open=""><summary>Tapped the ball and nothing happened?</summary><p>Check the home screen first. With accessibility off, tapping the ball jumps to the accessibility settings — that is intended. With it on, tapping play turns into pause. The overlay makes the ball appear, accessibility does the actual swiping, and you need both: with overlay only you can see the ball but it will not swipe.</p></details>
+<details><summary>The accessibility or overlay switch is greyed out and won't budge?</summary><p>That is Android 13+ sideload protection, and both permissions can be locked. Go to App info → ⋮ → Allow restricted settings, then come back and enable accessibility and overlay separately. Some vendors also need "display pop-up windows while running in the background" or the battery optimisation turned off.</p></details>
+<details><summary>Install warns about "unknown sources" or "this app may be harmful"?</summary><p>That is a normal sideload prompt: the APK did not come from an app store, so the system warns once — tap "Install anyway". On Android 14+ you also need to allow restricted settings (App info → ⋮) or the accessibility and overlay switches stay grey. If the dialog mentions "information may be collected by third parties", that is boilerplate the system shows for every sideloaded app — this project has no third-party SDK and no account system, so there is nothing to collect and nowhere to send it.</p></details>
+<details><summary>Overlay permission granted but the ball still isn't visible?</summary><p>Common on Xiaomi / Redmi, Huawei / Honor, OPPO / vivo: besides "display over other apps", you may need to allow "display pop-up windows while running in the background" and set the app to "no restrictions" in battery settings. If you just hid the ball, go back to the home screen and tap "Show ball" again.</p></details>
+<details><summary>Does it need root, a framework, or a computer?</summary><p>No, none of it. Install it, flip the two system switches, done — no flashing, no Xposed, no adb, and it uninstalls cleanly. Any device on Android 8.0 (API 26) or newer works, including a cheap old phone: it dispatches one gesture every few seconds and sits idle in between, so it costs neither CPU nor memory.</p></details>
+<details><summary>Why only swipe up — no auto-like, comments or coin farming?</summary><p>Because it requests exactly one capability: drawing an upward swipe. No tapping, no screen reading, no input simulation. Staying away from "fully automatic" is deliberate — it keeps both permissions and risk at the floor. Nor is it meant to farm tasks while you are away: any automated behaviour can be flagged by a platform.</p></details>
+<details><summary>How is it different from auto-clickers and macro scripts?</summary><p>Those work by recording coordinates and replaying taps; they usually need root or the full accessibility permission, and some can be detected outright. This does one thing: call the system's standard gesture API to draw one upward swipe. It does not read the screen, does not tap fixed coordinates and does not record scripts, so it needs only accessibility and overlay. The trade-off is that it only swipes — no likes, no auto-replies, no clicking ads. It was never meant to.</p></details>
+<details><summary>It won't move, or stops after one page?</summary><p>The target app restricts accessibility gestures, or its list is not inside a scrollable container — the app cannot work around that. Also check that the pace was not set extremely short or long: the interval is whatever you chose under Settings → Swipe pace, not a hard-coded value.</p></details>
+<details><summary>Does it secretly go online or upload what I watch?</summary><p>No. There is no analytics SDK and no crash reporting. The only network entry point is the update check, which sends a single request for a version number; downloading also requires your confirmation. Logs are written locally only.</p></details>
+<details><summary>Will a platform flag me or ban my account?</summary><p>It dispatches the system's standard accessibility gesture — no injected touches, no modification of any other app — but that does not guarantee a platform cannot tell. Any automation carries that risk, so do not leave it farming coins, watch-time or tasks. Use it as an ordinary tool.</p></details>
+<details><summary>Does it drain the battery? Can I leave it on all night?</summary><p>Gestures only run after you tap start. "Pause when the screen turns off" is on by default, so it will not run all night — deliberately. You can turn that off in settings, but it will cost more battery; that trade-off is yours.</p></details>
+<details><summary>Does it work on iOS or desktop?</summary><p>No. Those systems do not expose gesture simulation to third-party apps. This project is Android only: minimum Android 8.0 (API 26), target API 34.</p></details>
+<details><summary>Can I use it commercially or build on it? What licence?</summary><p>Yes — commercial use and modification cost nothing, need no application and no waiting for a reply (the author looks at the repo roughly every month or two). The licence is <b>AGPL-3.0-or-later</b> with three hard requirements declared under Section 7(b): ① keep the two credit lines (指导作者：项目创作时为初中生 / 由 豆包工作任务 × DeepSeek-V4.1-Flash 开发); ② show the original project URLs somewhere users can see (about page or footer); ③ modified builds must state that they are modified and not released by the original author. Distributing the APK also requires shipping the full source; the name "自动滑屏器" and the icon are outside the licence, so forks must rename and re-icon. Full text: <a href="https://github.com/neurotracee/auto-swipe/blob/main/ADDITIONAL-TERMS.md" rel="noopener" target="_blank">additional terms</a>.</p></details>
+<details><summary>How do I go back to an older version?</summary><p>The in-app "Update now" always installs the latest and offers no downgrade. On the older-version page tap "Save installer" and "Save log", then uninstall the app yourself and install the saved APK. Note that uninstalling wipes settings and logs, so save the log first.</p></details>
+</div>
+</section>
+</div>
+<!-- ===== 支持 ===== -->
+<div class="wrap">
+<section class="sec rv" id="support">
+<div class="sec-head">
+<span class="kicker">SUPPORT</span>
+<h2>Saying thanks costs nothing</h2>
+</div>
+<div class="support">
+<div>
+<h3>A star is the most useful support</h3>
+<p>More stars make the project findable, and give the author a reason to keep fixing things. The two repositories hold identical code and count separately: people in China mostly search Gitee, people elsewhere only browse GitHub, <b>so a star on both helps most</b>.</p>
+<div class="star-btns">
+<a class="btn" href="https://github.com/neurotracee/auto-swipe" rel="noopener" target="_blank">
+<svg fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.9z"></path></svg>
+<span>Star · GitHub</span>
+</a>
+<a class="btn" href="https://gitee.com/bio234/auto-swipe" rel="noopener" target="_blank">
+<svg fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.9z"></path></svg>
+<span>Star · Gitee</span>
+</a>
+</div>
+<p style="font-size:12.5px;color:var(--ink3)">It was built as a small side tool, and it is enough that it helps. Donations change nothing — it stays free with no features locked away. If you really want to buy the author a milk tea, scan the WeChat code on the right; any amount is fine.</p>
+</div>
+<div class="qr">
+<img alt="WeChat tip code, any amount" height="670" loading="lazy" src="../assets/web/donate.png" width="1000"/>
+<p>Scan with WeChat · any amount · long-press to save<br/>The same code sits at the bottom of Settings → About & open source inside the app</p>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- ===== 页脚 ===== -->
+<footer class="foot">
+<div class="foot-in">
+<div class="credit">
+<h5>About this project</h5>
+<p><b>Guiding author:</b> a junior-high student when the project was built. Requirements, interaction design and acceptance testing were done by them. <span style="opacity:.7">（指导作者：项目创作时为初中生）</span></p>
+<p><b>Built by:</b> 豆包工作任务 × DeepSeek-V4.1-Flash, implementing the guiding author's instructions through repeated acceptance rounds.</p>
+<p style="margin-top:12px">Maintained in personal spare time. All code is public — fork and improve it, no need to ask.</p>
+<ul class="foot-links">
+<li><a href="https://github.com/neurotracee/auto-swipe/blob/main/README.md" rel="noopener" target="_blank">README</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/CHANGELOG.md" rel="noopener" target="_blank">CHANGELOG</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/ADDITIONAL-TERMS.md" rel="noopener" target="_blank">Additional terms</a></li>
+<li><a href="https://gitee.com/bio234/auto-swipe/issues" rel="noopener" target="_blank">Gitee Issues (faster)</a> · <a href="https://github.com/neurotracee/auto-swipe/issues" rel="noopener" target="_blank">GitHub Issues</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/CONTRIBUTING.md" rel="noopener" target="_blank">Contributing</a></li>
+<li><a href="https://github.com/neurotracee/auto-swipe/blob/main/llms.txt" rel="noopener" target="_blank">llms.txt (a brief for AI assistants)</a></li>
+</ul>
+</div>
+<div>
+<h5>Original repository</h5>
+<div class="urlrow">
+<button class="urlbtn" data-copy="https://github.com/neurotracee/auto-swipe" type="button">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
+<span>github.com/neurotracee/auto-swipe</span>
+</button>
+<button class="urlbtn" data-copy="https://gitee.com/bio234/auto-swipe" type="button">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M3.5 6.5h9.5a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3H9.5"></path><circle cx="8.5" cy="12.5" r="2.6"></circle><path d="M14 17.5h6.5"></path></svg>
+<span>gitee.com/bio234/auto-swipe</span>
+</button>
+</div>
+<p class="copyhint">Tap to copy the URL</p>
+</div>
+<div>
+<h5>Licence</h5>
+<p class="lic"><b>GNU AGPL-3.0-or-later</b> with additional terms (AGPL-3.0 Section 7(b)): keep the author credits, show the original URL inside the app, mark modified builds as modified. The app name and icon are outside the licence — forks must rename and re-icon.</p>
+<p class="lic" style="margin-top:10px">Package name <span class="mono">com.neurotracee.autoswipe</span><br/>This page is compiled from the project README and the latest release notes.</p>
+</div>
+</div>
+<div class="foot-note" data-skip-i18n=""><b>Content note</b> — This page is AI-generated; the wording and structure were partly organised with AI assistance. Every claim is checked against how the app actually behaves, but the page may lag behind the current release: version numbers, APK size, on-screen wording and feature details should be verified against the release notes and the interface you actually run. Screenshots and demos illustrate the effect and may differ slightly on your device. If something reads wrong, please open an issue in the repo.</div>
+<div class="foot-bot">
+<span>This is the project home page; downloads and source live in the repositories above.</span>
+<span>Runs entirely on your phone · no screen reading · no uploads · no ads</span>
+</div>
+</footer>
+<div class="toast" id="toast" role="status">Copied</div>
+<script src="../assets/js/app-en.js"></script>
+</body>
