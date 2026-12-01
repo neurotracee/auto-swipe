@@ -1,0 +1,60 @@
+name: ensure-gh-pages-verify-files
+
+# gh-pages 每次整分支重建（orphan 部署 / force push）都会把不属于构建产物的文件抹掉，
+# 必应站长验证文件 BingSiteAuth.xml 就是这样丢过一次，必应复验随即失败。
+# 这个工作流从默认分支定期巡检 gh-pages 根目录，缺了就补回来。
+# 注意：它只做兜底，构建环节仍必须按 docs/站点部署清单.md 把验证文件复制进产物根目录。
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ensure:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore missing root assets on gh-pages
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const branch = 'gh-pages';
+            const assets = [
+              {
+                path: 'BingSiteAuth.xml',
+                content: '<?xml version="1.0"?>\n<users>\n\t<user>C0023F5A3488A635F1B6A82C1323A6E2</user>\n</users>\n',
+              },
+              { path: '.nojekyll', content: '\n' },
+              { path: 'dfd83aed6bba591c1943d55a078f7986.txt', content: 'dfd83aed6bba591c1943d55a078f7986\n' },
+            ];
+
+            for (const asset of assets) {
+              let exists = false;
+              try {
+                await github.rest.repos.getContent({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  path: asset.path,
+                  ref: branch,
+                });
+                exists = true;
+              } catch (err) {
+                if (err.status !== 404) throw err;
+              }
+              if (exists) {
+                core.info(`ok: ${asset.path}`);
+                continue;
+              }
+              await github.rest.repos.createOrUpdateFileContents({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                path: asset.path,
+                branch,
+                message: `chore(site): restore ${asset.path} at deploy root`,
+                content: Buffer.from(asset.content, 'utf8').toString('base64'),
+              });
+              core.warning(`restored: ${asset.path}`);
+            }
