@@ -11,6 +11,11 @@
 **中文** | [English](#english)
 
 <p align="center">
+  <b><a href="https://neurotracee.github.io/auto-swipe/">官网：neurotracee.github.io/auto-swipe</a></b><br>
+  <sub>功能说明、真机截图、权限清单、常见问题与下载入口都在官网上；<br>GitHub Pages 在国内可能打不开，打不开时以本页与 <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a>为准。</sub>
+</p>
+
+<p align="center">
   <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主视觉：首页与设置页">
 </p>
 
@@ -384,6 +389,11 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 ---
 
 ## English
+
+<p align="center">
+  <b><a href="https://neurotracee.github.io/auto-swipe/en/">Official site: neurotracee.github.io/auto-swipe/en</a></b><br>
+  <sub>Features, real-device screenshots, permissions, FAQ and download links live on the site;<br>if GitHub Pages is unreachable from your network, this README and the <a href="https://gitee.com/bio234/auto-swipe">Gitee mirror</a> are the same source.</sub>
+</p>
 
 <p align="center">
   <img src="docs/img/hero-en.png" width="100%" alt="AutoSwipe hero artwork: home and settings">
