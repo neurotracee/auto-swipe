@@ -504,6 +504,9 @@ private fun AboutPage() {
             Spacer(Modifier.height(12.dp))
             CardEyebrow(tr("开源仓库", "Repositories"))
             Spacer(Modifier.height(6.dp))
+            LinkRow(tr("官网（说明与截图）", "Official site"), siteUrl()) {
+                if (!openUrlInBrowser(ctx, siteUrl())) fail(siteUrl())
+            }
             LinkRow("GitHub", REPO_GITHUB) { if (!openUrlInBrowser(ctx, REPO_GITHUB)) fail(REPO_GITHUB) }
             LinkRow(tr("Gitee（国内镜像）", "Gitee (China mirror)"), REPO_GITEE) {
                 if (!openUrlInBrowser(ctx, REPO_GITEE)) fail(REPO_GITEE)

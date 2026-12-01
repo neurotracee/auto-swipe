@@ -196,6 +196,12 @@ private fun AppRoot() {
                 onToggleBall = { toggleBall() },
                 onStart = { startAuto() },
                 onStop = { stopAuto() },
+                onOpenSite = {
+                    val url = com.neurotracee.autoswipe.ui.siteUrl()
+                    if (!com.neurotracee.autoswipe.ui.openUrlInBrowser(ctx, url)) {
+                        toast(tr("没能打开浏览器，请手动访问官网：$url", "Could not open a browser; visit the site manually: $url"))
+                    }
+                },
                 onOpenRepo = {
                     if (!com.neurotracee.autoswipe.ui.openUrlInBrowser(
                             ctx, "https://github.com/neurotracee/auto-swipe"

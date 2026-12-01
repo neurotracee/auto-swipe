@@ -45,6 +45,7 @@
 
 ## 源码与文档
 
+- [官网（GitHub Pages）](https://neurotracee.github.io/auto-swipe/)：功能说明、真机截图、权限清单、常见问题与下载入口；英文页 [/en/](https://neurotracee.github.io/auto-swipe/en/)。国内可能打不开，打不开以仓库为准。
 - [GitHub 仓库](https://github.com/neurotracee/auto-swipe)：源码、Issue、Release。
 - [Gitee 镜像](https://gitee.com/bio234/auto-swipe)：国内访问更快。
 - [README](https://github.com/neurotracee/auto-swipe/blob/main/README.md)：功能、界面截图、安装步骤、署名与协议要求。

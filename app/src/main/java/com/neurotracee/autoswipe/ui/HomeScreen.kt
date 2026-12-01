@@ -53,6 +53,7 @@ fun HomeScreen(
     onToggleBall: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
+    onOpenSite: () -> Unit,
     onOpenRepo: () -> Unit,
     onOpenGitee: () -> Unit,
     crashNotice: Boolean = false,
@@ -113,7 +114,7 @@ fun HomeScreen(
         )
 
         Spacer(Modifier.height(30.dp))
-        Footer(onOpenRepo = onOpenRepo, onOpenGitee = onOpenGitee)
+        Footer(onOpenSite = onOpenSite, onOpenRepo = onOpenRepo, onOpenGitee = onOpenGitee)
         Spacer(Modifier.height(14.dp))
     }
 }
@@ -454,12 +455,21 @@ private fun Tag(text: String) {
 }
 
 @Composable
-private fun Footer(onOpenRepo: () -> Unit, onOpenGitee: () -> Unit) {
+private fun Footer(onOpenSite: () -> Unit, onOpenRepo: () -> Unit, onOpenGitee: () -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Text(
+            tr("官网", "Site"),
+            fontSize = 11.sp,
+            lineHeight = 18.sp,
+            letterSpacing = 0.4.sp,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.clickable { onOpenSite() }
+        )
+        Text("  ·  ", fontSize = 11.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             "v" + AppVersion.name,
             fontSize = 11.sp,
