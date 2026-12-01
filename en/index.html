@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AutoSwipe — swipe up for you, hands free | Open source, no root, no ads</title>
-<meta name="description" content="AutoSwipe (自动滑屏器, formerly 自动翻页) is a small open-source Android utility: it swipes up once for you at the pace you set, using the system accessibility gesture. No root, no scripts — two switches and you are done. Three permissions, fully on-device, no screen reading, no uploads, no ads.">
+<meta name="description" content="AutoSwipe is a small open-source Android utility that swipes up for you at the pace you set. No root, no scripts, three permissions, fully on-device, no ads.">
 <meta name="keywords" content="AutoSwipe,auto swipe android,accessibility auto scroll,swipe up tool,no root,open source android utility,auto-swipe">
 <meta name="theme-color" content="#15172b">
 <meta name="author" content="neurotracee">
@@ -46,7 +46,7 @@
 "softwareVersion":"1.1.3.0","inLanguage":"en","isAccessibleForFree":true,"license":"https://www.gnu.org/licenses/agpl-3.0.html",
 "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
 "downloadUrl":"https://github.com/neurotracee/auto-swipe/releases/latest",
-"description":"AutoSwipe (自动滑屏器) is an open-source Android utility that swipes up for you at a pace you choose, using the system accessibility gesture. No root, no scripts, three permissions, fully offline.","url":"https://neurotracee.github.io/auto-swipe/en/","sameAs":["https://github.com/neurotracee/auto-swipe","https://gitee.com/bio234/auto-swipe"]}
+"description":"AutoSwipe (自动滑屏器) is an open-source Android utility that swipes up for you at a pace you choose, using the system accessibility gesture. No root, no scripts, three permissions, fully offline.","url":"https://neurotracee.github.io/auto-swipe/en/","author":{"@type":"Person","name":"neurotracee","url":"https://github.com/neurotracee"},"sameAs":["https://github.com/neurotracee/auto-swipe","https://gitee.com/bio234/auto-swipe"]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Tapped the ball and nothing happened?","acceptedAnswer":{"@type":"Answer","text":"Check the home screen first. With accessibility off, tapping the ball jumps to the accessibility settings — that is intended. With it on, tapping play turns into pause. The overlay makes the ball appear, accessibility does the actual swiping, and you need both: with overlay only you can see the ball but it will not swipe."}}, {"@type":"Question","name":"The accessibility or overlay switch is greyed out and won't budge?","acceptedAnswer":{"@type":"Answer","text":"That is Android 13+ sideload protection, and both permissions can be locked. Go to App info → ⋮ → Allow restricted settings, then come back and enable accessibility and overlay separately. Some vendors also need \"display pop-up windows while running in the background\" or the battery optimisation turned off."}}, {"@type":"Question","name":"Install warns about \"unknown sources\" or \"this app may be harmful\"?","acceptedAnswer":{"@type":"Answer","text":"That is a normal sideload prompt: the APK did not come from an app store, so the system warns once — tap \"Install anyway\". On Android 14+ you also need to allow restricted settings (App info → ⋮) or the accessibility and overlay switches stay grey. If the dialog mentions \"information may be collected by third parties\", that is boilerplate the system shows for every sideloaded app — this project has no third-party SDK and no account system, so there is nothing to collect and nowhere to send it."}}, {"@type":"Question","name":"Overlay permission granted but the ball still isn't visible?","acceptedAnswer":{"@type":"Answer","text":"Common on Xiaomi / Redmi, Huawei / Honor, OPPO / vivo: besides \"display over other apps\", you may need to allow \"display pop-up windows while running in the background\" and set the app to \"no restrictions\" in battery settings. If you just hid the ball, go back to the home screen and tap \"Show ball\" again."}}, {"@type":"Question","name":"Does it need root, a framework, or a computer?","acceptedAnswer":{"@type":"Answer","text":"No, none of it. Install it, flip the two system switches, done — no flashing, no Xposed, no adb, and it uninstalls cleanly. Any device on Android 8.0 (API 26) or newer works, including a cheap old phone: it dispatches one gesture every few seconds and sits idle in between, so it costs neither CPU nor memory."}}, {"@type":"Question","name":"Why only swipe up — no auto-like, comments or coin farming?","acceptedAnswer":{"@type":"Answer","text":"Because it requests exactly one capability: drawing an upward swipe. No tapping, no screen reading, no input simulation. Staying away from \"fully automatic\" is deliberate — it keeps both permissions and risk at the floor. Nor is it meant to farm tasks while you are away: any automated behaviour can be flagged by a platform."}}, {"@type":"Question","name":"How is it different from auto-clickers and macro scripts?","acceptedAnswer":{"@type":"Answer","text":"Those work by recording coordinates and replaying taps; they usually need root or the full accessibility permission, and some can be detected outright. This does one thing: call the system's standard gesture API to draw one upward swipe. It does not read the screen, does not tap fixed coordinates and does not record scripts, so it needs only accessibility and overlay. The trade-off is that it only swipes — no likes, no auto-replies, no clicking ads. It was never meant to."}}, {"@type":"Question","name":"It won't move, or stops after one page?","acceptedAnswer":{"@type":"Answer","text":"The target app restricts accessibility gestures, or its list is not inside a scrollable container — the app cannot work around that. Also check that the pace was not set extremely short or long: the interval is whatever you chose under Settings → Swipe pace, not a hard-coded value."}}, {"@type":"Question","name":"Does it secretly go online or upload what I watch?","acceptedAnswer":{"@type":"Answer","text":"No. There is no analytics SDK and no crash reporting. The only network entry point is the update check, which sends a single request for a version number; downloading also requires your confirmation. Logs are written locally only."}}, {"@type":"Question","name":"Will a platform flag me or ban my account?","acceptedAnswer":{"@type":"Answer","text":"It dispatches the system's standard accessibility gesture — no injected touches, no modification of any other app — but that does not guarantee a platform cannot tell. Any automation carries that risk, so do not leave it farming coins, watch-time or tasks. Use it as an ordinary tool."}}, {"@type":"Question","name":"Does it drain the battery? Can I leave it on all night?","acceptedAnswer":{"@type":"Answer","text":"Gestures only run after you tap start. \"Pause when the screen turns off\" is on by default, so it will not run all night — deliberately. You can turn that off in settings, but it will cost more battery; that trade-off is yours."}}, {"@type":"Question","name":"Does it work on iOS or desktop?","acceptedAnswer":{"@type":"Answer","text":"No. Those systems do not expose gesture simulation to third-party apps. This project is Android only: minimum Android 8.0 (API 26), target API 34."}}, {"@type":"Question","name":"Can I use it commercially or build on it? What licence?","acceptedAnswer":{"@type":"Answer","text":"Yes — commercial use and modification cost nothing, need no application and no waiting for a reply (the author looks at the repo roughly every month or two). The licence is AGPL-3.0-or-later with three hard requirements declared under Section 7(b): ① keep the two credit lines (指导作者：项目创作时为初中生 / 由 豆包工作任务 × DeepSeek-V4.1-Flash 开发); ② show the original project URLs somewhere users can see (about page or footer); ③ modified builds must state that they are modified and not released by the original author. Distributing the APK also requires shipping the full source; the name \"自动滑屏器\" and the icon are outside the licence, so forks must rename and re-icon. Full text: additional terms."}}, {"@type":"Question","name":"How do I go back to an older version?","acceptedAnswer":{"@type":"Answer","text":"The in-app \"Update now\" always installs the latest and offers no downgrade. On the older-version page tap \"Save installer\" and \"Save log\", then uninstall the app yourself and install the saved APK. Note that uninstalling wipes settings and logs, so save the log first."}}]}
@@ -56,7 +56,7 @@
 <body>
 <div aria-hidden="true" class="bg"></div>
 <!-- 内容说明：本页由 AI 生成，文案按语言在 build.py 里注入，不参与翻译抽取 -->
-<div class="ai-note" data-skip-i18n=""><div class="wrap">This page is AI-generated, with parts drafted and organised with AI assistance. Screenshots, version and feature details are for reference only — the live page, the release notes and how the app actually behaves prevail.</div></div>
+<div class="ai-note" data-skip-i18n=""><div class="wrap">This page is AI-generated, with parts drafted and organised with AI assistance, and reviewed line by line against the app by its author before publishing. Screenshots, version and feature details are for reference only — the live page, the release notes and how the app actually behaves prevail.</div></div>
 <!-- ===== 顶部导航 ===== -->
 <header class="nav">
 <div class="nav-in">
@@ -315,15 +315,15 @@
 </div>
 <div class="params">
 <div class="param">
-<h4>Start and end drift</h4>
+<h3>Start and end drift</h3>
 <p>The start is drawn from 40%–60% of the width and 73.5%–80% of the height; the end lands between 27.5% and 34.5% of the height, with at most 5% of screen width between them. The drift is capped, so a swipe never lands on a side rail or the very edge — it varies, but it is always a valid upward swipe.</p>
 </div>
 <div class="param">
-<h4>S-curve</h4>
+<h3>S-curve</h3>
 <p>An S-curve of 0.6%–1.6% of screen width, plus a 0.2%–0.7% wobble on top; direction and strength differ every time. Vertically it is strictly monotonic — it never turns back halfway.</p>
 </div>
 <div class="param">
-<h4>Three real speed stages</h4>
+<h3>Three real speed stages</h3>
 <p>The three stages are chained into one stroke with <span class="mono">willContinue</span> — slow at first, fast in the middle, easing out at the end. One swipe, not three. Total duration is a random 0.38–0.64 s.</p>
 <div class="speedrow"><span>Start</span><span class="track"><i style="width:30%"></i></span><span>30% of distance</span></div>
 <div class="speedrow"><span></span><span class="track"><i class="t" style="width:42%"></i></span><span>42% of time</span></div>
@@ -333,7 +333,7 @@
 <div class="speedrow"><span></span><span class="track"><i class="t" style="width:22%"></i></span><span>22% of time</span></div>
 </div>
 <div class="param">
-<h4>How it stops</h4>
+<h3>How it stops</h3>
 <p>Tap the ball again / pause in the app / screen off (auto-pause) / turn the accessibility switch off in system settings. Hiding the ball also tears down the running loop — the UI never stops while something keeps swiping in the background.</p>
 </div>
 </div>
@@ -497,17 +497,17 @@
 </div>
 <div class="terms">
 <div class="term">
-<h4><i>1</i>Keep the author credits</h4>
+<h3><i>1</i>Keep the author credits</h3>
 <p>Keep these two lines verbatim, do not replace them with someone else's name:</p>
 <div class="quote">指导作者：项目创作时为初中生<br/>由 豆包工作任务 × DeepSeek-V4.1-Flash 开发<br/><span style="font-size:.92em;opacity:.72">(Guiding author: a junior-high student when the project was built · built by Doubao Tasks × DeepSeek-V4.1-Flash)</span></div>
 </div>
 <div class="term">
-<h4><i>2</i>Show the original project URL inside the app</h4>
+<h3><i>2</i>Show the original project URL inside the app</h3>
 <p>Users must be able to <b>see it</b> — Settings → About, or the home-screen footer, either one. Writing it only in the LICENSE file or in source comments does not count, because users never see those in normal use.</p>
 <div class="quote">https://github.com/neurotracee/auto-swipe<br/>https://gitee.com/bio234/auto-swipe (mirror)</div>
 </div>
 <div class="term">
-<h4><i>3</i>Modified builds must say they are modified</h4>
+<h3><i>3</i>Modified builds must say they are modified</h3>
 <p>If you are not distributing it verbatim, state prominently inside the app: "based on the original project, modified — not released by the original author" — especially if your build has bugs, carries risk, or starts charging money.</p>
 </div>
 </div>
@@ -533,7 +533,7 @@
 <div class="mgrid">
 <div class="mcard">
 <span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M4 19c0-3 2.2-5 5-5s5 2 5 5"></path><path d="M16 7h4M16 11h4M16 15h2"></path></svg></span>
-<h3>指导作者：项目创作时为初中生<br/><span style="font-size:.92em;opacity:.72">Guiding author: a junior-high student when the project was built</span></h3>
+<h3>Guiding author: a junior-high student when the project was built<br/><span style="font-size:.92em;opacity:.72">指导作者：项目创作时为初中生</span></h3>
 <p>Requirements, interaction design and acceptance testing were all done by the guiding author. The code was implemented by <b>豆包工作任务 × DeepSeek-V4.1-Flash</b> under those instructions and repeated review — the model the author normally uses, not a last-minute stand-in.</p>
 </div>
 <div class="mcard">
@@ -543,7 +543,7 @@
 </div>
 </div>
 <p class="sec-note">Source note: the update module (two mirrors, four-part versions, release-body parsing, in-app download and install) was adapted from another project by the same author, <a href="https://github.com/neurotracee/pdf-privacy-masker" rel="noopener" style="color:var(--accent-d)" target="_blank">PDF Privacy Masker</a>, under the same AGPL licence. It is not third-party code.</p>
-<p class="sec-note" data-skip-i18n="" style="margin-top:10px">Same origin: the copy on this page was also produced by AI from the author's stated facts and review notes, with screenshots taken on a real device. Where the page and the app disagree, the app wins.</p>
+<p class="sec-note" data-skip-i18n="" style="margin-top:10px">Same origin: the copy here was drafted by AI and finalised by the author after checking every fact and acceptance result, with screenshots taken on a real device. Where the page and the app disagree, the app wins.</p>
 </section>
 </div>
 <!-- ===== FAQ ===== -->
@@ -607,7 +607,7 @@
 <footer class="foot">
 <div class="foot-in">
 <div class="credit">
-<h5>About this project</h5>
+<h3>About this project</h3>
 <p><b>Guiding author:</b> a junior-high student when the project was built. Requirements, interaction design and acceptance testing were done by them. <span style="opacity:.7">（指导作者：项目创作时为初中生）</span></p>
 <p><b>Built by:</b> 豆包工作任务 × DeepSeek-V4.1-Flash, implementing the guiding author's instructions through repeated acceptance rounds.</p>
 <p style="margin-top:12px">Maintained in personal spare time. All code is public — fork and improve it, no need to ask.</p>
@@ -618,7 +618,7 @@
 </ul>
 </div>
 <div>
-<h5>Original repository</h5>
+<h3>Original repository</h3>
 <div class="urlrow">
 <button class="urlbtn" data-copy="https://github.com/neurotracee/auto-swipe" type="button">
 <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
@@ -632,12 +632,12 @@
 <p class="copyhint">Tap to copy the URL</p>
 </div>
 <div>
-<h5>Licence</h5>
+<h3>Licence</h3>
 <p class="lic"><b>GNU AGPL-3.0-or-later</b> with additional terms (AGPL-3.0 Section 7(b)): keep the author credits, show the original URL inside the app, mark modified builds as modified. The app name and icon are outside the licence — forks must rename and re-icon.</p>
 <p class="lic" style="margin-top:10px">Package name <span class="mono">com.neurotracee.autoswipe</span><br/>This page is compiled from the project README and the latest release notes.</p>
 </div>
 </div>
-<div class="foot-note" data-skip-i18n=""><b>Content note</b> — This page is AI-generated; the wording and structure were partly organised with AI assistance. Every claim is checked against how the app actually behaves, but the page may lag behind the current release: version numbers, APK size, on-screen wording and feature details should be verified against the release notes and the interface you actually run. Screenshots and demos illustrate the effect and may differ slightly on your device. If something reads wrong, please open an issue in the repo.</div>
+<div class="foot-note" data-skip-i18n=""><b>Content note</b> — This page is AI-generated; the wording and structure were partly organised with AI assistance, while the material, facts and feature boundaries were supplied and reviewed item by item by the project author. It is not unattended bulk-generated content. Even so, the page may lag behind the current release: version numbers, APK size, on-screen wording and feature details should be verified against the release notes and the interface you actually run. Screenshots and demos illustrate the effect and may differ slightly on your device. If something reads wrong, please open an issue in the repo.</div>
 <div class="foot-bot">
 <span>This is the project home page; downloads and source live in the repositories above.</span>
 <span>Runs entirely on your phone · no screen reading · no uploads · no ads</span>

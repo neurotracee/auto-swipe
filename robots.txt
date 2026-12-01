@@ -1,7 +1,11 @@
-# robots.txt — 自动滑屏器 AutoSwipe 官网
-# 页面全部公开，没有需要屏蔽的目录，所有爬虫一律放行。
-# 显式列出主要搜索引擎与 AI 爬虫，是为了在站长平台的「robots 检测」里被识别成
-# 「显式允许」，排查「为什么没收录」时能直接排除 robots 这一项——效果与 `*` 兜底相同。
+# robots.txt — 自动滑屏器 AutoSwipe 官网（位于 /auto-swipe/ 子目录）
+#
+# ⚠ 重要事实：爬虫只读「主机根」的 robots.txt，即 https://neurotracee.github.io/robots.txt。
+#   本文件在 /auto-swipe/ 下，严格来说不被任何主流爬虫采纳，仅作意图说明与人工核对之用。
+#   因此本文件里的 Allow 并没有"解放"任何东西——站点本来就没有任何屏蔽。
+#   哪天真要屏蔽某个路径，必须写进主机根 robots.txt，否则写了也不生效。
+#
+# 目前站点不带任何 Disallow：正文、图片、样式、脚本全部可被抓取与渲染。
 
 # ---- 搜索引擎 ----
 User-agent: Baiduspider
@@ -42,5 +46,7 @@ Allow: /
 User-agent: *
 Allow: /
 
+# 下面这条只对"把本文件当 robots.txt 读"的工具有效；真正的 sitemap 提交请在
+# 必应站长后台「站点地图」里手动填一次 https://neurotracee.github.io/auto-swipe/sitemap.xml
 Sitemap: https://neurotracee.github.io/auto-swipe/sitemap.xml
 # 给 AI 的简报（不参与爬取规则，仅作说明）：https://neurotracee.github.io/auto-swipe/llms.txt

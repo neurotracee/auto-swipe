@@ -194,7 +194,7 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
 .param{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;
   transition:transform .35s var(--ease),box-shadow .35s}
 .param:hover{transform:translateY(-3px);box-shadow:0 18px 34px -28px rgba(16,26,46,.55)}
-.param h4{margin:0 0 5px;font-size:14.5px;font-weight:700}
+.param h3{margin:0 0 5px;font-size:14.5px;font-weight:700}
 .param p{margin:0;font-size:13px;line-height:1.75;color:var(--ink2)}
 .speedrow{display:flex;align-items:center;gap:9px;margin-top:7px;font-size:12px;color:var(--ink3)}
 .speedrow span:first-child{flex:0 0 3.4em;color:var(--ink2);font-weight:600}
@@ -252,8 +252,8 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
 /* license terms */
 .terms{display:grid;gap:12px}
 .term{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
-.term h4{margin:0 0 7px;font-size:15px;display:flex;gap:10px;align-items:center}
-.term h4 i{font-style:normal;width:24px;height:24px;border-radius:7px;background:#f0edfd;border:1px solid #ddd6f8;
+.term h3{margin:0 0 7px;font-size:15px;display:flex;gap:10px;align-items:center}
+.term h3 i{font-style:normal;width:24px;height:24px;border-radius:7px;background:#f0edfd;border:1px solid #ddd6f8;
   color:var(--accent-d);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
 .term p{margin:0;font-size:13px;color:var(--ink2);line-height:1.78}
 .term p b{color:var(--ink)}
@@ -308,7 +308,7 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
 /* footer */
 .foot{margin-top:80px;background:#0f1319;color:#c8d0dc;padding:52px 0 40px}
 .foot-in{width:min(1180px,92vw);margin:0 auto;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px}
-.foot h5{margin:0 0 12px;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:#7f8c9f;font-weight:700}
+.foot h3{margin:0 0 12px;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:#7f8c9f;font-weight:700}
 .foot .credit p{margin:0 0 6px;font-size:13px;line-height:1.8;color:#aab5c4}
 .foot .credit b{color:#fff;font-weight:600}
 .urlrow{display:flex;flex-direction:column;gap:8px}
@@ -410,7 +410,7 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
 .log{border-left-color:var(--accent);border-radius:12px}
 .log .tag{background:#efeafc;border-color:#ded8f5;color:var(--accent-d)}
 .term{border-radius:12px}
-.term h4 i{background:#f1ecfd;border-color:#d8d1f2;color:var(--accent-d);border-radius:6px}
+.term h3 i{background:#f1ecfd;border-color:#d8d1f2;color:var(--accent-d);border-radius:6px}
 .quote{background:#f6efe3;border-color:#cdbda5;color:#4f473b}
 .faq details{border-radius:11px}
 .faq details[open]{border-color:#c9c2ec;box-shadow:4px 5px 0 rgba(124,58,237,.07)}
@@ -430,7 +430,7 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
 .support .star-btns .btn{background:#fffdf8}
 .qr{background:#f3ebdd;border-color:#e0d5c3}
 .foot{background:#141310;color:#c7bfb1;margin-top:88px}
-.foot h5{color:#8b8376}
+.foot h3{color:#8b8376}
 .foot .credit p{color:#aaa193}
 .foot .credit b{color:#fbf5e9}
 .foot-links a,.urlbtn{color:#b9b0a1}
@@ -515,7 +515,7 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
   .step p,.mcard p,.pcard p,.bcard ul,.param p,.term p,.log ul,.shotcard .cap,.faq p,.support p,.dl p,.readout .sm{font-size:clamp(13.5px,2.5vw,28px)}
   .mcard{padding:20px 18px}
   .mcard .mi{width:clamp(38px,5.6vw,56px);height:clamp(38px,5.6vw,56px)}
-  .mcard h3,.pcard h3,.term h4,.param h4{font-size:clamp(15px,2.8vw,31px)}
+  .mcard h3,.pcard h3,.term h3,.param h3{font-size:clamp(15px,2.8vw,31px)}
   .pcard{padding:20px 18px;gap:14px}
   .pcard .pi{width:clamp(38px,5.6vw,56px);height:clamp(38px,5.6vw,56px)}
   .otile b{font-size:clamp(22px,4vw,44px)}
@@ -554,7 +554,7 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
   .shotcard.tall img{max-height:none}
   .foot{padding:36px 0 28px}
   .foot-in{gap:24px}
-  .foot h5{font-size:clamp(11px,1.9vw,21px)}
+  .foot h3{font-size:clamp(11px,1.9vw,21px)}
   .foot .credit p,.foot .lic{font-size:clamp(12.5px,2.3vw,26px)}
   .urlbtn{font-size:clamp(11.5px,2.1vw,23px);padding:8px 10px}
   .foot-links{font-size:clamp(12px,2.2vw,24px)}
