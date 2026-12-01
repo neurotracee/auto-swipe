@@ -1,9 +1,9 @@
 name: ensure-gh-pages-verify-files
 
-# gh-pages 每次整分支重建（orphan 部署 / force push）都会把不属于构建产物的文件抹掉，
-# 必应站长验证文件 BingSiteAuth.xml 就是这样丢过一次，必应复验随即失败。
-# 这个工作流从默认分支定期巡检 gh-pages 根目录，缺了就补回来。
-# 注意：它只做兜底，构建环节仍必须按 docs/站点部署清单.md 把验证文件复制进产物根目录。
+# 两件事，都是为了 gh-pages 整分支重建（orphan / force push）后自愈：
+#   1. 补回不属于构建产物的根目录资产（必应验证、IndexNow key、.nojekyll）
+#   2. 跑 tools/patch_site.py，把版本号、页面版本注释、llms.txt 与运行时同步脚本补齐
+# 注意：这里只是兜底，构建环节仍必须按 docs/站点部署清单.md 执行。
 
 on:
   schedule:
@@ -58,3 +58,39 @@ jobs:
               });
               core.warning(`restored: ${asset.path}`);
             }
+
+  sync-version:
+    needs: ensure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout gh-pages（站点产物）
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+
+      - name: Checkout main（脚本来源）
+        uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: 版本号归一化
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 src/tools/patch_site.py site \
+            --js-source src/tools/site_assets/version-sync.js
+
+      - name: 有改动才提交
+        run: |
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "chore(site): auto-sync version and runtime hooks"
+            git push
+            echo "已自动修正并推送"
+          else
+            echo "无需改动"
+          fi
