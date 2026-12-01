@@ -11,10 +11,10 @@
 **中文** | [English](#english)
 
 <p align="center">
-  <img src="docs/img/showcase/show-main-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主界面：首页、设置、关于与开源信息">
+  <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主视觉：首页与设置页">
 </p>
 
-<p align="center"><sub>主界面：首页状态、设置一级、关于与开源信息</sub></p>
+<p align="center"><sub>主视觉图：为宣传绘制，不是真机截图；画面内容代表 v1.0.4.2 时期（当时应用名为「自动翻页」）。<br>当前界面请以下方「界面」一节的真机截图为准。</sub></p>
 
 只做一件事的安卓小工具：用无障碍服务按 **你自己设定的节奏**（默认 2–30 秒随机，也可固定秒数），
 替你从下往上滑一次；配一个可拖动的悬浮球，点一下开始、再点一下立刻停。
@@ -28,6 +28,12 @@
 
 <p align="center"><sub>截图取自 OPPO Find X6 Pro（Android 16，1440×3168），系统字号调大过一档，因此一屏能装的内容比默认字号少；<br>不同机型、字号与深色模式下换行位置可能略有差别，具体以应用在你的手机上实际显示为准。外壳是后期套的装饰性边框，屏幕内的像素未做改动。</sub></p>
 
+<br>
+<h3 align="center">主界面：首页状态、设置一级、关于与开源信息</h3>
+<p align="center">首页显示当前状态与「已翻 N 页」，齿轮进设置，最下面一行进关于与开源信息。</p>
+<p align="center">
+  <img src="docs/img/showcase/show-main-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主界面：首页、设置、关于与开源信息">
+</p>
 <br>
 <h3 align="center">设置分两级，每一项都真生效</h3>
 <p align="center">一级管语言、外观、悬浮球、息屏暂停、更新检查方式与更新源；最下面一行进二级，放署名、协议、来源说明、Star 和赞赏码。</p>
@@ -48,12 +54,6 @@
 <p align="center">关于页里 GitHub 和 Gitee 各一枚 Star 按钮，旁边是赞赏码；不花钱也能支持，点一颗 Star 就够。</p>
 <p align="center">
   <img src="docs/img/showcase/show-star-zh.png" width="46%" alt="关于页：双平台 Star 入口、赞赏码、版本号">
-</p>
-<br>
-<h3 align="center">早期主视觉存档</h3>
-<p align="center">v1.0.4.2 时期的宣传图，当时应用名为「自动翻页」。保留在这里作为版本记录，当前界面以上方真机截图为准。</p>
-<p align="center">
-  <img src="docs/img/hero-zh.png" width="92%" alt="v1.0.4.2 时期主视觉：自动翻页首页与设置页">
 </p>
 
 ---
@@ -386,10 +386,10 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 ## English
 
 <p align="center">
-  <img src="docs/img/showcase/show-main-en.png" width="100%" alt="AutoSwipe main UI: home, settings, about and open source">
+  <img src="docs/img/hero-en.png" width="100%" alt="AutoSwipe hero artwork: home and settings">
 </p>
 
-<p align="center"><sub>Main UI: home status, settings and open-source information</sub></p>
+<p align="center"><sub>Hero artwork: drawn for promotion, not a device screenshot; it shows the v1.0.4.2 era, when the app was called「自动翻页」.<br>The current UI is documented by the real-device captures in “Screenshots” below.</sub></p>
 
 **AutoSwipe** does exactly one thing: at **the pace you pick** (2–30 s at random by default, or a
 fixed interval) it performs a swipe-up gesture for you through the Accessibility Service, and a
@@ -410,6 +410,13 @@ is the reference. The phone body is a decorative frame added afterwards; the pix
 were not altered.</sub></p>
 
 <br>
+<h3 align="center">Main UI: home status, settings and about</h3>
+<p align="center">The home screen shows the current state and 「已翻 N 页」; the gear opens settings, and the last row opens About &amp; open source.</p>
+<p align="center">
+  <img src="docs/img/showcase/show-main-en.png" width="100%" alt="AutoSwipe main UI: home, settings, about and open source">
+</p>
+<br>
+<br>
 <h3 align="center">Settings in two levels, every item real</h3>
 <p align="center">Level 1 covers language, appearance, the floating ball, pause-on-screen-off, update checks and sources; the last row opens level 2 with credits, licence, sources, star links and the tip QR.</p>
 <p align="center">
@@ -429,12 +436,6 @@ were not altered.</sub></p>
 <p align="center">The about page has one star button per repository, with the tip QR next to it — no money needed, a star is enough.</p>
 <p align="center">
   <img src="docs/img/showcase/show-star-en.png" width="46%" alt="English about page: both star links, tip QR, version">
-</p>
-<br>
-<h3 align="center">Earlier hero artwork</h3>
-<p align="center">The v1.0.4.2 promo image, kept as a version record. The current UI is shown in the real-device screenshots above.</p>
-<p align="center">
-  <img src="docs/img/hero-en.png" width="92%" alt="Earlier v1.0.4.2 hero artwork">
 </p>
 
 ### Download & install
