@@ -113,6 +113,45 @@ cd site && python seo.py --check
 
 ---
 
+## 五点六、对照必应 2026 版准则（逐条体检结果）
+
+准则原文：https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a
+（该页是 JS 渲染，抓正文要么用浏览器、要么走 `/webmasters/api/help/articles/versions/*`。）
+
+| 准则 | 我们的状态 | 处理 |
+| --- | --- | --- |
+| §2 可发现性（IndexNow / sitemap / 内链 / 外链） | IndexNow 可用；仓库 README 已链到本站（唯一外部入链） | sitemap 需在站长后台手填一次，见下 |
+| §3 sitemap 的 lastmod 要准 | 原来两条 URL 都写死同一天 | `build.py` 的 `stamp_sitemap()` 取「模板 / en_map.py 里较新的修改时间」写入，不再每次部署刷成当下 |
+| §6 合并重复 URL | `/`、`/index.html` 都是 200，靠 canonical 收敛 | 保持 canonical，不额外屏蔽 |
+| §8 允许高效抓取与渲染 | 图片/CSS/JS 全部外链，正文是静态 HTML | 达标 |
+| §10 robots.txt 与 meta 指令 | 无 NOINDEX / NOSNIPPET / NOARCHIVE / NOCACHE | 达标 |
+| §12 图片要能被理解 | 7 张图全部有 alt | 达标 |
+| §13 标题层级要合逻辑 | **原来 h2 直接跳 h4、页脚跳 h5** | 已把 `.param/.term` 的 h4 与页脚的 h5 统一为 h3，两页现在单 H1、零跳级 |
+| §13 title / description 不能过短过长 | 英文描述原来 287 字符 | 收到 157 字符 |
+| §16 实体命名一致 | 英文页作者区标题原来中文打头 | 改成英文打头、中文作小字对照 |
+| §17 一个 URL 一个主题 | 首页是产品介绍页，主题明确 | 达标 |
+| §19 内容准确且不过时 | 版本号由 `version-sync.js` 运行时读取 | 达标 |
+| §20 URL 稳定 | 不轻易改路径 | 达标 |
+| **§198 AI 批量生成内容** | 页面自称「由 AI 生成」容易被当成无人看管的批量产出 | 说明改成「AI 起草 + 作者逐条审校后发布」，明确不是 unattended bulk-generated content |
+
+### 两个托管层面的硬限制（GitHub Pages 项目站点的固有约束）
+
+1. **robots.txt 不会被采纳。** 爬虫只读主机根 `https://neurotracee.github.io/robots.txt`，
+   而它是 404。`/auto-swipe/robots.txt` 只能当意图说明，里面的 `Sitemap:` 也没人读。
+   → 所以 sitemap 必须在必应站长后台「站点地图」里手动提交一次：
+   `https://neurotracee.github.io/auto-swipe/sitemap.xml`
+2. **IndexNow 的 key 文件不在主机根。** 走的是官方 Option 2（子目录 + `keyLocation`），
+   `indexnow.py` 已经带上该字段；限制是「key 放哪个目录，就只为该目录下的 URL 担保」，
+   正好覆盖 `/auto-swipe/` 全部页面。要在 github.io 根上担保别的路径，就得新建
+   `neurotracee.github.io` 仓库把 key 放到根。
+
+### 查「为什么不收录」的顺序
+
+1. `site:neurotracee.github.io` —— 一条都没有 = 整站未收录，不是单页问题；
+2. 站长后台「URL 检查」看它给的具体原因（robots / noindex / 重复 / 内容质量）；
+3. 用 `curl -I` 确认返回 200 且没有意外的 `X-Robots-Tag`；
+4. 新站 + 只有一个外部入链，收录慢是常态，靠 sitemap 提交 + IndexNow + 时间。
+
 ## 六、边界与暂不处理
 
 - 站点托管在 `neurotracee.github.io`（境外），头条搜索站长平台要求 ICP 备案，这条线只能靠被动收录。
