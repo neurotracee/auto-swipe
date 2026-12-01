@@ -72,6 +72,8 @@
 
 安装包名 `AutoSwipe-<版本号>.apk`，当前版本见上方徽章或到 Release 页确认。
 
+> **风险告知与免责**：它只发一条上滑手势，不点赞、不关注、不评论、不碰账号。**别拿它刷金币、刷时长返利、挂机赚收益**：平台判定自动化后会限流、清零收益甚至封号，损失由账号本人承担。正常刷视频风险低但不是零，用不用、用多久请自行判断。首装与每次升级后应用内会再提示一次。
+
 1. 下载后点开安装；系统提示「未知来源」时允许即可，**装新版本直接覆盖，不用先卸载**。
 2. 打开应用，按首页两行权限依次打开：
    - **无障碍**：设置 → 无障碍 → 已安装的服务 → 自动滑屏器 → 开启。
@@ -458,6 +460,8 @@ were not altered.</sub></p>
 - Gitee: [gitee.com/bio234/auto-swipe/releases/latest](https://gitee.com/bio234/auto-swipe/releases/latest)
 
 The file is named `AutoSwipe-<version>.apk`; the current version shows on the badge at the top.
+
+> **Risk notice & disclaimer**: it only sends one upward swipe — no likes, follows, comments or account access. **Don't use it to farm coins, watch-time rewards or idle earnings**: platforms flag steady automation and will throttle, void rewards or ban the account, and that loss is on the account owner. Normal video/long-form scrolling is low risk but not zero — where and how long you use it is your call. The app shows the same notice on first launch and after each update.
 
 1. Tap the APK to install; allow "unknown sources" when asked. New versions install over the old
    one — no uninstall needed.
