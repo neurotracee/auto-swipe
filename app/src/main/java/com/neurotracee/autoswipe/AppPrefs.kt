@@ -69,6 +69,13 @@ object AppPrefs {
         private set
 
     /**
+     * 风险告知已确认的版本号。
+     * 装了新版（版本号变了）会再提示一次，同一版本里只提示一次。
+     */
+    var riskAckVersion by mutableStateOf("")
+        private set
+
+    /**
      * 「这台机器默认该走 Gitee 吗」——启动时算一次就固定，之后不再变。
      * 只看系统环境：中文系统直接 Gitee；非中文但人在东八区也按国内网络走；
      * 任何一项取不到一律按 Gitee 兜底。
@@ -97,6 +104,7 @@ object AppPrefs {
         gapMaxSec = p.getInt("gapMaxSec", 30).coerceIn(gapMinSec, MAX_GAP_SEC)
         gapFixedSec = p.getInt("gapFixedSec", 5).coerceIn(MIN_GAP_SEC, MAX_GAP_SEC)
         gapChosen = p.getBoolean("gapChosen", false)
+        riskAckVersion = p.getString("riskAckVersion", "").orEmpty()
         lang = p.getString("lang", null)?.takeIf { it == "zh" || it == "en" }
             ?: detectSystemLang(ctx)
         updateSource = p.getString("updateSource", "auto")
@@ -131,6 +139,12 @@ object AppPrefs {
     fun markGapChosen() {
         gapChosen = true
         sp?.edit()?.putBoolean("gapChosen", true)?.apply()
+    }
+
+    /** 记下「哪个版本的风险告知已经确认过」：同版本只提示一次，升级后再提示 */
+    fun markRiskAck(version: String) {
+        riskAckVersion = version
+        sp?.edit()?.putString("riskAckVersion", version)?.apply()
     }
 
     /** 秒数的合法范围：1 秒到 1 小时。太快手指还没落稳，再慢就没意义了 */

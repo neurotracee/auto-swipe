@@ -51,6 +51,7 @@ import com.neurotracee.autoswipe.ui.GapDialog
 import com.neurotracee.autoswipe.ui.HomeScreen
 import com.neurotracee.autoswipe.ui.LogDialog
 import com.neurotracee.autoswipe.ui.ManualUpdateDialog
+import com.neurotracee.autoswipe.ui.RiskDialog
 import com.neurotracee.autoswipe.ui.SettingsDialog
 import com.neurotracee.autoswipe.ui.gapSummary
 import com.neurotracee.autoswipe.ui.tr
@@ -81,6 +82,8 @@ private fun AppRoot() {
     // 首次启动的节奏引导：装完第一次打开时问一遍，选过就再也不弹
     var showGap by remember { mutableStateOf(!AppPrefs.gapChosen) }
     val gapFirstRun = remember { !AppPrefs.gapChosen }
+    // 风险告知：装完第一次、以及每次升级后第一次打开时弹，同一个版本只弹一次
+    var showRisk by remember { mutableStateOf(AppPrefs.riskAckVersion != AppVersion.name) }
     var accessibilityOn by remember { mutableStateOf(SwipeAccessibilityService.isEnabled(ctx)) }
     var overlayOn by remember { mutableStateOf(SwipeAccessibilityService.canOverlay(ctx)) }
 
@@ -229,8 +232,8 @@ private fun AppRoot() {
         }
     }
 
-    // 首次引导还没选完就先不查更新，免得两个弹窗叠在一起
-    if (!showGap) AutoUpdateGate()
+    // 还有弹窗没关（风险告知 / 首次引导）就先不查更新，免得几个弹窗叠在一起
+    if (!showGap && !showRisk) AutoUpdateGate()
 
     if (showSettings) {
         SettingsDialog(
@@ -248,7 +251,15 @@ private fun AppRoot() {
         )
     }
 
-    if (showGap) {
+    // 风险告知先于首次引导：读完这一段，再去选节奏
+    if (showRisk) {
+        RiskDialog(
+            onAccept = {
+                AppPrefs.markRiskAck(AppVersion.name)
+                showRisk = false
+            }
+        )
+    } else if (showGap) {
         GapDialog(firstRun = gapFirstRun, onDone = { showGap = false })
     }
 
