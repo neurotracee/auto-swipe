@@ -439,6 +439,7 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 - **Pull Request**：欢迎。请一个 PR 只做一件事，描述里写清楚「改了什么、怎么验证的、影响哪些页面」；改界面请附前后截图。
 - **代码风格**：界面文案中英同步，术语首次出现带中文释义；不引入联网、上传、读屏等新权限。
 - **节奏**：个人业余时间维护，大约一两个月看一两次；能修的问题会修，不保证时间。
+- **时间以哪为准**：本仓库所有时间——Release 正文里的发布时间、Issue 与提交记录的时间说明、文档里提到的时间点——一律按**北京时间（UTC+8）**写；版本里显示的是本机时间，不受此影响。
 
 ---
 
@@ -858,6 +859,9 @@ really want to, scan this in WeChat; any amount:
   first use, and no new network, upload or screen-reading permission is introduced.
 - **Cadence:** spare time, checked roughly once every month or two; fixable issues get fixed,
   timelines are not promised.
+- **Which clock:** every time in this repository — the publish time in each release body, time
+  references in issues and commits, any time mentioned in the docs — is written in
+  **Beijing time (UTC+8)**. Timestamps shown inside the app come from your own device clock.
 
 ---
 
