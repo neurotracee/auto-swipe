@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主视觉：首页与设置页">
+  <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主视觉：首页与轨迹录制页">
 </p>
 
 <p align="center"><sub>主视觉图：真机界面（首页 + 轨迹录制页）合成，对应 v1.1.6.0。<br>完整界面见下方「界面」一节的真机截图。</sub></p>
