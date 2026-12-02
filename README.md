@@ -22,10 +22,39 @@
 <p align="center"><sub>主视觉图：真机界面（首页 + 轨迹录制页）合成，对应 v1.1.6.0。<br>完整界面见下方「界面」一节的真机截图。</sub></p>
 
 只做一件事的安卓小工具：用无障碍服务按 **你自己设定的节奏**（默认 2–30 秒随机，也可固定秒数），
-替你从下往上滑一次；配一个可拖动的悬浮球，点一下开始、再点一下立刻停。
 
-不用脚本、不用 root、不装框架，两个系统开关（无障碍、悬浮窗）打开就能用。全程本地运行，
-不读取屏幕内容、不模拟点击、不上传任何东西。
+## 下载
+
+<p align="center">
+  <a href="https://github.com/neurotracee/auto-swipe/releases/latest"><img alt="从 GitHub Releases 下载 APK" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>&emsp;<a href="https://gitee.com/bio234/auto-swipe/releases/latest"><img alt="从 Gitee Releases 下载 APK" src="https://img.shields.io/badge/Gitee%20Releases-%E4%B8%8B%E8%BD%BD%20APK-C71D23?style=for-the-badge&logo=gitee&logoColor=white&labelColor=2B3245"></a>
+</p>
+
+<p align="center">
+  <sub>两个平台内容一致，哪个快下哪个。安装包名 <code>AutoSwipe-&lt;版本号&gt;.apk</code>，链接始终指向最新版。</sub><br>
+  <sub>覆盖安装即可，不用先卸载；设置与已录轨迹都会保留。</sub>
+</p>
+
+## 安装
+
+1. 下载 APK 后点开安装；系统提示「未知来源」时允许即可。
+2. 打开应用，按首页两行权限依次打开：
+   - **无障碍**：设置 → 无障碍 → 已安装的服务 → 自动滑屏器 → 开启。
+     Android 13 及以上侧载应用的开关默认是灰的：先到「应用信息 → 右上角菜单 → 允许受限设置」，再回来开启。
+   - **悬浮窗**：设置 → 应用 → 特殊权限 → 悬浮窗 → 自动滑屏器 → 允许。
+3. 回应用点「显示小球」→ 球出现 → 点球上的 ▶ 开始 → 图标变 ⏸，再点一下停。
+
+## 风险提示
+
+> 它只发一条滑动的手势，不点赞、不关注、不评论、不碰账号。**别拿它刷金币、刷时长返利、挂机赚收益**：平台判定自动化后会限流、清零收益甚至封号，损失由账号本人承担。正常刷视频风险低但不是零，用不用、用多久请自行判断。首装与每次升级后应用内会再提示一次。
+
+## 能做什么
+
+- **方向自选**：上滑 / 下滑 / 左 → 右 / 右 → 左，横屏竖屏都照顾到。
+- **节奏自定**：两次滑动隔多久，秒 / 分 / 时随便填，随机区间或固定值，1 秒 – 1 天。
+- **定时与限次**：跑多久、滑多少页到点自停，先判断再滑，不会多滑一页。
+- **轨迹录制**：点「开始录制」弹出整屏白板，按你平时的幅度和速度划一下，松手即存；回放按这条的速度走。
+- **随手停**：悬浮球、通知栏、首页按钮三处都能停，隐藏悬浮球也会停掉正在跑的循环。
+- **全程离线**：不联网、不上传、不读屏幕、不点按钮，只发一条滑动的手势。
 
 ## 界面
 
@@ -35,17 +64,16 @@
 
 <br>
 <h3 align="center">底部四个菜单：首页 / 滑动 / 轨迹 / 设置</h3>
-<p align="center">图标配文字，选中项整块变蓝。方向、节奏、定时、次数、轨迹录制各归其位，不用再钻进设置里找二级菜单。</p>
+<p align="center">图标配文字，选中项整块变蓝，内容区随 tab 切换。</p>
 <p align="center">
-  <img src="docs/img/shots-1.1.6.0/tabs-zh.png" width="62%" alt="底部四个菜单：首页 / 滑动 / 轨迹 / 设置">
+  <img src="docs/img/shots-1.1.6.0/tabs-zh.png" width="82%" alt="底部四个菜单：首页 / 滑动 / 轨迹 / 设置">
 </p>
 <br>
-<h3 align="center">轨迹录制：选方向 → 看示范 → 自己划一条</h3>
-<p align="center">三步各自一屏。选完方向才弹示范浮层，再进独立录制页：先点「开始录制」，按住拖动手动划，松手即存；<br>每条都按你平时刷视频的节奏来，建议录 3–5 条，回放就按这条的速度走。</p>
+<h3 align="center">轨迹录制：选方向 → 看示范 → 在整屏白板上划一条</h3>
+<p align="center">三步各自一屏。选完方向才弹示范浮层，再进录制页：点「开始录制」弹出一块接近整屏的白板，<br>按住拖动手动划，松手即存；每条都按你平时刷视频的节奏来，回放就按这条的速度走。</p>
 <p align="center">
   <img src="docs/img/shots-1.1.6.0/path-zh.png" width="100%" alt="轨迹三步：选方向、悬浮示范窗、录制页（空态与已录一条）">
 </p>
-<br>
 <h3 align="center">主界面：首页状态、设置一级、关于与开源信息</h3>
 <p align="center">首页显示当前状态与「已翻 N 页」，齿轮进设置，最下面一行进关于与开源信息。</p>
 <p align="center">
@@ -76,26 +104,6 @@
 <h3 align="center">第一次打开：三道门，一次问清</h3>
 <p align="center">合并同意页（协议 + 隐私 + 风险）→ 新功能说明 → 节奏设置，之后不再重复打扰。</p>
 
----
-
-## 下载与安装
-
-**直接下载（最新版，两个平台内容一致，哪个快下哪个）**
-
-- GitHub：[github.com/neurotracee/auto-swipe/releases/latest](https://github.com/neurotracee/auto-swipe/releases/latest)
-- Gitee：[gitee.com/bio234/auto-swipe/releases/latest](https://gitee.com/bio234/auto-swipe/releases/latest)
-
-安装包名 `AutoSwipe-<版本号>.apk`，当前版本见上方徽章或到 Release 页确认。
-
-> **风险告知与免责**：它只发一条上滑手势，不点赞、不关注、不评论、不碰账号。**别拿它刷金币、刷时长返利、挂机赚收益**：平台判定自动化后会限流、清零收益甚至封号，损失由账号本人承担。正常刷视频风险低但不是零，用不用、用多久请自行判断。首装与每次升级后应用内会再提示一次。
-
-1. 下载后点开安装；系统提示「未知来源」时允许即可，**装新版本直接覆盖，不用先卸载**。
-2. 打开应用，按首页两行权限依次打开：
-   - **无障碍**：设置 → 无障碍 → 已安装的服务 → 自动滑屏器 → 开启。
-     Android 13 及以上，侧载应用的开关默认是灰的：先到
-     「应用信息 → 右上角菜单 → 允许受限设置」，再回来开启。
-   - **悬浮窗**：设置 → 应用 → 特殊权限 → 悬浮窗 → 自动滑屏器 → 允许。
-3. 回应用点「显示小球」→ 球出现 → 点球上的 ▶ 开始 → 图标变 ⏸，再点一下停。
 
 ## 这个项目是谁做的
 
@@ -208,20 +216,7 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 
 <p align="center"><sub>轨迹示意：一次从下往上的滑动，路径带轻微 S 弯、速度先慢后快再放缓。<br>这是示意动画——线被放大加粗、节奏也放慢，只为看清形状；应用运行时并不在屏幕上画这条线，<br>起点、终点、弯曲方向与幅度每次随机，具体轨迹以应用实际表现为准。</sub></p>
 
-## 底部四个菜单
-
-底部固定四个 tab，图标配文字，选中项整块变蓝，内容区随 tab 切换：
-
-| 菜单 | 这一页有什么 |
-| --- | --- |
-| **首页** | 状态卡（还没开始 / 正在滑动 / 已暂停）、开始与暂停、隐藏或显示悬浮球、无障碍与悬浮窗两行权限、页脚（官网 · 版本号 · 两个 Star 入口） |
-| **滑动** | 方向四选一（向上标了「推荐」）、滑动节奏（点开改随机区间 / 固定秒数，支持秒 / 分 / 时）、定时时长（分钟 / 小时 + 预设）、滑屏次数（20 / 50 / 100 / 200 预设）、拟人化说明 |
-| **轨迹** | 三步：选方向 → 悬浮示范窗（对应方向、可重播）→ 独立录制页（实时笔迹、已录 N/5、上一条 / 下一条 / 重录 / 撤销 / 恢复、「加一点随机抖动」与「按录制的轨迹滑」开关） |
-| **设置** | 语言、外观、悬浮球、息屏暂停、滑动节奏入口、更新检查方式与更新源、当前版本、关于与开源信息、日志 |
-
-方向和定时、次数是即时保存的：点完那颗 chip 或拨开关就写进偏好，下次滑动直接按新值走。
-
-## 这一版（v1.1.6.0）能做什么
+## 功能细节
 
 **滑得对方向**
 
@@ -235,10 +230,10 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 - 定时与次数：本次总时长（分钟 / 小时）与最多滑多少页，任一项到点自停并提示；限次先判断再滑，不会多滑一页。两项都能单独关成「不限」。
 - 悬浮球一键启停，通知栏和首页按钮同样能停；隐藏悬浮球会一并停掉正在跑的循环。
 
-**录下你自己的滑法（这一版重做）**
+**录下你自己的滑法**
 
 - 三步各自一屏：选方向（整页居中）→ 示范（浮层窗口，选完才弹，可重播）→ 录制（独立一屏）。页面本身不滚动，不用上下滑着找按钮。
-- 先点「开始录制」再落指，画布实时显示你正在划的那条线（外发光 + 主线 + 笔尖），松手即存。
+- 点「开始录制」会弹出一块接近整屏的白板：按住拖动，按你平时的幅度与速度划一下，松手即存；白板上的相对位置会等比放大到整屏回放，不会只滑一小段。
 - 每个点带相对时间，回放按你这条的速度走（260–1200 毫秒内），不再一律同速。
 - 上一条 / 下一条、重录这条、撤销 / 恢复都支持；建议录 3–5 条，每条按平时刷视频的节奏划，条数越多越像真人。
 - **加一点随机抖动**（默认开）：在你这套轨迹上小幅改变起止点、缩放与速度，更像真人反复划；关掉则逐点复刻。
@@ -438,12 +433,12 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 
 > 另一个项目：[PDF 隐私打码工具](https://neurotracee.github.io/pdf-privacy-masker/)——**不需要 AI 大模型、不需要高配置**，低配电脑和手机也能本地离线自动识别并打码 PDF 里的手机号、身份证号、姓名等隐私信息，不上传、不联网。
 
-## 维护节奏与反馈
+## 参与贡献
 
-- **反馈**：[GitHub Issues](https://github.com/neurotracee/auto-swipe/issues)、
-  [Gitee Issues](https://gitee.com/bio234/auto-swipe/issues)。两者都会看，Gitee 更快。
+- **反馈**：[GitHub Issues](https://github.com/neurotracee/auto-swipe/issues) 或 [Gitee Issues](https://gitee.com/bio234/auto-swipe/issues)。两者都会看，Gitee 更快。
+- **Pull Request**：欢迎。请一个 PR 只做一件事，描述里写清楚「改了什么、怎么验证的、影响哪些页面」；改界面请附前后截图。
+- **代码风格**：界面文案中英同步，术语首次出现带中文释义；不引入联网、上传、读屏等新权限。
 - **节奏**：个人业余时间维护，大约一两个月看一两次；能修的问题会修，不保证时间。
-- **Pull Request**：欢迎，但请一个 PR 只做一件事，并在描述里写清楚「改了什么、怎么验证的」。
 
 ---
 
@@ -468,6 +463,32 @@ No root, no scripting framework, no companion app — two system switches (acces
 overlay) and it works. Everything runs on the device: it does not read the screen, does not
 simulate taps, and uploads nothing.
 
+### Download
+
+<p align="center">
+  <a href="https://github.com/neurotracee/auto-swipe/releases/latest"><img alt="Download APK from GitHub Releases" src="https://img.shields.io/badge/GitHub%20Releases-Download%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>&emsp;<a href="https://gitee.com/bio234/auto-swipe/releases/latest"><img alt="Download APK from Gitee Releases" src="https://img.shields.io/badge/Gitee%20Releases-Download%20APK-C71D23?style=for-the-badge&logo=gitee&logoColor=white&labelColor=2B3245"></a>
+</p>
+
+<p align="center">
+  <sub>Both mirrors carry the same build — use whichever is faster. The file is <code>AutoSwipe-&lt;version&gt;.apk</code> and the links always point at the latest release.</sub><br>
+  <sub>Install over the old build; settings and recorded paths are kept.</sub>
+</p>
+
+### Install
+
+1. Tap the APK to install; allow "unknown sources" when asked.
+2. Turn on the two permissions the home screen lists: accessibility (Android 13+ sideloaded builds need App info → menu → "Allow restricted settings" first) and overlay.
+3. Tap "Show ball", then ▶ on the ball; it turns ❚❚ and one more tap stops it.
+
+### What it does
+
+- **Choose the direction** — up / down / left→right / right→left, portrait or landscape.
+- **Set the pace** — the gap between swipes in seconds / minutes / hours, random range or fixed, 1 s to 1 day.
+- **Limits** — run duration and swipe count stop on their own, checked before each swipe.
+- **Record your own swipe** — tap Start and a near-full-screen board opens; draw at your normal distance and speed, lift to save, and playback follows that tempo.
+- **Stop anywhere** — floating ball, notification or the home button; hiding the ball also stops a running loop.
+- **Fully offline** — no network, no uploads, no screen reading, no taps: just one swipe gesture.
+
 ### Screenshots
 
 Real device captures, not mockups. The phone body is a decorative frame; nothing inside the screen
@@ -480,13 +501,13 @@ were not altered.</sub></p>
 
 <br>
 <h3 align="center">Four bottom tabs: Home / Swipe / Path / Settings</h3>
-<p align="center">Icon over label, the selected tab turns blue. Direction, pace, limits and recording each live on their own page instead of hiding behind settings.</p>
+<p align="center">Icon over label, the selected tab turns blue, the content area switches with it.</p>
 <p align="center">
-  <img src="docs/img/shots-1.1.6.0/tabs-en.png" width="62%" alt="Four bottom tabs: Home / Swipe / Path / Settings">
+  <img src="docs/img/shots-1.1.6.0/tabs-en.png" width="82%" alt="Four bottom tabs: Home / Swipe / Path / Settings">
 </p>
 <br>
-<h3 align="center">Path recording: pick a direction, watch the demo, draw your own</h3>
-<p align="center">One screen per step. The demo sheet only appears after you pick a direction, then the recorder opens with its own screen:<br>tap Start, press and drag inside the box, lift to save. Record 3–5 swipes at your normal viewing pace.</p>
+<h3 align="center">Path recording: pick a direction, watch the demo, draw on the big board</h3>
+<p align="center">One screen per step. The demo sheet only appears after you pick a direction, then the recorder opens with its own screen:<br>tap Start for a near-full-screen board, press and drag, lift to save. Record 3–5 swipes at your normal viewing pace.</p>
 <p align="center">
   <img src="docs/img/shots-1.1.6.0/path-en.png" width="100%" alt="Path recording in three steps: direction, demo sheet, recorder (empty and one saved)">
 </p>
@@ -522,22 +543,9 @@ were not altered.</sub></p>
 <h3 align="center">First launch: three gates, asked once</h3>
 <p align="center">Combined consent (terms + privacy + risk) → what's new → pace setup. It does not ask again.</p>
 
-### Download & install
-
-**Direct links (latest build; both mirrors carry the same file, use whichever is faster)**
-
-- GitHub: [github.com/neurotracee/auto-swipe/releases/latest](https://github.com/neurotracee/auto-swipe/releases/latest)
-- Gitee: [gitee.com/bio234/auto-swipe/releases/latest](https://gitee.com/bio234/auto-swipe/releases/latest)
-
-The file is named `AutoSwipe-<version>.apk`; the current version shows on the badge at the top.
+### Risk notice
 
 > **Risk notice & disclaimer**: it only sends one upward swipe — no likes, follows, comments or account access. **Don't use it to farm coins, watch-time rewards or idle earnings**: platforms flag steady automation and will throttle, void rewards or ban the account, and that loss is on the account owner. Normal video/long-form scrolling is low risk but not zero — where and how long you use it is your call. The app shows the same notice on first launch and after each update.
-
-1. Tap the APK to install; allow "unknown sources" when asked. New versions install over the old
-   one — no uninstall needed.
-2. In the app, turn on the two permissions: accessibility (Android 13+ sideloaded builds need
-   App info → menu → "Allow restricted settings" first) and overlay permission.
-3. Tap "Show ball", then ▶ on the ball; it turns ❚❚ and you can stop with one more tap.
 
 ### Who made this
 
@@ -553,7 +561,7 @@ The file is named `AutoSwipe-<version>.apk`; the current version shows on the ba
   [PDF Privacy Masker](https://github.com/neurotracee/pdf-privacy-masker) — same author, same
   license, not third-party code.
 - **Maintenance:** spare-time project, all code public, forks welcome without asking. See
-  [Maintenance & feedback](#maintenance--feedback).
+  [Contributing](#contributing).
 
 ### Attribution — read this before you fork or ship it
 
@@ -652,7 +660,7 @@ switches with the tab:
 Direction, duration and count save the moment you tap a chip or flip a switch, and the next swipe uses
 the new value.
 
-### What this version (v1.1.6.0) does
+### Feature details
 
 **Right direction**
 
@@ -666,10 +674,11 @@ the new value.
 - Limits — a run duration (minutes / hours) and a maximum swipe count; whichever hits first stops the loop with a toast, and the count is checked before each swipe so 100 means exactly 100. Either can be switched off.
 - One tap on the floating ball starts or stops; the notification and the home button stop it too, and hiding the ball also stops a running loop.
 
-**Record your own swipe (rebuilt in this version)**
+**Record your own swipe**
 
 - One screen per step — direction (centred page) → demo (a floating window that only appears after you pick, replayable) → recording (its own screen). Nothing scrolls, so no hunting for buttons.
-- Tap Start first, then draw: the canvas shows your stroke live (glow + line + pen tip), and releasing saves it.
+- Tap Start and a near-full-screen board opens; draw at the distance and speed you normally swipe, lift, and it is saved. The board is white with a light grid, so what you draw is exactly the path that gets replayed.
+- What is stored is the relative position on that board, and playback scales it up to the full screen — the swipe you see is the swipe you drew, not one frozen peek of it.
 - Every point carries a relative timestamp, and playback follows that stroke's speed (clamped to 260–1200 ms) instead of one fixed duration.
 - Previous / next, re-record this one, undo and redo. Record 3–5 paths, each at your normal pace — the closer their rhythm to your daily swiping, the less machine-like the playback.
 - **Random jitter toggle** (on by default) — small variation in start/end, scale and speed on top of your stroke; turn it off for a point-for-point replica.
@@ -838,15 +847,17 @@ really want to, scan this in WeChat; any amount:
 
 > Another project by the same author: [PDF Privacy Masker](https://neurotracee.github.io/pdf-privacy-masker/) — **no large AI model, no high-end hardware**: it detects and redacts phone numbers, ID numbers and names in PDFs fully offline, on an ordinary low-spec PC or phone; nothing is uploaded.
 
-### Maintenance & feedback
+### Contributing
 
 - **Feedback:** [GitHub Issues](https://github.com/neurotracee/auto-swipe/issues) or
   [Gitee Issues](https://gitee.com/bio234/auto-swipe/issues) — both are read, Gitee is faster
   inside China.
+- **Pull requests:** welcome — one topic per PR; describe what you changed, how you verified it and
+  which screens are affected. UI changes should include before/after screenshots.
+- **Code conventions:** Chinese and English copy stay in sync, terms get a short Chinese gloss on
+  first use, and no new network, upload or screen-reading permission is introduced.
 - **Cadence:** spare time, checked roughly once every month or two; fixable issues get fixed,
   timelines are not promised.
-- **Pull requests:** welcome — one topic per PR, and describe what you changed and how you
-  verified it.
 
 ---
 
