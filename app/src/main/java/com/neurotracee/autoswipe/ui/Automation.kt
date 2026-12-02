@@ -35,6 +35,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +52,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -529,11 +532,14 @@ private fun NumberInput(text: String, unit: String, onText: (String) -> Unit) {
 // ============================================================ 轨迹录制
 
 /**
- * 轨迹录制：先看一段示范动画，再自己画 3–5 条，存下来之后可以按自己画的走。
+ * 轨迹录制（2026-12 重做）。
  *
- * 不收系统触摸事件（AccessibilityService 拿不到普通触摸流，也不该去拿），
- * 而是在这个框里用 Compose 的手势采集，归一化成 0–1 的坐标再回放，所以
- * 对屏幕分辨率不敏感，也不会申请任何额外权限。
+ * 三步各自独立，页面本身不滚动，用户不需要上下滑去找东西：
+ * 1. 选方向：居中一屏，四个方向随便点；
+ * 2. 示范：选完方向浮出一层窗口播这个方向的示范，可重播，也可直接开录；
+ * 3. 录制：进入单独一屏，点「开始录制」才接收手指，划的时候实时显示笔迹。
+ *
+ * 录下来的每个点都带相对时间，回放按用户当时的手速走。
  */
 @Composable
 fun RecordDialog(onDone: () -> Unit) {
@@ -542,147 +548,644 @@ fun RecordDialog(onDone: () -> Unit) {
     }
 }
 
-/**
- * 轨迹页正文：底部「轨迹」菜单直接铺在整页里，弹窗里则复用同一份内容。
- * [embedded] 只决定标题区是否显示「关闭」这个动作。
- */
+/** 三步：选方向 / 看示范（浮层）/ 录制（独立一屏） */
+private enum class PathStage { Pick, Demo, Rec }
+
 @Composable
-fun RecordPanel(embedded: Boolean, onDone: () -> Unit) {
-    var paths by remember { mutableStateOf(PathCodec.decode(AppPrefs.recordedPaths)) }
-    var useRec by remember { mutableStateOf(AppPrefs.useRecorded) }
-    var live by remember { mutableStateOf<List<Pair<Float, Float>>>(emptyList()) }
-
-        SheetHeader(
-            eyebrow = tr("轨迹", "Path"),
-            title = tr("录一条自己的滑法", "Record your own swipe"),
-            subtitle = tr(
-                "看示范 → 在下面的框里用手指划 3–5 条 → 保存。不录也能用，默认轨迹本来就够自然。",
-                "Watch the demo, draw 3–5 swipes in the box, save. Optional — the default path is already natural."
-            ),
-            actionLabel = if (embedded) null else tr("关闭", "Close"),
-            onAction = if (embedded) null else onDone
+fun RecordPanel(
+    embedded: Boolean,
+    onDone: () -> Unit,
+    onRecordingChange: (Boolean) -> Unit = {}
+) {
+    val maxPaths = PathCodec.MAX_PATHS
+    var stage by remember { mutableStateOf(PathStage.Pick) }
+    var dir by remember { mutableStateOf(AppPrefs.direction) }
+    var demoToken by remember { mutableStateOf(0) }
+    var paths by remember {
+        mutableStateOf(
+            PathCodec.decode(AppPrefs.recordedPaths).filter { p ->
+                // 旧版本曾把坐标钳成 (1,1)，这类“一整条压成一个点”的数据直接丢掉
+                p.size >= 2 && p.any { kotlin.math.abs(it.x - p[0].x) > 0.02f || kotlin.math.abs(it.y - p[0].y) > 0.02f }
+            }
         )
+    }
+    var useRec by remember { mutableStateOf(AppPrefs.useRecorded) }
+    var jitter by remember { mutableStateOf(AppPrefs.pathJitter) }
+    var redo by remember { mutableStateOf<List<List<PathCodec.PT>>>(emptyList()) }
+    var selected by remember { mutableStateOf((paths.size - 1).coerceAtLeast(0)) }
+    var recording by remember { mutableStateOf(false) }
+    var live by remember { mutableStateOf<List<PathCodec.PT>>(emptyList()) }
+    var canvasSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
 
-        CardGap(16)
-        DemoStrip()
+    LaunchedEffect(recording) { onRecordingChange(recording) }
+    DisposableEffect(Unit) { onDispose { onRecordingChange(false) } }
 
-        CardGap(14)
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(0.82f)
-                .clip(RoundedCornerShape(20.dp))
-                .background(
-                    Brush.verticalGradient(listOf(Color(0xFFF6F8FF), Color(0xFFEFF2FE)))
-                )
-                .border(1.dp, Color(0xFFE1E5F7), RoundedCornerShape(20.dp))
-                .pointerInput(Unit) {
-                    detectDragGestures(
-                        onDragStart = { off -> live = listOf(norm(off.x, off.y)) },
-                        onDragEnd = {
-                            if (live.size >= 2) {
-                                paths = (paths + listOf(PathCodec.simplify(live, 40))).take(5)
+    fun commit(path: List<PathCodec.PT>) {
+        if (path.size < 2) return
+        val next = (paths + listOf(PathCodec.simplify(path, 60))).take(maxPaths)
+        paths = next
+        selected = next.lastIndex
+        redo = emptyList()
+    }
+
+    fun undo() {
+        if (paths.isEmpty()) return
+        redo = redo + listOf(paths.last())
+        paths = paths.dropLast(1)
+        selected = (paths.size - 1).coerceAtLeast(0)
+    }
+
+    fun restore() {
+        if (redo.isEmpty()) return
+        paths = (paths + listOf(redo.last())).take(maxPaths)
+        redo = redo.dropLast(1)
+        selected = paths.lastIndex
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        when (stage) {
+
+            // ---------- ① 选方向：整页居中，不滚动 ----------
+            PathStage.Pick -> {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 22.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        tr("轨迹 · 第一步", "Path · step 1"),
+                        fontSize = 11.5.sp,
+                        letterSpacing = 1.4.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = BrandBlue
+                    )
+                    CardGap(12)
+                    Text(
+                        tr("你平时往哪个方向滑？", "Which way do you swipe?"),
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
+                    CardGap(8)
+                    Text(
+                        tr(
+                            "选一个方向，先看它怎么滑，再录你自己的划法。",
+                            "Pick one, watch how it goes, then record your own."
+                        ),
+                        fontSize = 12.5.sp,
+                        lineHeight = 19.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    CardGap(24)
+
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            DirTile("up", tr("上滑", "Up"), tr("推荐", "best"), Modifier.weight(1f)) {
+                                dir = "up"; AppPrefs.updateDirection("up"); demoToken++; stage = PathStage.Demo
                             }
-                            live = emptyList()
-                        },
-                        onDragCancel = { live = emptyList() }
-                    ) { change, _ ->
-                        val p = norm(change.position.x, change.position.y)
-                        val last = live.lastOrNull()
-                        if (last == null || kotlin.math.abs(last.first - p.first) + kotlin.math.abs(last.second - p.second) > 0.004f) {
-                            live = live + p
+                            DirTile("down", tr("下滑", "Down"), null, Modifier.weight(1f)) {
+                                dir = "down"; AppPrefs.updateDirection("down"); demoToken++; stage = PathStage.Demo
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            DirTile("right", tr("左 → 右", "Left → right"), null, Modifier.weight(1f)) {
+                                dir = "right"; AppPrefs.updateDirection("right"); demoToken++; stage = PathStage.Demo
+                            }
+                            DirTile("left", tr("右 → 左", "Right → left"), null, Modifier.weight(1f)) {
+                                dir = "left"; AppPrefs.updateDirection("left"); demoToken++; stage = PathStage.Demo
+                            }
+                        }
+                    }
+
+                    CardGap(20)
+                    Text(
+                        tr(
+                            "短视频、信息流一般是上滑；横版内容选横向那两个。",
+                            "Short video feeds usually go up; horizontal ones use the side arrows."
+                        ),
+                        fontSize = 11.5.sp,
+                        lineHeight = 17.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+
+                    if (paths.isNotEmpty()) {
+                        CardGap(22)
+                        GhostButton(
+                            tr("继续录制（已有 " + paths.size + " 条）", "Keep recording (" + paths.size + " saved)"),
+                            onClick = { stage = PathStage.Rec }
+                        )
+                    }
+                }
+            }
+
+            // ---------- ② 示范：浮在上面的窗口 ----------
+            PathStage.Demo -> {
+                val d = dir ?: "up"
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color(0x5A0E1526))
+                ) {
+                    Column(
+                        Modifier
+                            .align(Alignment.Center)
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp)
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(MaterialTheme.colorScheme.surface)
+                            .border(1.dp, cardStroke(), RoundedCornerShape(26.dp))
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            tr("第二步 · 示范", "Step 2 · demo"),
+                            fontSize = 11.5.sp,
+                            letterSpacing = 1.2.sp,
+                            color = BrandBlue,
+                            fontWeight = FontWeight.Medium
+                        )
+                        CardGap(6)
+                        Text(
+                            demoCaption(d),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        CardGap(12)
+                        DemoStrip(direction = d, token = demoToken, modifier = Modifier.height(210.dp))
+                        CardGap(14)
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            GhostButton(tr("重播", "Replay"), onClick = { demoToken++ })
+                            GhostButton(tr("返回", "Back"), onClick = { stage = PathStage.Pick })
+                            PillButton(
+                                tr("去录制", "Record"),
+                                modifier = Modifier.weight(1f),
+                                onClick = { stage = PathStage.Rec; recording = false }
+                            )
                         }
                     }
                 }
-        ) {
-            Canvas(Modifier.fillMaxSize()) {
-                // 已录的几条，颜色由浅到深
-                paths.forEachIndexed { i, path ->
-                    val a = 0.18f + 0.10f * i
-                    drawPolyline(path, Color(0xFF3B5BDB).copy(alpha = a.coerceAtMost(0.6f)), size.width, size.height, 2f)
-                }
-                // 正在画的这一条
-                if (live.size >= 2) {
-                    drawPolyline(live, BrandBlue, size.width, size.height, 3.5f)
-                }
-                if (live.isEmpty() && paths.isEmpty()) {
-                    // 空状态提示只画十字准星，文字交给下面的说明
-                    drawLine(
-                        Color(0xFFB9C4E6), Offset(size.width / 2, size.height * 0.42f),
-                        Offset(size.width / 2, size.height * 0.58f), strokeWidth = 2f
-                    )
-                    drawLine(
-                        Color(0xFFC9D2EC), Offset(size.width * 0.42f, size.height / 2),
-                        Offset(size.width * 0.58f, size.height / 2), strokeWidth = 2f
-                    )
-                }
             }
-            Text(
-                if (live.isEmpty()) tr("在这里划一下", "Swipe here") else tr("松手就存一条", "Release to save"),
-                fontSize = 11.5.sp,
-                color = Color(0xFF6B7799),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 12.dp)
-            )
-        }
 
-        CardGap(10)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                tr("已录 " + paths.size + " / 5 条", "Recorded " + paths.size + " / 5"),
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.weight(1f))
-            if (paths.isNotEmpty()) {
-                GhostButton(tr("清空", "Clear"), onClick = {
-                    paths = emptyList()
-                    useRec = false
-                })
-            }
-        }
-
-        CardGap(12)
-        SoftCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(tr("按录制的轨迹滑", "Use recorded paths"), fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                    CardGap(3)
-                    CardHint(
-                        tr(
-                            "关掉就用默认轨迹；开着时每次从录的几条里随机挑一条，位置和缩放仍会小幅变化。",
-                            "Off = default path. On = pick one of your paths at random, with slight offset and scaling."
+            // ---------- ③ 录制：独立一屏，自己带顶部栏 ----------
+            PathStage.Rec -> {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 14.dp)
+                ) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(46.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .clickable {
+                                    if (!recording) {
+                                        live = emptyList()
+                                        stage = if (paths.isEmpty()) PathStage.Pick else PathStage.Demo
+                                    }
+                                }
+                                .padding(horizontal = 8.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                tr("‹ 返回", "‹ Back"),
+                                fontSize = 12.5.sp,
+                                color = if (recording) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f) else BrandBlue
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            if (recording) tr("正在录制", "Recording") else tr("第三步 · 录制", "Step 3 · record"),
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = if (recording) BrandBlue else MaterialTheme.colorScheme.onSurface
                         )
-                    )
-                }
-                Switch(
-                    checked = useRec && paths.isNotEmpty(),
-                    enabled = paths.isNotEmpty(),
-                    onCheckedChange = { useRec = it },
-                    colors = SwitchDefaults.colors(checkedTrackColor = BrandBlue)
-                )
-            }
-        }
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            "已录 " + paths.size + " / " + maxPaths,
+                            fontSize = 11.5.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
-        CardGap(18)
-        PillButton(
-            tr("保存", "Save"),
-            enabled = paths.size >= 1,
-            onClick = {
-                AppPrefs.updateRecordedPaths(PathCodec.encode(paths))
-                AppPrefs.updateUseRecorded(useRec)
-                onDone()
+                    // 录制建议：多录几条 + 照自己平时的节奏划
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(BrandBlue.copy(alpha = 0.06f))
+                            .padding(horizontal = 12.dp, vertical = 9.dp)
+                    ) {
+                        Column {
+                            Text(
+                                tr("建议录 3–5 条，每条都按你平时刷视频的节奏来", "Record 3–5 paths, each at your normal pace"),
+                                fontSize = 11.5.sp,
+                                lineHeight = 17.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF2F55D4)
+                            )
+                            Text(
+                                tr(
+                                    "该快手就快手、该慢就慢，什么时候松手也照旧——回放会按你这一条的速度走。",
+                                    "Fast stays fast, slow stays slow, release when you normally would — playback follows that pace."
+                                ),
+                                fontSize = 10.5.sp,
+                                lineHeight = 15.sp,
+                                color = Color(0xFF5B6B8F)
+                            )
+                        }
+                    }
+
+                    CardGap(8)
+
+                    // 提示单独一行放在画布上方，保证任何时候都看得见
+                    Text(
+                        when {
+                            live.size >= 2 -> tr(
+                                "松手存下这一条 · " + fmtSec(live.last().t),
+                                "Release to save · " + fmtSec(live.last().t)
+                            )
+                            recording -> tr("在下面的框里，按你自己的划法划一条", "Draw your own swipe in the box below")
+                            paths.isEmpty() -> tr("先点「开始录制」，再在框里划", "Tap Start, then swipe in the box")
+                            else -> tr("点「开始录制」继续加，或用下面这行改其中一条", "Tap Start to add, or use the row below to redo one")
+                        },
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
+                        color = if (recording) BrandBlue else Color(0xFF5B6B8F),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    CardGap(8)
+
+                    // 画布：纯白底 + 明显描边，和页面底色拉开对比
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .onSizeChanged { canvasSize = it }
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(Color.White)
+                            .border(
+                                if (recording) 2.dp else 1.5.dp,
+                                if (recording) BrandBlue.copy(alpha = 0.7f) else Color(0xFFC9D3EE),
+                                RoundedCornerShape(20.dp)
+                            )
+                            .pointerInput(recording) {
+                                if (!recording) return@pointerInput
+                                var t0 = 0L
+                                detectDragGestures(
+                                    onDragStart = { off ->
+                                        t0 = System.currentTimeMillis()
+                                        val n = toNorm(off, canvasSize)
+                                        live = listOf(PathCodec.PT(n.first, n.second, 0L))
+                                    },
+                                    onDragEnd = {
+                                        val done = live
+                                        live = emptyList()
+                                        if (done.size >= 2) commit(done)
+                                    },
+                                    onDragCancel = { live = emptyList() }
+                                ) { change, _ ->
+                                    change.consume()
+                                    val n = toNorm(change.position, canvasSize)
+                                    val t = (System.currentTimeMillis() - t0).coerceAtLeast(0L)
+                                    live = live + PathCodec.PT(n.first, n.second, t)
+                                }
+                            }
+                    ) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            // 淡网格，让画布看起来是「一块可以写东西的地方」
+                            val step = size.width / 6f
+                            var gx = step
+                            while (gx < size.width) {
+                                drawLine(
+                                    Color(0xFFEDF1FB), Offset(gx, 0f), Offset(gx, size.height), strokeWidth = 1f
+                                )
+                                gx += step
+                            }
+                            var gy = step
+                            while (gy < size.height) {
+                                drawLine(
+                                    Color(0xFFEDF1FB), Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1f
+                                )
+                                gy += step
+                            }
+
+                            paths.forEachIndexed { i, path ->
+                                val isSel = i == selected
+                                val a = if (isSel) 0.9f else (0.22f + 0.10f * i).coerceAtMost(0.55f)
+                                drawPolyline(
+                                    path.map { it.x to it.y },
+                                    Color(0xFF3B5BDB).copy(alpha = a),
+                                    size.width,
+                                    size.height,
+                                    if (isSel) 3.4f else 2f
+                                )
+                            }
+                            if (live.size >= 2) {
+                                // 实时笔迹：外发光 + 主线 + 笔尖，指到哪线到哪
+                                val pts = live.map { it.x to it.y }
+                                drawPolyline(pts, BrandBlue.copy(alpha = 0.18f), size.width, size.height, 14f)
+                                drawPolyline(pts, BrandBlue, size.width, size.height, 3.5f)
+                                val head = live.last()
+                                drawCircle(
+                                    BrandBlue.copy(alpha = 0.22f),
+                                    radius = 13f,
+                                    center = Offset(head.x * size.width, head.y * size.height)
+                                )
+                                drawCircle(
+                                    BrandBlue,
+                                    radius = 5.5f,
+                                    center = Offset(head.x * size.width, head.y * size.height)
+                                )
+                            }
+                        }
+                        if (live.isEmpty() && paths.isEmpty()) {
+                            Column(
+                                Modifier.align(Alignment.Center),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    tr("在这里划一条", "Draw here"),
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = Color(0xFFA9B4D0)
+                                )
+                                CardGap(4)
+                                Text(
+                                    tr("按住、拖、松手即存", "Press, drag, release to save"),
+                                    fontSize = 11.sp,
+                                    color = Color(0xFFBFC8DE)
+                                )
+                            }
+                        }
+                    }
+
+                    CardGap(10)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        PillButton(
+                            if (recording) tr("结束录制", "Stop") else tr("开始录制", "Start"),
+                            enabled = recording || paths.size < maxPaths,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                recording = !recording
+                                if (!recording) live = emptyList()
+                            }
+                        )
+                        GhostButton(tr("撤销", "Undo"), enabled = paths.isNotEmpty(), onClick = { undo() })
+                        GhostButton(tr("恢复", "Redo"), enabled = redo.isNotEmpty(), onClick = { restore() })
+                    }
+
+                    if (paths.isNotEmpty()) {
+                        CardGap(6)
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            GhostButton(tr("‹ 上一条", "‹ Prev"), enabled = selected > 0, onClick = { selected-- })
+                            Text(
+                                tr(
+                                    "第 " + (selected + 1) + " / " + paths.size + " 条 · " + fmtSec(PathCodec.durationMs(paths[selected])),
+                                    "Path " + (selected + 1) + " of " + paths.size + " · " + fmtSec(PathCodec.durationMs(paths[selected]))
+                                ),
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            GhostButton(tr("下一条 ›", "Next ›"), enabled = selected < paths.lastIndex, onClick = { selected++ })
+                            Spacer(Modifier.weight(1f))
+                            GhostButton(tr("重录这条", "Re-record"), enabled = !recording, onClick = {
+                                redo = redo + listOf(paths[selected])
+                                paths = paths.filterIndexed { i, _ -> i != selected }
+                                selected = (paths.size - 1).coerceAtLeast(0)
+                                recording = true
+                            })
+                        }
+                    }
+
+                    CardGap(10)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                tr("加一点随机抖动", "Add random jitter"),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                tr(
+                                    "在你这条轨迹上小幅变化起止点、缩放与速度，更像真人反复划",
+                                    "Small variation in start/end, scale and speed, like a real person"
+                                ),
+                                fontSize = 10.5.sp,
+                                lineHeight = 15.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = jitter,
+                            onCheckedChange = {
+                                jitter = it
+                                AppPrefs.updatePathJitter(it)
+                            },
+                            colors = SwitchDefaults.colors(checkedTrackColor = BrandBlue)
+                        )
+                    }
+
+                    CardGap(8)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                tr("按录制的轨迹滑", "Use recorded paths"),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                tr("开着时每次随机挑一条", "On = use a random saved path"),
+                                fontSize = 10.5.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = useRec && paths.isNotEmpty(),
+                            enabled = paths.isNotEmpty(),
+                            onCheckedChange = { useRec = it },
+                            colors = SwitchDefaults.colors(checkedTrackColor = BrandBlue)
+                        )
+                    }
+
+                    CardGap(8)
+                    PillButton(
+                        tr(if (embedded) "保存" else "保存并关闭", if (embedded) "Save" else "Save & close"),
+                        enabled = paths.isNotEmpty(),
+                        onClick = {
+                            AppPrefs.updateRecordedPaths(PathCodec.encode(paths))
+                            AppPrefs.updateUseRecorded(useRec)
+                            recording = false
+                            onDone()
+                        }
+                    )
+                    CardGap(12)
+                }
             }
-        )
-        if (paths.isEmpty()) {
-            CardGap(8)
-            CardHint(tr("至少录一条才能保存；不录直接关掉也能正常用。", "Record at least one to save — closing without recording is fine."))
         }
+    }
+}
+
+/** 方向选择的大方块 */
+@Composable
+private fun DirTile(
+    key: String,
+    label: String,
+    badge: String?,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier
+            .height(60.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, cardStroke(), RoundedCornerShape(16.dp))
+            .clickable { onClick() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        if (badge != null) {
+            Spacer(Modifier.size(5.dp))
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(BrandBlue.copy(alpha = 0.12f))
+                    .padding(horizontal = 5.dp, vertical = 1.dp)
+            ) {
+                Text(badge, fontSize = 7.5.sp, lineHeight = 10.sp, color = BrandBlue)
+            }
+        }
+    }
+}
+
+/** 秒数展示：0.86 秒 */
+private fun fmtSec(ms: Long): String =
+    String.format(java.util.Locale.US, "%.2f 秒", ms.coerceAtLeast(0L) / 1000f)
+
+/**
+ * 按方向给出示范轨迹：四条都以中线为轴、几乎笔直，只有 1% 级的极轻弧线，
+ * 避免早期那版「斜着飞」和「拐大弯」的观感。
+ */
+private fun demoPoints(dir: String): List<Pair<Float, Float>> {
+    val pts = ArrayList<Pair<Float, Float>>(48)
+    if (dir == "up" || dir == "down") {
+        for (i in 0..47) {
+            val t = i / 47f
+            val x = 0.5f + 0.009f * kotlin.math.sin(Math.PI.toFloat() * t)
+            val yUp = 0.84f - 0.68f * t
+            pts.add(x to if (dir == "up") yUp else 1f - yUp)
+        }
+        // 下滑 = 上滑的 y 取反（已经是自上而下，不要再倒序）
+    } else {
+        for (i in 0..47) {
+            val t = i / 47f
+            val y = 0.5f + 0.010f * kotlin.math.sin(Math.PI.toFloat() * t)
+            val xRight = 0.17f + 0.66f * t
+            pts.add((if (dir == "right") xRight else 1f - xRight) to y)
+        }
+        // 右→左 = 左→右 的 x 取反（已经是自右而左，不要再倒序）
+    }
+    return pts
+}
+
+private fun demoCaption(dir: String): String = when (dir) {
+    "up" -> tr("示范：从下往上滑", "Demo: swipe up")
+    "down" -> tr("示范：从上往下滑", "Demo: swipe down")
+    "right" -> tr("示范：从左往右滑", "Demo: swipe left → right")
+    else -> tr("示范：从右往左滑", "Demo: swipe right → left")
+}
+
+/** 示范动画：选完方向播一遍（可重播），白点沿这个方向的真实形状走 */
+@Composable
+private fun DemoStrip(direction: String, token: Int, modifier: Modifier = Modifier) {
+    val pts = remember(direction) { demoPoints(direction) }
+    val progress = remember { androidx.compose.animation.core.Animatable(0f) }
+
+    LaunchedEffect(direction, token) {
+        progress.snapTo(0f)
+        progress.animateTo(
+            1f,
+            androidx.compose.animation.core.tween(
+                durationMillis = 1100,
+                easing = androidx.compose.animation.core.FastOutSlowInEasing
+            )
+        )
+    }
+
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF2F55D4), Color(0xFF6A8DFF))))
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            // 底图：整条淡线
+            val base = Path().apply {
+                moveTo(pts[0].first * w, pts[0].second * h)
+                for (i in 1 until pts.size) lineTo(pts[i].first * w, pts[i].second * h)
+            }
+            drawPath(base, Color.White.copy(alpha = 0.22f), style = Stroke(width = 2.4f, cap = StrokeCap.Round))
+
+            // 已经走过的部分
+            val p = progress.value.coerceIn(0f, 1f)
+            val upto = (p * (pts.size - 1)).toInt().coerceIn(0, pts.size - 1)
+            val done = Path().apply {
+                moveTo(pts[0].first * w, pts[0].second * h)
+                for (i in 1..upto) lineTo(pts[i].first * w, pts[i].second * h)
+            }
+            drawPath(done, Color.White.copy(alpha = 0.9f), style = Stroke(width = 2.8f, cap = StrokeCap.Round))
+
+            val cur = pts[upto]
+            val cx = cur.first * w
+            val cy = cur.second * h
+            drawCircle(Color.White.copy(alpha = 0.25f), radius = 15f, center = Offset(cx, cy))
+            drawCircle(Color.White, radius = 6.5f, center = Offset(cx, cy))
+        }
+    }
 }
 
 private fun norm(x: Float, y: Float): Pair<Float, Float> =
     x.coerceIn(0f, 1f) to y.coerceIn(0f, 1f)
+
+/** 像素坐标 → 0–1 归一化坐标；[size] 为画布实测像素尺寸 */
+private fun toNorm(p: androidx.compose.ui.geometry.Offset, size: androidx.compose.ui.unit.IntSize): Pair<Float, Float> {
+    val w = size.width.toFloat().coerceAtLeast(1f)
+    val h = size.height.toFloat().coerceAtLeast(1f)
+    return norm(p.x / w, p.y / h)
+}
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPolyline(
     pts: List<Pair<Float, Float>>,
@@ -696,52 +1199,6 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPolyline(
     p.moveTo(pts[0].first * w, pts[0].second * h)
     for (i in 1 until pts.size) p.lineTo(pts[i].first * w, pts[i].second * h)
     drawPath(p, color, style = Stroke(width = width, cap = StrokeCap.Round))
-}
-
-/** 示范动画：一个圆点沿上滑轨迹匀速走，循环播放，让人一眼看懂要画什么 */
-@Composable
-private fun DemoStrip() {
-    val t by rememberInfiniteTransition(label = "demo").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1600, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "demoT"
-    )
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(96.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(Brush.horizontalGradient(listOf(Color(0xFF1D4ED8), Color(0xFF7FB2FB))))
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val x0 = size.width * 0.18f
-            val x1 = size.width * 0.82f
-            val y0 = size.height * 0.78f
-            val y1 = size.height * 0.22f
-            val path = Path().apply {
-                moveTo(x0, y0)
-                cubicTo(x0 + 24f, y0 - (y0 - y1) * 0.35f, x1 - 24f, y1 + (y0 - y1) * 0.35f, x1, y1)
-            }
-            drawPath(path, Color.White.copy(alpha = 0.35f), style = Stroke(width = 2.4f, cap = StrokeCap.Round))
-            val u = 1f - t
-            val px = u * u * u * x0 + 3 * u * u * t * (x0 + 24f) + 3 * u * t * t * (x1 - 24f) + t * t * t * x1
-            val py = u * u * u * y0 + 3 * u * u * t * (y0 - (y0 - y1) * 0.35f) + 3 * u * t * t * (y1 + (y0 - y1) * 0.35f) + t * t * t * y1
-            drawCircle(Color.White.copy(alpha = 0.28f), radius = 16f, center = Offset(px, py))
-            drawCircle(Color.White, radius = 7f, center = Offset(px, py))
-        }
-        Text(
-            tr("示范：一条自然的上滑", "Demo: one natural swipe"),
-            fontSize = 11.sp,
-            color = Color.White.copy(alpha = 0.85f),
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 14.dp, top = 12.dp)
-        )
-    }
 }
 
 // ============================================================ 新功能引导

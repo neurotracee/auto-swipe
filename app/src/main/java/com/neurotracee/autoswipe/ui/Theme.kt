@@ -17,6 +17,8 @@ val BrandBlue = Color(0xFF2563EB)
 val BrandIndigo = Color(0xFF4F46E5)
 val DangerRed = Color(0xFFE5484D)
 val WarnAmber = Color(0xFFB45309)
+/** 缺权限、要用户动手时的警示红 */
+val WarnRed = Color(0xFFE5484D)
 val SuccessGreen = Color(0xFF0F7A3D)
 
 private val Light = lightColorScheme(

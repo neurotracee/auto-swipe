@@ -207,10 +207,20 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 | --- | --- |
 | **首页** | 状态卡（还没开始 / 正在滑动 / 已暂停）、开始与暂停、隐藏或显示悬浮球、无障碍与悬浮窗两行权限、页脚（官网 · 版本号 · 两个 Star 入口） |
 | **滑动** | 方向四选一（向上标了「推荐」）、滑动节奏（点开改随机区间 / 固定秒数，支持秒 / 分 / 时）、定时时长（分钟 / 小时 + 预设）、滑屏次数（20 / 50 / 100 / 200 预设）、拟人化说明 |
-| **轨迹** | 示范动画、录制框（划 3–5 条）、已录条数与清空、「按录制的轨迹滑」开关 |
+| **轨迹** | 三步：选方向 → 悬浮示范窗（对应方向、可重播）→ 独立录制页（实时笔迹、已录 N/5、上一条 / 下一条 / 重录 / 撤销 / 恢复、「加一点随机抖动」与「按录制的轨迹滑」开关） |
 | **设置** | 语言、外观、悬浮球、息屏暂停、滑动节奏入口、更新检查方式与更新源、当前版本、关于与开源信息、日志 |
 
 方向和定时、次数是即时保存的：点完那颗 chip 或拨开关就写进偏好，下次滑动直接按新值走。
+
+## 1.1.6.0 这一版：录制重做
+
+- **三步各自一屏**：选方向（整页居中）→ 示范（浮层窗口，选完才弹，可重播）→ 录制（独立一屏）。页面本身不滚动，不用上下滑着找按钮。
+- **示范几何**：四个方向都收敛成近乎笔直（侧向约 1%），下滑真正自上而下、右 → 左真正自右而左，与文字说明严格一致。
+- **先点「开始录制」才收手指**，画布实时显示你正在划的那条线（外发光 + 主线 + 笔尖），松手即存。
+- **记录你的节奏**：每个点带相对时间，回放按你这条的速度走（260–1200 毫秒内），不再一律同速。
+- **历史可改**：上一条 / 下一条、重录这条、撤销 / 恢复。
+- **加一点随机抖动**（默认开）：在你这條轨迹上小幅改变起止点、缩放与速度；关掉则逐点复刻。
+- **建议录 3–5 条，每条都按平时刷视频的节奏划**——录的条数越多、节奏越接近日常，回放越不像机器。
 
 ## 1.1.5.0 新增的能力
 
@@ -609,11 +619,21 @@ switches with the tab:
 | --- | --- |
 | **Home** | Status card, start / pause, show or hide the floating ball, accessibility and overlay rows, footer |
 | **Swipe** | Direction (four choices, “Up” marked recommended), pace (random range or fixed, seconds / minutes / hours), run duration (minutes / hours + presets), swipe count (20 / 50 / 100 / 200), the human-like note |
-| **Path** | Demo animation, recording canvas, saved path count and clear, “Use recorded paths” toggle |
+| **Path** | Three steps: pick a direction → floating demo window (matches that direction, replayable) → dedicated recording screen (live trail, N/5 saved, prev / next / re-record / undo / redo, “Add random jitter” and “Use recorded paths” toggles) |
 | **Settings** | Language, appearance, floating ball, pause on screen off, pace entry, update mode and source, version, about, logs |
 
 Direction, duration and count save the moment you tap a chip or flip a switch, and the next swipe uses
 the new value.
+
+### What 1.1.6.0 changes: recording rebuilt
+
+- **One screen per step** — direction (centred page) → demo (a floating window that only appears after you pick, replayable) → recording (its own screen). Nothing scrolls, so no hunting for buttons.
+- **Demo geometry** — all four directions are now almost perfectly straight (about 1% lateral bow); down really goes top-to-bottom and right-to-left really goes right-to-left, exactly as labelled.
+- **Tap Start first** — the canvas ignores your finger until you do, then draws your stroke live (glow + line + pen tip); releasing saves it.
+- **Your own tempo is recorded** — every point carries a relative timestamp, and playback follows that stroke's speed (clamped to 260–1200 ms) instead of one fixed duration.
+- **Editable history** — previous / next, re-record this one, undo and redo.
+- **Random jitter toggle** (on by default) — small variation in start/end, scale and speed on top of your stroke; turn it off for a point-for-point replica.
+- **Record 3–5 paths, each at your normal pace** — the more strokes and the closer their rhythm to your daily swiping, the less machine-like the playback.
 
 ### What 1.1.5.0 adds
 

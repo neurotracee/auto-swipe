@@ -480,18 +480,14 @@ private fun IntField(text: String, unit: String, onText: (String) -> Unit) {
     }
 }
 
-/** 「轨迹」页：直接把录制面板铺满整页 */
+/**
+ * 「轨迹」页：直接把录制面板铺满整页。
+ * 录制中锁住外层滚动，否则竖划会被滚动容器吃掉——这正是「划了半天还是 0 条」的原因。
+ */
 @Composable
 fun PathTab() {
+    // 轨迹页自身不滚动：选方向、示范、录制三步各自一屏，用户不需要上下滑
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp)
-                .padding(top = 6.dp, bottom = 26.dp)
-        ) {
-            RecordPanel(embedded = true, onDone = {})
-        }
+        RecordPanel(embedded = true, onDone = {})
     }
 }

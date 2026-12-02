@@ -21,6 +21,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +76,26 @@ fun HomeScreen(
     onOpenLogs: () -> Unit = {},
     onDismissCrash: () -> Unit = {}
 ) {
+    // 点「开始翻页」但缺权限时：对应的权限框闪红两轮，并给一句提示
+    var pulseToken by remember { mutableStateOf(0) }
+    var promptPerms by remember { mutableStateOf(false) }
+    val pulse = remember { Animatable(0f) }
+    val missAcc = !accessibilityOn
+    val missOv = !overlayOn
+
+    LaunchedEffect(pulseToken) {
+        if (pulseToken == 0) return@LaunchedEffect
+        promptPerms = true
+        repeat(2) { round ->
+            repeat(3) {
+                pulse.animateTo(1f, tween(130))
+                pulse.animateTo(0f, tween(150))
+            }
+            if (round == 0) kotlinx.coroutines.delay(420)
+        }
+        promptPerms = false
+    }
+
     Column(
         Modifier
             .fillMaxSize()
@@ -88,8 +117,39 @@ fun HomeScreen(
             ballVisible = AppState.ballVisible,
             onStart = onStart,
             onStop = onStop,
-            onToggleBall = onToggleBall
+            onToggleBall = onToggleBall,
+            onPrimary = {
+                if (missAcc || missOv) {
+                    pulseToken++
+                } else if (AppState.running) {
+                    onStop()
+                } else {
+                    onStart()
+                }
+            }
         )
+
+        if (promptPerms) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                if (missAcc && missOv) {
+                    tr(
+                        "先把下面两个权限都打开（标红的框会闪），再点「开始翻页」",
+                        "Turn on both permissions below (the flashing ones), then tap Start"
+                    )
+                } else if (missAcc) {
+                    tr("先去把「无障碍服务」打开，再点「开始翻页」", "Turn on Accessibility first, then tap Start")
+                } else {
+                    tr("先去把「悬浮窗权限」打开，再点「开始翻页」", "Turn on Overlay first, then tap Start")
+                },
+                fontSize = 12.5.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Medium,
+                color = WarnRed,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
 
         Spacer(Modifier.height(30.dp))
         PermissionRow(
@@ -97,7 +157,9 @@ fun HomeScreen(
             title = tr("无障碍服务", "Accessibility"),
             hint = tr("代替手指上滑", "Swipes for your finger"),
             done = accessibilityOn,
-            onOpen = onOpenAccessibility
+            onOpen = onOpenAccessibility,
+            flash = if (missAcc) pulse.value else 0f,
+            prompt = promptPerms && missAcc
         )
         Spacer(Modifier.height(14.dp))
         PermissionRow(
@@ -105,7 +167,9 @@ fun HomeScreen(
             title = tr("悬浮窗权限", "Overlay"),
             hint = tr("让小球浮在最上层", "Puts the ball on top"),
             done = overlayOn,
-            onOpen = onOpenOverlay
+            onOpen = onOpenOverlay,
+            flash = if (missOv) pulse.value else 0f,
+            prompt = promptPerms && missOv
         )
 
         Spacer(Modifier.height(28.dp))
@@ -134,7 +198,8 @@ private fun HeroCard(
     ballVisible: Boolean,
     onStart: () -> Unit,
     onStop: () -> Unit,
-    onToggleBall: () -> Unit
+    onToggleBall: () -> Unit,
+    onPrimary: () -> Unit
 ) {
     val gradient = if (running) {
         Brush.linearGradient(
@@ -226,14 +291,15 @@ private fun HeroCard(
             )
 
             Spacer(Modifier.height(34.dp))
-            val btnBg = if (accessibilityOn) Color.White else Color.White.copy(alpha = 0.35f)
+            // 缺权限时按钮仍可点：点下去会让下面缺的那几个框闪红并给提示
+            val btnBg = if (accessibilityOn) Color.White else Color.White.copy(alpha = 0.55f)
             Box(
                 Modifier
                     .fillMaxWidth()
                     .height(54.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(btnBg)
-                    .clickable(enabled = accessibilityOn) { if (running) onStop() else onStart() },
+                    .clickable { onPrimary() },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -364,11 +430,17 @@ private fun PermissionRow(
     title: String,
     hint: String,
     done: Boolean,
-    onOpen: () -> Unit
+    onOpen: () -> Unit,
+    flash: Float = 0f,
+    prompt: Boolean = false
 ) {
+    val hot = flash > 0.01f
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = if (hot) lerp(MaterialTheme.colorScheme.surface, WarnRed.copy(alpha = 0.16f), flash)
+        else MaterialTheme.colorScheme.surface,
+        border = if (hot) BorderStroke((1.2f + 1.6f * flash).dp, WarnRed.copy(alpha = 0.3f + 0.65f * flash))
+        else BorderStroke(1.dp, Color.Transparent),
         modifier = Modifier.fillMaxWidth().clickable { onOpen() }
     ) {
         Row(
@@ -436,16 +508,28 @@ private fun PermissionRow(
             }
             Surface(
                 shape = RoundedCornerShape(999.dp),
-                color = if (done) SuccessGreen.copy(alpha = 0.12f) else BrandBlue.copy(alpha = 0.10f)
+                color = when {
+                    done -> SuccessGreen.copy(alpha = 0.12f)
+                    prompt -> WarnRed.copy(alpha = 0.14f)
+                    else -> BrandBlue.copy(alpha = 0.10f)
+                }
             ) {
                 Text(
-                    if (done) tr("已开", "On") else tr("去开", "Turn on"),
+                    when {
+                        done -> tr("已开", "On")
+                        prompt -> tr("去打开 ›", "Turn on ›")
+                        else -> tr("去开", "Turn on")
+                    },
                     Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                     fontSize = 11.sp,
                     lineHeight = 16.sp,
                     letterSpacing = 0.4.sp,
                     fontWeight = FontWeight.Medium,
-                    color = if (done) SuccessGreen else BrandBlue
+                    color = when {
+                        done -> SuccessGreen
+                        prompt -> WarnRed
+                        else -> BrandBlue
+                    }
                 )
             }
         }

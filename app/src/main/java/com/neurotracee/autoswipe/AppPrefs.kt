@@ -95,6 +95,13 @@ object AppPrefs {
     var useRecorded by mutableStateOf(false)
         private set
 
+    /**
+     * 回放录制轨迹时，是否在此基础上再叠一点随机抖动（起止点、整体缩放、时间）。
+     * 开着更像真人重复同一种划法；关掉就是逐点复刻你录的那一条。
+     */
+    var pathJitter by mutableStateOf(true)
+        private set
+
     /** 已同意的「用户协议 + 隐私 + 风险告知」版本 */
     var agreeVersion by mutableStateOf("")
         private set
@@ -146,6 +153,7 @@ object AppPrefs {
         limitSwipes = p.getInt("limitSwipes", 0).coerceIn(0, MAX_LIMIT_SWIPES)
         recordedPaths = p.getString("recordedPaths", "").orEmpty()
         useRecorded = p.getBoolean("useRecorded", false) && recordedPaths.isNotBlank()
+        pathJitter = p.getBoolean("pathJitter", true)
         agreeVersion = p.getString("agreeVersion", "").orEmpty()
         tourVersion = p.getString("tourVersion", "").orEmpty()
         tourMuted = p.getBoolean("tourMuted", false)
@@ -267,6 +275,11 @@ object AppPrefs {
     fun updateUseRecorded(v: Boolean) {
         useRecorded = v && recordedPaths.isNotBlank()
         sp?.edit()?.putBoolean("useRecorded", useRecorded)?.apply()
+    }
+
+    fun updatePathJitter(v: Boolean) {
+        pathJitter = v
+        sp?.edit()?.putBoolean("pathJitter", v)?.apply()
     }
 
     /** 点了「同意并继续」才写入，之后同一协议版本不再打扰 */

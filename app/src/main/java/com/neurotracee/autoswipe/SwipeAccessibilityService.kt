@@ -431,35 +431,36 @@ class SwipeAccessibilityService : AccessibilityService() {
      * 平移 ±0.35% 屏宽，再叠一点 0.15% 级的高频抖动——同一条轨迹每次都不一样，
      * 但形状和方向仍然是用户自己画的那条。
      */
-    private fun buildRecordedPlan(w: Float, h: Float, path: List<Pair<Float, Float>>): Plan {
+    private fun buildRecordedPlan(w: Float, h: Float, path: List<PathCodec.PT>): Plan {
         val pts = PathCodec.simplify(path, 36)
-        val k = 0.96f + Random.nextFloat() * 0.08f
-        val dx = (Random.nextFloat() - 0.5f) * w * 0.007f
-        val dy = (Random.nextFloat() - 0.5f) * h * 0.006f
+        if (pts.size < 2) return buildPlan(w, h)
+        // 抖动开关：开着才做整体缩放、起止点平移和逐点微抖；关掉就是逐点复刻
+        val jitter = AppPrefs.pathJitter
+        val k = if (jitter) 0.96f + Random.nextFloat() * 0.08f else 1f
+        val dx = if (jitter) (Random.nextFloat() - 0.5f) * w * 0.007f else 0f
+        val dy = if (jitter) (Random.nextFloat() - 0.5f) * h * 0.006f else 0f
+        val jx = if (jitter) w * 0.0015f else 0f
+        val jy = if (jitter) h * 0.0015f else 0f
         val cx = w / 2f
         val cy = h / 2f
         val xs = FloatArray(pts.size)
         val ys = FloatArray(pts.size)
         for (i in pts.indices) {
-            val (nx, ny) = pts[i]
-            xs[i] = cx + (nx - 0.5f) * w * k + dx + (Random.nextFloat() - 0.5f) * w * 0.0015f
-            ys[i] = cy + (ny - 0.5f) * h * k + dy + (Random.nextFloat() - 0.5f) * h * 0.0015f
+            xs[i] = cx + (pts[i].x - 0.5f) * w * k + dx + (Random.nextFloat() - 0.5f) * jx
+            ys[i] = cy + (pts[i].y - 0.5f) * h * k + dy + (Random.nextFloat() - 0.5f) * jy
         }
-        // 轨迹越长，给的时间越长，但压在 420–700ms，避免看起来像甩动
-        val len = run {
-            var acc = 0f
-            for (i in 1 until pts.size) {
-                val ax = xs[i] - xs[i - 1]
-                val ay = ys[i] - ys[i - 1]
-                acc += kotlin.math.sqrt(ax * ax + ay * ay)
-            }
-            acc
+        // 时间按用户录制时的手速走：拿他这次从按下到抬手的总时长，稍微收敛到可用区间，
+        // 太快会被系统判成大甩，太慢会像卡住。开抖动时 ±8%，更像真人不会分秒不差。
+        val base = PathCodec.durationMs(pts).let { if (it <= 0L) 520L else it }
+        val total = if (jitter) (base * (0.92f + Random.nextFloat() * 0.16f)).toLong() else base
+        val totalClamped = total.coerceIn(260L, 1200L)
+        val p = Path().apply {
+            moveTo(xs[0], ys[0])
+            for (i in 1 until xs.size) lineTo(xs[i], ys[i])
         }
-        val span = maxOf(w, h).coerceAtLeast(1f)
-        val total = (420L + (len / span * 260f).toLong()).coerceIn(420L, 700L)
-        return planFromPoints(xs, ys, total)
+        // 单段一次走完，路径形状完全按用户画的来，不做起步/收尾的重切
+        return Plan(listOf(Seg(p, totalClamped, xs.last(), ys.last())), totalClamped)
     }
-
     /**
      * 派发第 [i] 段。
      * 第一段是新的按下（StrokeDescription），后面两段用 continueStroke 接着上一段走，
