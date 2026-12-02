@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -1060,20 +1061,30 @@ fun RecordPanel(
 
                     CardGap(8)
 
-                    // 画布：纯白底 + 明显描边，和页面底色拉开对比（只做预览，录制在大白板弹窗里）
+                    // 预览：按录制白板的宽高比画成「一整屏」，白板多高预览就多高。
+                    // 之前用整块横向画布铺满，等比缩放下竖向轨迹被压成很短一段、还偏上，
+                    // 和录的时候看到的完全不像；这里改了比例，长短与位置都对得上。
+                    val previewAspect = AppPrefs.pathAspect.coerceIn(1.2f, 3.0f)
                     Box(
                         Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .onSizeChanged { canvasSize = it }
                             .clip(RoundedCornerShape(20.dp))
-                            .background(Color.White)
-                            .border(
-                                if (recording) 2.dp else 1.5.dp,
-                                if (recording) BrandBlue.copy(alpha = 0.7f) else Color(0xFFC9D3EE),
-                                RoundedCornerShape(20.dp)
-                            )
+                            .background(Color(0xFFF3F6FC)),
+                        contentAlignment = Alignment.Center
                     ) {
+                        Box(
+                            Modifier
+                                .fillMaxHeight()
+                                .aspectRatio(1f / previewAspect)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(Color.White)
+                                .border(
+                                    if (recording) 2.dp else 1.5.dp,
+                                    if (recording) BrandBlue.copy(alpha = 0.7f) else Color(0xFFC9D3EE),
+                                    RoundedCornerShape(18.dp)
+                                )
+                        ) {
                         Canvas(Modifier.fillMaxSize()) {
                             // 淡网格，让画布看起来是「一块可以写东西的地方」
                             val step = size.width / 6f
@@ -1092,7 +1103,7 @@ fun RecordPanel(
                                 gy += step
                             }
 
-                            val aspect = AppPrefs.pathAspect
+                            val aspect = previewAspect
                             val s = minOf(size.width, size.height / aspect)
                             val ox = (size.width - s) / 2f
                             val oy = (size.height - s * aspect) / 2f
@@ -1147,6 +1158,7 @@ fun RecordPanel(
                                     color = Color(0xFFBFC8DE)
                                 )
                             }
+                        }
                         }
                     }
 
