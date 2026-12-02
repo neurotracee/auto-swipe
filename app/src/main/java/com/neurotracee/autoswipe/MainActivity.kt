@@ -44,15 +44,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.neurotracee.autoswipe.ui.AgreementDialog
 import com.neurotracee.autoswipe.ui.AutoUpdateGate
 import com.neurotracee.autoswipe.ui.AutoSwipeTheme
 import com.neurotracee.autoswipe.ui.BrandBlue
+import com.neurotracee.autoswipe.ui.DirectionDialog
 import com.neurotracee.autoswipe.ui.GapDialog
 import com.neurotracee.autoswipe.ui.HomeScreen
+import com.neurotracee.autoswipe.ui.LimitsDialog
 import com.neurotracee.autoswipe.ui.LogDialog
 import com.neurotracee.autoswipe.ui.ManualUpdateDialog
+import com.neurotracee.autoswipe.ui.RecordDialog
 import com.neurotracee.autoswipe.ui.RiskDialog
 import com.neurotracee.autoswipe.ui.SettingsDialog
+import com.neurotracee.autoswipe.ui.TourDialog
 import com.neurotracee.autoswipe.ui.gapSummary
 import com.neurotracee.autoswipe.ui.tr
 
@@ -81,9 +86,19 @@ private fun AppRoot() {
     var showLogs by remember { mutableStateOf(false) }
     // 首次启动的节奏引导：装完第一次打开时问一遍，选过就再也不弹
     var showGap by remember { mutableStateOf(!AppPrefs.gapChosen) }
-    val gapFirstRun = remember { !AppPrefs.gapChosen }
+    var gapFirstRun by remember { mutableStateOf(!AppPrefs.gapChosen) }
     // 风险告知：装完第一次、以及每次升级后第一次打开时弹，同一个版本只弹一次
     var showRisk by remember { mutableStateOf(AppPrefs.riskAckVersion != AppVersion.name) }
+    // 首次打开必须先过「协议 + 隐私 + 风险」合并页，同意之前不进主界面
+    var showAgree by remember { mutableStateOf(AppPrefs.agreeVersion != AppPrefs.AGREEMENT_VERSION) }
+    // 新功能引导：首装、以及第一次升到带这个功能的版本时弹；勾了「不再询问」就彻底不弹
+    var showTour by remember {
+        mutableStateOf(!AppPrefs.tourMuted && AppPrefs.tourVersion != AppVersion.name)
+    }
+    // 首页底部四个常用入口打开的弹窗
+    var showDirection by remember { mutableStateOf(false) }
+    var showLimits by remember { mutableStateOf(false) }
+    var showRecord by remember { mutableStateOf(false) }
     var accessibilityOn by remember { mutableStateOf(SwipeAccessibilityService.isEnabled(ctx)) }
     var overlayOn by remember { mutableStateOf(SwipeAccessibilityService.canOverlay(ctx)) }
 
@@ -227,13 +242,20 @@ private fun AppRoot() {
                     ) {
                         toast(tr("没能打开浏览器，请手动访问仓库地址", "Could not open a browser; visit the repository manually"))
                     }
-                }
+                },
+                onOpenPace = {
+                    gapFirstRun = false
+                    showGap = true
+                },
+                onOpenDirection = { showDirection = true },
+                onOpenLimits = { showLimits = true },
+                onOpenRecord = { showRecord = true }
             )
         }
     }
 
-    // 还有弹窗没关（风险告知 / 首次引导）就先不查更新，免得几个弹窗叠在一起
-    if (!showGap && !showRisk) AutoUpdateGate()
+    // 还有弹窗没关（协议 / 风险 / 新功能 / 首次引导）就先不查更新，免得几个弹窗叠在一起
+    if (!showAgree && !showRisk && !showTour && !showGap) AutoUpdateGate()
 
     if (showSettings) {
         SettingsDialog(
@@ -251,16 +273,51 @@ private fun AppRoot() {
         )
     }
 
-    // 风险告知先于首次引导：读完这一段，再去选节奏
-    if (showRisk) {
-        RiskDialog(
+    // 前置门槛按这个顺序：合并协议 → 本版风险告知 → 新功能引导 → 首次节奏
+    when {
+        showAgree -> AgreementDialog(
+            onAgree = {
+                AppPrefs.markAgreed(AppPrefs.AGREEMENT_VERSION)
+                // 合并页里已经包含风险告知，这一版就不再单独弹第二次
+                AppPrefs.markRiskAck(AppVersion.name)
+                showRisk = false
+                showAgree = false
+            },
+            onQuit = { (ctx as? android.app.Activity)?.finishAffinity() }
+        )
+        showRisk -> RiskDialog(
             onAccept = {
                 AppPrefs.markRiskAck(AppVersion.name)
                 showRisk = false
             }
         )
-    } else if (showGap) {
-        GapDialog(firstRun = gapFirstRun, onDone = { showGap = false })
+        showTour -> TourDialog(
+            onFinish = { remember, muted ->
+                AppPrefs.updateRememberChoice(remember)
+                AppPrefs.markTourDone(AppVersion.name, muted)
+                showTour = false
+            }
+        )
+        showGap -> GapDialog(firstRun = gapFirstRun, onDone = { showGap = false })
+    }
+
+    if (showDirection) {
+        DirectionDialog(onDone = { showDirection = false })
+    }
+
+    if (showLimits) {
+        LimitsDialog(
+            onOpenPace = {
+                showLimits = false
+                gapFirstRun = false
+                showGap = true
+            },
+            onDone = { showLimits = false }
+        )
+    }
+
+    if (showRecord) {
+        RecordDialog(onDone = { showRecord = false })
     }
 
     if (showLogs) {

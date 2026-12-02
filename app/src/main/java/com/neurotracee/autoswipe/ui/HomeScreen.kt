@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Canvas
 import com.neurotracee.autoswipe.AppState
 import com.neurotracee.autoswipe.AppVersion
+import com.neurotracee.autoswipe.AppPrefs
+import com.neurotracee.autoswipe.PathCodec
 
 /**
  * 首页：一张渐变主卡说明「现在在不在翻」，下面两行权限，最后一行三枚小标签。
@@ -56,6 +58,10 @@ fun HomeScreen(
     onOpenSite: () -> Unit,
     onOpenRepo: () -> Unit,
     onOpenGitee: () -> Unit,
+    onOpenPace: () -> Unit = {},
+    onOpenDirection: () -> Unit = {},
+    onOpenLimits: () -> Unit = {},
+    onOpenRecord: () -> Unit = {},
     crashNotice: Boolean = false,
     crashTitle: String = "",
     onOpenLogs: () -> Unit = {},
@@ -100,6 +106,43 @@ fun HomeScreen(
             hint = tr("让小球浮在最上层", "Puts the ball on top"),
             done = overlayOn,
             onOpen = onOpenOverlay
+        )
+
+        Spacer(Modifier.height(30.dp))
+        SectionLabel(tr("常用", "QUICK CONTROLS"))
+        Spacer(Modifier.height(10.dp))
+        QuickEntryGrid(
+            listOf(
+                QuickEntry(
+                    title = tr("节奏", "Pace"),
+                    value = gapSummary(),
+                    icon = EntryIcon.Pace,
+                    onClick = onOpenPace
+                ),
+                QuickEntry(
+                    title = tr("方向", "Direction"),
+                    value = directionSummary(),
+                    icon = EntryIcon.Direction,
+                    onClick = onOpenDirection
+                ),
+                QuickEntry(
+                    title = tr("定时", "Limits"),
+                    value = limitSummary(),
+                    icon = EntryIcon.Limits,
+                    onClick = onOpenLimits
+                ),
+                QuickEntry(
+                    title = tr("轨迹", "Path"),
+                    value = if (AppPrefs.recordedPaths.isNotBlank())
+                        tr(
+                            (if (AppPrefs.useRecorded) "使用录制 · " else "已录 · ") + PathCodec.decode(AppPrefs.recordedPaths).size + " 条",
+                            (if (AppPrefs.useRecorded) "Using · " else "Saved · ") + PathCodec.decode(AppPrefs.recordedPaths).size
+                        )
+                    else tr("默认轨迹", "Default path"),
+                    icon = EntryIcon.Path,
+                    onClick = onOpenRecord
+                )
+            )
         )
 
         Spacer(Modifier.height(30.dp))
@@ -240,18 +283,25 @@ private fun HeroCard(
                 )
             }
             Spacer(Modifier.height(10.dp))
-            Text(
-                if (ballVisible) tr("隐藏小球", "Hide ball") else tr("显示小球", "Show ball"),
-                fontSize = 12.sp,
-                lineHeight = 18.sp,
-                letterSpacing = 0.5.sp,
-                color = Color.White.copy(alpha = 0.75f),
-                textAlign = TextAlign.Center,
-                modifier = Modifier
+            // 这行原来 12sp、75% 白，在渐变底上几乎看不清；提到 14sp、92% 白并加粗一档
+            Box(
+                Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
                     .clickable { onToggleBall() }
-                    .padding(vertical = 11.dp)
-            )
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    if (ballVisible) tr("隐藏小球", "Hide ball") else tr("显示小球", "Show ball"),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    letterSpacing = 0.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White.copy(alpha = 0.92f),
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }

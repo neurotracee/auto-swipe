@@ -75,6 +75,42 @@ object AppPrefs {
     var riskAckVersion by mutableStateOf("")
         private set
 
+    /** 滑动方向：up（向上，短视频推荐）/ down / left / right */
+    var direction by mutableStateOf("up")
+        private set
+
+    /** 限时：本次最多跑多少秒，0 表示不限 */
+    var limitSec by mutableStateOf(0)
+        private set
+
+    /** 限次：本次最多滑多少页，0 表示不限 */
+    var limitSwipes by mutableStateOf(0)
+        private set
+
+    /** 录制的轨迹（归一化 0–1 的折线，最多 5 条），格式见 [PathCodec] */
+    var recordedPaths by mutableStateOf("")
+        private set
+
+    /** 是否优先使用录制轨迹来滑 */
+    var useRecorded by mutableStateOf(false)
+        private set
+
+    /** 已同意的「用户协议 + 隐私 + 风险告知」版本 */
+    var agreeVersion by mutableStateOf("")
+        private set
+
+    /** 新功能引导已经处理过的版本（含「不再询问」） */
+    var tourVersion by mutableStateOf("")
+        private set
+
+    /** 用户勾了「后续不再询问新功能」 */
+    var tourMuted by mutableStateOf(false)
+        private set
+
+    /** 弹窗里「记住上次选择」总开关 */
+    var rememberChoice by mutableStateOf(true)
+        private set
+
     /**
      * 「这台机器默认该走 Gitee 吗」——启动时算一次就固定，之后不再变。
      * 只看系统环境：中文系统直接 Gitee；非中文但人在东八区也按国内网络走；
@@ -105,6 +141,21 @@ object AppPrefs {
         gapFixedSec = p.getInt("gapFixedSec", 5).coerceIn(MIN_GAP_SEC, MAX_GAP_SEC)
         gapChosen = p.getBoolean("gapChosen", false)
         riskAckVersion = p.getString("riskAckVersion", "").orEmpty()
+        direction = p.getString("direction", "up")?.takeIf { it in DIRECTIONS } ?: "up"
+        limitSec = p.getInt("limitSec", 0).coerceIn(0, MAX_LIMIT_SEC)
+        limitSwipes = p.getInt("limitSwipes", 0).coerceIn(0, MAX_LIMIT_SWIPES)
+        recordedPaths = p.getString("recordedPaths", "").orEmpty()
+        useRecorded = p.getBoolean("useRecorded", false) && recordedPaths.isNotBlank()
+        agreeVersion = p.getString("agreeVersion", "").orEmpty()
+        tourVersion = p.getString("tourVersion", "").orEmpty()
+        tourMuted = p.getBoolean("tourMuted", false)
+        rememberChoice = p.getBoolean("rememberChoice", true)
+        // 「记住上次选择」关掉时，每次冷启动都从默认值开始：方向向上、不限时不限次
+        if (!rememberChoice) {
+            direction = "up"
+            limitSec = 0
+            limitSwipes = 0
+        }
         lang = p.getString("lang", null)?.takeIf { it == "zh" || it == "en" }
             ?: detectSystemLang(ctx)
         updateSource = p.getString("updateSource", "auto")
@@ -151,8 +202,7 @@ object AppPrefs {
     const val MIN_GAP_SEC = 1
     const val MAX_GAP_SEC = 86400
 
-    fun updateTheme(v: String) {
-        themeMode = if (v == "light" || v == "dark") v else "system"
+    fun updateTheme(v: String) {        themeMode = if (v == "light" || v == "dark") v else "system"
         sp?.edit()?.putString("themeMode", themeMode)?.apply()
     }
 
@@ -185,6 +235,67 @@ object AppPrefs {
             "gitee", "github" -> updateSource
             else -> if (Updater.preferGitee()) "gitee" else "github"
         }
+
+    // ------------------------------------------------------------ 方向 / 定时 / 轨迹 / 协议
+
+    /** 滑动方向：短视频场景向上最自然，其余三种用于阅读器、横向列表等 */
+    fun updateDirection(v: String) {
+        direction = if (v in DIRECTIONS) v else "up"
+        sp?.edit()?.putString("direction", direction)?.apply()
+    }
+
+    /** 限时 + 限次：0 都表示不限 */
+    fun updateLimits(sec: Int, swipes: Int) {
+        limitSec = sec.coerceIn(0, MAX_LIMIT_SEC)
+        limitSwipes = swipes.coerceIn(0, MAX_LIMIT_SWIPES)
+        sp?.edit()
+            ?.putInt("limitSec", limitSec)
+            ?.putInt("limitSwipes", limitSwipes)
+            ?.apply()
+    }
+
+    /** 保存录制轨迹（已序列化的字符串，空串表示没有） */
+    fun updateRecordedPaths(v: String) {
+        recordedPaths = v
+        if (v.isBlank() && useRecorded) useRecorded = false
+        sp?.edit()
+            ?.putString("recordedPaths", recordedPaths)
+            ?.putBoolean("useRecorded", useRecorded)
+            ?.apply()
+    }
+
+    fun updateUseRecorded(v: Boolean) {
+        useRecorded = v && recordedPaths.isNotBlank()
+        sp?.edit()?.putBoolean("useRecorded", useRecorded)?.apply()
+    }
+
+    /** 点了「同意并继续」才写入，之后同一协议版本不再打扰 */
+    fun markAgreed(version: String) {
+        agreeVersion = version
+        sp?.edit()?.putString("agreeVersion", version)?.apply()
+    }
+
+    /** 新功能引导处理完（包括选择「不再询问」） */
+    fun markTourDone(version: String, muted: Boolean) {
+        tourVersion = version
+        tourMuted = muted
+        sp?.edit()
+            ?.putString("tourVersion", version)
+            ?.putBoolean("tourMuted", muted)
+            ?.apply()
+    }
+
+    fun updateRememberChoice(v: Boolean) {
+        rememberChoice = v
+        sp?.edit()?.putBoolean("rememberChoice", v)?.apply()
+    }
+
+    /** 用户协议 / 隐私 / 风险告知合并页的版本：改条款才动这个号 */
+    const val AGREEMENT_VERSION = "2026-12-02"
+
+    val DIRECTIONS = setOf("up", "down", "left", "right")
+    const val MAX_LIMIT_SEC = 24 * 3600
+    const val MAX_LIMIT_SWIPES = 9999
 
     /** 只读系统资源里的语言配置（不是进程的 Locale.getDefault），再结合时区 */
     private fun detectSystemLang(ctx: Context): String = try {

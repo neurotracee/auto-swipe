@@ -94,6 +94,11 @@ class SwipeAccessibilityService : AccessibilityService() {
     private var nextAt = 0L
     private var screenReceiver: BroadcastReceiver? = null
 
+    /** 本次运行的限时 / 限次（0 表示不限），开始跑的时候从偏好里拷一份 */
+    private var runLimitSec = 0
+    private var runLimitSwipes = 0
+    private var runStartAt = 0L
+
     // ------------------------------------------------------------ 生命周期
 
     override fun onServiceConnected() {
@@ -175,6 +180,13 @@ class SwipeAccessibilityService : AccessibilityService() {
         AppState.lastGapSeconds = 0
         BallService.instance?.setRunning(true)
 
+        // 限时 / 限次在「开始」这一刻快照，跑到一半改设置不影响本轮
+        runLimitSec = AppPrefs.limitSec.coerceIn(0, AppPrefs.MAX_LIMIT_SEC)
+        runLimitSwipes = AppPrefs.limitSwipes.coerceIn(0, AppPrefs.MAX_LIMIT_SWIPES)
+        runStartAt = SystemClock.uptimeMillis()
+        AppState.limitLeftSeconds = if (runLimitSec > 0) runLimitSec else -1
+        AppState.swipesLeft = if (runLimitSwipes > 0) runLimitSwipes else -1
+
         nextAt = SystemClock.uptimeMillis() + FIRST_DELAY_MS
         handler.post(ticker)
         handler.postDelayed(swiper, FIRST_DELAY_MS)
@@ -185,6 +197,8 @@ class SwipeAccessibilityService : AccessibilityService() {
         if (!loop) {
             AppState.running = false
             AppState.leftSeconds = 0
+            AppState.limitLeftSeconds = -1
+            AppState.swipesLeft = -1
             BallService.instance?.setRunning(false)
             return
         }
@@ -193,6 +207,8 @@ class SwipeAccessibilityService : AccessibilityService() {
         handler.removeCallbacks(ticker)
         AppState.running = false
         AppState.leftSeconds = 0
+        AppState.limitLeftSeconds = -1
+        AppState.swipesLeft = -1
         BallService.instance?.setRunning(false)
     }
 
@@ -202,6 +218,10 @@ class SwipeAccessibilityService : AccessibilityService() {
             if (!loop) return
             val left = nextAt - SystemClock.uptimeMillis()
             AppState.leftSeconds = ((left + 999) / 1000).toInt().coerceAtLeast(0)
+            AppState.limitLeftSeconds = if (runLimitSec > 0) {
+                val rest = runLimitSec * 1000L - (SystemClock.uptimeMillis() - runStartAt)
+                ((rest + 999) / 1000).toInt().coerceAtLeast(0)
+            } else -1
             handler.postDelayed(this, 500)
         }
     }
@@ -210,16 +230,38 @@ class SwipeAccessibilityService : AccessibilityService() {
     private val swiper = object : Runnable {
         override fun run() {
             if (!loop) return
+            // 限次到点：先停，再提示，避免多滑一页
+            if (runLimitSwipes > 0 && count >= runLimitSwipes) {
+                stopWithReason(
+                    "已到设定的 $runLimitSwipes 次，自动停下",
+                    "Stopped after $runLimitSwipes swipes"
+                )
+                return
+            }
+            // 限时到点同理
+            if (runLimitSec > 0 && SystemClock.uptimeMillis() - runStartAt >= runLimitSec * 1000L) {
+                stopWithReason(
+                    "已跑满设定时长，自动停下",
+                    "Stopped after the set duration"
+                )
+                return
+            }
             val ok = swipeOnce()
             if (ok) {
                 count++
                 AppState.swipeCount = count
+                if (runLimitSwipes > 0) AppState.swipesLeft = (runLimitSwipes - count).coerceAtLeast(0)
             }
             val gap = randomGap()
             AppState.lastGapSeconds = (gap / 1000).toInt()
             nextAt = SystemClock.uptimeMillis() + gap
             handler.postDelayed(this, gap)
         }
+    }
+
+    private fun stopWithReason(zh: String, en: String) {
+        stop()
+        toast(if (AppPrefs.lang == "en") en else zh)
     }
 
     /**
@@ -292,14 +334,53 @@ class SwipeAccessibilityService : AccessibilityService() {
 
     /** 生成一条「像手指」的轨迹，并按速度切成三段 */
     private fun buildPlan(w: Float, h: Float): Plan {
-        val startX = w * (0.40f + Random.nextFloat() * 0.20f)          // 40%–60%
-        val endX = startX + w * (Random.nextFloat() - 0.5f) * 0.05f    // 起止横向差 ≤5% 宽
-        val startY = h * (0.735f + Random.nextFloat() * 0.065f)        // 73.5%–80%
-        val endY = h * (0.275f + Random.nextFloat() * 0.070f)          // 27.5%–34.5%
+        // 有录制轨迹且用户开着「用录制轨迹」：按录的那条走，位置、缩放各带一点随机
+        if (AppPrefs.useRecorded) {
+            val recorded = PathCodec.decode(AppPrefs.recordedPaths)
+            if (recorded.isNotEmpty()) return buildRecordedPlan(w, h, recorded.random())
+        }
 
-        val amp = w * (0.006f + Random.nextFloat() * 0.010f)           // 弯曲 0.6%–1.6% 宽
-        val micro = w * (0.002f + Random.nextFloat() * 0.005f)         // 细波动 0.2%–0.7% 宽
-        val bend = (Random.nextFloat() - 0.5f) * 1.2f                  // 弯曲方向、强弱
+        val dir = AppPrefs.direction
+        val vertical = dir == "up" || dir == "down"
+        val lateralSize = if (vertical) w else h
+
+        val startX: Float
+        val startY: Float
+        val endX: Float
+        val endY: Float
+        when (dir) {
+            // 向下：起点在上 20%–26.5%，终点落在 65.5%–72.5%
+            "down" -> {
+                startX = w * (0.40f + Random.nextFloat() * 0.20f)
+                endX = startX + w * (Random.nextFloat() - 0.5f) * 0.05f
+                startY = h * (0.20f + Random.nextFloat() * 0.065f)
+                endY = h * (0.655f + Random.nextFloat() * 0.070f)
+            }
+            // 向左：横向阅读器、横向列表用，纵向落在屏幕中线附近
+            "left" -> {
+                startY = h * (0.45f + Random.nextFloat() * 0.10f)
+                endY = startY + h * (Random.nextFloat() - 0.5f) * 0.05f
+                startX = w * (0.78f + Random.nextFloat() * 0.07f)
+                endX = w * (0.15f + Random.nextFloat() * 0.07f)
+            }
+            "right" -> {
+                startY = h * (0.45f + Random.nextFloat() * 0.10f)
+                endY = startY + h * (Random.nextFloat() - 0.5f) * 0.05f
+                startX = w * (0.15f + Random.nextFloat() * 0.07f)
+                endX = w * (0.78f + Random.nextFloat() * 0.07f)
+            }
+            // 默认向上：短视频 / 信息流最自然的翻页方向
+            else -> {
+                startX = w * (0.40f + Random.nextFloat() * 0.20f)          // 40%–60%
+                endX = startX + w * (Random.nextFloat() - 0.5f) * 0.05f    // 起止横向差 ≤5% 宽
+                startY = h * (0.735f + Random.nextFloat() * 0.065f)        // 73.5%–80%
+                endY = h * (0.275f + Random.nextFloat() * 0.070f)          // 27.5%–34.5%
+            }
+        }
+
+        val amp = lateralSize * (0.006f + Random.nextFloat() * 0.010f)   // 弯曲 0.6%–1.6%
+        val micro = lateralSize * (0.002f + Random.nextFloat() * 0.005f) // 细波动 0.2%–0.7%
+        val bend = (Random.nextFloat() - 0.5f) * 1.2f                    // 弯曲方向、强弱
         val total = Random.nextLong(SWIPE_MS_MIN, SWIPE_MS_MAX + 1)
 
         val n = 30
@@ -307,16 +388,23 @@ class SwipeAccessibilityService : AccessibilityService() {
         val ys = FloatArray(n + 1)
         for (i in 0..n) {
             val t = i.toFloat() / n
-            // 纵向严格单调：方向上永远是一次完整的上滑，不会滑到一半折回来
+            // 主轴严格单调，保证一定从起点滑到终点，不会滑到一半折回来
+            xs[i] = startX + (endX - startX) * t
             ys[i] = startY + (endY - startY) * t
             val sway = amp * sin(PI * t.toDouble()).toFloat() * bend
             val wiggle = micro * sin(PI * (2.1 * t + 0.35)).toFloat()
-            xs[i] = startX + (endX - startX) * t + sway + wiggle
+            // 摆动加在垂直于运动方向的那一根轴上
+            if (vertical) xs[i] += sway + wiggle else ys[i] += sway + wiggle
         }
 
-        // 距离切分：起步 30%、主体 50%、收尾 20%（对应时间 42% / 36% / 22%）
-        val cut1 = (n * 0.30f).toInt()
-        val cut2 = (n * 0.80f).toInt()
+        return planFromPoints(xs, ys, total)
+    }
+
+    /** 把一串点按「起步 30% / 主体 50% / 收尾 20%」切三段，时间 42% / 36% / 22% */
+    private fun planFromPoints(xs: FloatArray, ys: FloatArray, total: Long): Plan {
+        val n = xs.size - 1
+        val cut1 = (n * 0.30f).toInt().coerceIn(1, n - 1)
+        val cut2 = (n * 0.80f).toInt().coerceIn(cut1 + 1, n - 1)
 
         fun subPath(from: Int, to: Int): Path = Path().apply {
             moveTo(xs[from], ys[from])
@@ -334,6 +422,42 @@ class SwipeAccessibilityService : AccessibilityService() {
             ),
             ms1 + ms2 + ms3
         )
+    }
+
+    /**
+     * 按用户录制的轨迹回放。
+     *
+     * 录的时候是归一化坐标（相对录制框），这里映射到整屏：整体缩放 0.96–1.04、
+     * 平移 ±0.35% 屏宽，再叠一点 0.15% 级的高频抖动——同一条轨迹每次都不一样，
+     * 但形状和方向仍然是用户自己画的那条。
+     */
+    private fun buildRecordedPlan(w: Float, h: Float, path: List<Pair<Float, Float>>): Plan {
+        val pts = PathCodec.simplify(path, 36)
+        val k = 0.96f + Random.nextFloat() * 0.08f
+        val dx = (Random.nextFloat() - 0.5f) * w * 0.007f
+        val dy = (Random.nextFloat() - 0.5f) * h * 0.006f
+        val cx = w / 2f
+        val cy = h / 2f
+        val xs = FloatArray(pts.size)
+        val ys = FloatArray(pts.size)
+        for (i in pts.indices) {
+            val (nx, ny) = pts[i]
+            xs[i] = cx + (nx - 0.5f) * w * k + dx + (Random.nextFloat() - 0.5f) * w * 0.0015f
+            ys[i] = cy + (ny - 0.5f) * h * k + dy + (Random.nextFloat() - 0.5f) * h * 0.0015f
+        }
+        // 轨迹越长，给的时间越长，但压在 420–700ms，避免看起来像甩动
+        val len = run {
+            var acc = 0f
+            for (i in 1 until pts.size) {
+                val ax = xs[i] - xs[i - 1]
+                val ay = ys[i] - ys[i - 1]
+                acc += kotlin.math.sqrt(ax * ax + ay * ay)
+            }
+            acc
+        }
+        val span = maxOf(w, h).coerceAtLeast(1f)
+        val total = (420L + (len / span * 260f).toLong()).coerceIn(420L, 700L)
+        return planFromPoints(xs, ys, total)
     }
 
     /**

@@ -113,18 +113,37 @@ fun GapDialog(firstRun: Boolean, onDone: () -> Unit) {
     var maxText by remember { mutableStateOf(hi.toString()) }
     var fixText by remember { mutableStateOf(fix.toString()) }
 
+    // 输入框的单位：秒 / 分 / 时。存储仍然是秒，换单位只是换个写法，避免老人对着 5400 发愣
+    var unitSel by remember { mutableStateOf("s") }
+    val factor = when (unitSel) {
+        "m" -> 60
+        "h" -> 3600
+        else -> 1
+    }
+    val unitLabel = when (unitSel) {
+        "m" -> tr("分", "min")
+        "h" -> tr("时", "h")
+        else -> tr("秒", "s")
+    }
+    fun display(sec: Int): String = if (factor == 1) sec.toString()
+    else ((sec.toFloat() / factor).roundToInt().coerceAtLeast(1)).toString()
+
+    fun resyncTexts() {
+        minText = display(lo)
+        maxText = display(hi)
+        fixText = display(fix)
+    }
+
     val bad = mode == "random" && lo > hi
 
     fun applyPreset(sec: Int) {
         if (mode == "random") {
             hi = sec
             lo = max(GAP_MIN, min(sec, max(1, sec / 3)))
-            minText = lo.toString()
-            maxText = hi.toString()
         } else {
             fix = sec
-            fixText = fix.toString()
         }
+        resyncTexts()
     }
 
     SheetDialog(onDismiss = { if (!firstRun) onDone() }) {
@@ -145,41 +164,47 @@ fun GapDialog(firstRun: Boolean, onDone: () -> Unit) {
         }
 
         CardGap(14)
+        UnitSeg(unitSel) { u ->
+            unitSel = u
+            resyncTexts()
+        }
+
+        CardGap(14)
         if (mode == "random") {
             PaceSliderField(
                 label = tr("最小秒数", "Minimum"),
                 value = lo,
                 text = minText,
-                onSlider = { v -> lo = v; minText = v.toString() },
+                onSlider = { v -> lo = v; minText = display(v) },
                 onText = { raw ->
                     minText = digitsOnly(raw)
-                    minText.toIntOrNull()?.let { if (it in GAP_MIN..GAP_MAX) lo = it }
+                    minText.toIntOrNull()?.let { lo = (it * factor).coerceIn(GAP_MIN, GAP_MAX) }
                 },
-                unit = tr("秒", "s")
+                unit = unitLabel
             )
             CardGap(14)
             PaceSliderField(
                 label = tr("最大秒数", "Maximum"),
                 value = hi,
                 text = maxText,
-                onSlider = { v -> hi = v; maxText = v.toString() },
+                onSlider = { v -> hi = v; maxText = display(v) },
                 onText = { raw ->
                     maxText = digitsOnly(raw)
-                    maxText.toIntOrNull()?.let { if (it in GAP_MIN..GAP_MAX) hi = it }
+                    maxText.toIntOrNull()?.let { hi = (it * factor).coerceIn(GAP_MIN, GAP_MAX) }
                 },
-                unit = tr("秒", "s")
+                unit = unitLabel
             )
         } else {
             PaceSliderField(
                 label = tr("固定间隔", "Fixed interval"),
                 value = fix,
                 text = fixText,
-                onSlider = { v -> fix = v; fixText = v.toString() },
+                onSlider = { v -> fix = v; fixText = display(v) },
                 onText = { raw ->
                     fixText = digitsOnly(raw)
-                    fixText.toIntOrNull()?.let { if (it in GAP_MIN..GAP_MAX) fix = it }
+                    fixText.toIntOrNull()?.let { fix = (it * factor).coerceIn(GAP_MIN, GAP_MAX) }
                 },
-                unit = tr("秒", "s")
+                unit = unitLabel
             )
             CardGap(8)
             CardHint(
@@ -220,9 +245,9 @@ fun GapDialog(firstRun: Boolean, onDone: () -> Unit) {
             onClick = {
                 AppPrefs.updateGap(
                     mode = mode,
-                    minSec = (minText.toIntOrNull() ?: lo).coerceIn(GAP_MIN, GAP_MAX),
-                    maxSec = (maxText.toIntOrNull() ?: hi).coerceIn(GAP_MIN, GAP_MAX),
-                    fixedSec = (fixText.toIntOrNull() ?: fix).coerceIn(GAP_MIN, GAP_MAX)
+                    minSec = ((minText.toIntOrNull() ?: lo) * factor).coerceIn(GAP_MIN, GAP_MAX),
+                    maxSec = ((maxText.toIntOrNull() ?: hi) * factor).coerceIn(GAP_MIN, GAP_MAX),
+                    fixedSec = ((fixText.toIntOrNull() ?: fix) * factor).coerceIn(GAP_MIN, GAP_MAX)
                 )
                 if (firstRun) AppPrefs.markGapChosen()
                 onDone()
@@ -255,9 +280,43 @@ private fun ModeSeg(mode: String, onMode: (String) -> Unit) {
     }
 }
 
+/** 单位切换：秒 / 分 / 时。只改输入框的写法，底层始终存秒 */
 @Composable
-private fun SegButton(text: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(
+private fun UnitSeg(sel: String, onSel: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        CardEyebrow(tr("填写单位", "Unit"))
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("s" to tr("秒", "s"), "m" to tr("分", "min"), "h" to tr("时", "h")).forEach { (key, label) ->
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(
+                            if (sel == key) BrandBlue.copy(alpha = 0.10f)
+                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                        )
+                        .border(
+                            1.dp,
+                            if (sel == key) BrandBlue.copy(alpha = 0.55f) else cardStroke(),
+                            RoundedCornerShape(999.dp)
+                        )
+                        .clickable { onSel(key) }
+                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                ) {
+                    Text(
+                        label,
+                        fontSize = 12.sp,
+                        fontWeight = if (sel == key) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (sel == key) BrandBlue else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SegButton(text: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {    Box(
         modifier
             .height(44.dp)
             .clip(RoundedCornerShape(12.dp))
