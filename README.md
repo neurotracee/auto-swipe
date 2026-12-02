@@ -19,7 +19,7 @@
   <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主视觉：首页与设置页">
 </p>
 
-<p align="center"><sub>主视觉图：为宣传绘制，不是真机截图；画面内容代表 v1.0.4.2 时期（当时应用名为「自动翻页」）。<br>当前界面请以下方「界面」一节的真机截图为准。</sub></p>
+<p align="center"><sub>主视觉图：真机界面（首页 + 轨迹录制页）合成，对应 v1.1.6.0。<br>完整界面见下方「界面」一节的真机截图。</sub></p>
 
 只做一件事的安卓小工具：用无障碍服务按 **你自己设定的节奏**（默认 2–30 秒随机，也可固定秒数），
 替你从下往上滑一次；配一个可拖动的悬浮球，点一下开始、再点一下立刻停。
@@ -33,6 +33,18 @@
 
 <p align="center"><sub>截图取自 OPPO Find X6 Pro（Android 16，1440×3168），系统字号调大过一档，因此一屏能装的内容比默认字号少；<br>不同机型、字号与深色模式下换行位置可能略有差别，具体以应用在你的手机上实际显示为准。外壳是后期套的装饰性边框，屏幕内的像素未做改动。</sub></p>
 
+<br>
+<h3 align="center">底部四个菜单：首页 / 滑动 / 轨迹 / 设置</h3>
+<p align="center">图标配文字，选中项整块变蓝。方向、节奏、定时、次数、轨迹录制各归其位，不用再钻进设置里找二级菜单。</p>
+<p align="center">
+  <img src="docs/img/shots-1.1.6.0/tabs-zh.png" width="62%" alt="底部四个菜单：首页 / 滑动 / 轨迹 / 设置">
+</p>
+<br>
+<h3 align="center">轨迹录制：选方向 → 看示范 → 自己划一条</h3>
+<p align="center">三步各自一屏。选完方向才弹示范浮层，再进独立录制页：先点「开始录制」，按住拖动手动划，松手即存；<br>每条都按你平时刷视频的节奏来，建议录 3–5 条，回放就按这条的速度走。</p>
+<p align="center">
+  <img src="docs/img/shots-1.1.6.0/path-zh.png" width="100%" alt="轨迹三步：选方向、悬浮示范窗、录制页（空态与已录一条）">
+</p>
 <br>
 <h3 align="center">主界面：首页状态、设置一级、关于与开源信息</h3>
 <p align="center">首页显示当前状态与「已翻 N 页」，齿轮进设置，最下面一行进关于与开源信息。</p>
@@ -61,11 +73,8 @@
   <img src="docs/img/showcase/show-star-zh.png" width="46%" alt="关于页：双平台 Star 入口、赞赏码、版本号">
 </p>
 <br>
-<h3 align="center">底部四个菜单（1.1.5.0 新增）</h3>
-<p align="center">首页 / 滑动 / 轨迹 / 设置，图标配文字，选中项整块变蓝，跟主流工具类 App 一样的分栏；<br>方向、节奏、定时、次数、录制各归其位，不用再钻进设置里找二级菜单。</p>
-<p align="center">
-  <img src="docs/img/shots-1.1.5.0/tabs-zh.png" width="62%" alt="底部四个菜单：首页 / 滑动 / 轨迹 / 设置">
-</p>
+<h3 align="center">第一次打开：三道门，一次问清</h3>
+<p align="center">合并同意页（协议 + 隐私 + 风险）→ 新功能说明 → 节奏设置，之后不再重复打扰。</p>
 
 ---
 
@@ -212,23 +221,32 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 
 方向和定时、次数是即时保存的：点完那颗 chip 或拨开关就写进偏好，下次滑动直接按新值走。
 
-## 1.1.6.0 这一版：录制重做
+## 这一版（v1.1.6.0）能做什么
 
-- **三步各自一屏**：选方向（整页居中）→ 示范（浮层窗口，选完才弹，可重播）→ 录制（独立一屏）。页面本身不滚动，不用上下滑着找按钮。
-- **示范几何**：四个方向都收敛成近乎笔直（侧向约 1%），下滑真正自上而下、右 → 左真正自右而左，与文字说明严格一致。
-- **先点「开始录制」才收手指**，画布实时显示你正在划的那条线（外发光 + 主线 + 笔尖），松手即存。
-- **记录你的节奏**：每个点带相对时间，回放按你这条的速度走（260–1200 毫秒内），不再一律同速。
-- **历史可改**：上一条 / 下一条、重录这条、撤销 / 恢复。
-- **加一点随机抖动**（默认开）：在你这條轨迹上小幅改变起止点、缩放与速度；关掉则逐点复刻。
-- **建议录 3–5 条，每条都按平时刷视频的节奏划**——录的条数越多、节奏越接近日常，回放越不像机器。
+**滑得对方向**
 
-## 1.1.5.0 新增的能力
+- 向上 / 向下 / 向左 / 向右四选一，话音与画面一致：下滑真的自上而下，右 → 左真的自右而左。
+- 只换主轴，随机起止点、S 形弯曲、细波动、三段变速与抖动全部保留；主轴严格单调，不会滑到一半折回来。
+- 首页缺无障碍或悬浮窗权限时，对应那一行会闪红并给出「去打开」，按钮本身不再被禁用；连续两轮闪红后仍可继续点击。
 
-- **方向**：向上 / 向下 / 向左 / 向右四选一。只换主轴，随机起止点、S 形弯曲、细波动、三段变速与抖动全部保留，主轴严格单调，不会滑到一半折回来。
-- **定时与次数**：本次总时长（分钟 / 小时）与本次最多滑多少页，任一项到点自停并提示；限次是先判断再滑，不会多滑一页。两项都能单独关成「不限」。
-- **每页停留**：就是两次滑动之间的间隔，支持秒 / 分 / 时填写、随机区间或固定间隔，范围 1 秒–1 天。
-- **轨迹录制**：先看一段示范动画，再在录制框里划 3–5 条；开启「按录制的轨迹滑」后每次随机挑一条回放，叠加小幅缩放、平移与高频抖动。只存在本机，不上传，也不申请任何新权限。
-- **首启三道门**：合并同意页（协议 + 隐私 + 风险，必须勾选才能进）→ 新功能说明（可「记住上次选择」「下次不再询问」）→ 节奏设置（只问一次）。
+**按你的节奏滑**
+
+- 两次滑动之间的间隔（每页停留）：秒 / 分 / 时都能填，随机区间或固定值，范围 1 秒 – 1 天。
+- 定时与次数：本次总时长（分钟 / 小时）与最多滑多少页，任一项到点自停并提示；限次先判断再滑，不会多滑一页。两项都能单独关成「不限」。
+- 悬浮球一键启停，通知栏和首页按钮同样能停；隐藏悬浮球会一并停掉正在跑的循环。
+
+**录下你自己的滑法（这一版重做）**
+
+- 三步各自一屏：选方向（整页居中）→ 示范（浮层窗口，选完才弹，可重播）→ 录制（独立一屏）。页面本身不滚动，不用上下滑着找按钮。
+- 先点「开始录制」再落指，画布实时显示你正在划的那条线（外发光 + 主线 + 笔尖），松手即存。
+- 每个点带相对时间，回放按你这条的速度走（260–1200 毫秒内），不再一律同速。
+- 上一条 / 下一条、重录这条、撤销 / 恢复都支持；建议录 3–5 条，每条按平时刷视频的节奏划，条数越多越像真人。
+- **加一点随机抖动**（默认开）：在你这套轨迹上小幅改变起止点、缩放与速度，更像真人反复划；关掉则逐点复刻。
+- 轨迹只存在本机，不上传，也不申请任何新权限。
+
+**第一次打开**
+
+- 三道门：合并同意页（协议 + 隐私 + 风险，必须勾选）→ 新功能说明（可记住选择、下次不再询问）→ 节奏设置（只问一次）。
 
 ## 设置
 
@@ -440,7 +458,7 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
   <img src="docs/img/hero-en.png" width="100%" alt="AutoSwipe hero artwork: home and settings">
 </p>
 
-<p align="center"><sub>Hero artwork: drawn for promotion, not a device screenshot; it shows the v1.0.4.2 era, when the app was called「自动翻页」.<br>The current UI is documented by the real-device captures in “Screenshots” below.</sub></p>
+<p align="center"><sub>Hero artwork: real device UI (home + path recorder) composited, matching v1.1.6.0.<br>See the real-device captures in “Screenshots” below for the full UI.</sub></p>
 
 **AutoSwipe** does exactly one thing: at **the pace you pick** (2–30 s at random by default, or a
 fixed interval) it performs a swipe-up gesture for you through the Accessibility Service, and a
@@ -460,6 +478,18 @@ differ slightly on other devices, font sizes and dark mode; what the app actuall
 is the reference. The phone body is a decorative frame added afterwards; the pixels inside the screen
 were not altered.</sub></p>
 
+<br>
+<h3 align="center">Four bottom tabs: Home / Swipe / Path / Settings</h3>
+<p align="center">Icon over label, the selected tab turns blue. Direction, pace, limits and recording each live on their own page instead of hiding behind settings.</p>
+<p align="center">
+  <img src="docs/img/shots-1.1.6.0/tabs-en.png" width="62%" alt="Four bottom tabs: Home / Swipe / Path / Settings">
+</p>
+<br>
+<h3 align="center">Path recording: pick a direction, watch the demo, draw your own</h3>
+<p align="center">One screen per step. The demo sheet only appears after you pick a direction, then the recorder opens with its own screen:<br>tap Start, press and drag inside the box, lift to save. Record 3–5 swipes at your normal viewing pace.</p>
+<p align="center">
+  <img src="docs/img/shots-1.1.6.0/path-en.png" width="100%" alt="Path recording in three steps: direction, demo sheet, recorder (empty and one saved)">
+</p>
 <br>
 <h3 align="center">Main UI: home status, settings and about</h3>
 <p align="center">The home screen shows the current state and 「已翻 N 页」; the gear opens settings, and the last row opens About &amp; open source.</p>
@@ -489,11 +519,8 @@ were not altered.</sub></p>
   <img src="docs/img/showcase/show-star-en.png" width="46%" alt="English about page: both star links, tip QR, version">
 </p>
 <br>
-<h3 align="center">Four bottom tabs (new in 1.1.5.0)</h3>
-<p align="center">Home / Swipe / Path / Settings — icon over label, the selected tab turns blue, the usual bottom-bar pattern.<br>Direction, pace, limits and recording each live on their own page instead of hiding behind settings.</p>
-<p align="center">
-  <img src="docs/img/shots-1.1.5.0/tabs-en.png" width="62%" alt="Four bottom tabs: Home / Swipe / Path / Settings">
-</p>
+<h3 align="center">First launch: three gates, asked once</h3>
+<p align="center">Combined consent (terms + privacy + risk) → what's new → pace setup. It does not ask again.</p>
 
 ### Download & install
 
@@ -625,31 +652,32 @@ switches with the tab:
 Direction, duration and count save the moment you tap a chip or flip a switch, and the next swipe uses
 the new value.
 
-### What 1.1.6.0 changes: recording rebuilt
+### What this version (v1.1.6.0) does
 
-- **One screen per step** — direction (centred page) → demo (a floating window that only appears after you pick, replayable) → recording (its own screen). Nothing scrolls, so no hunting for buttons.
-- **Demo geometry** — all four directions are now almost perfectly straight (about 1% lateral bow); down really goes top-to-bottom and right-to-left really goes right-to-left, exactly as labelled.
-- **Tap Start first** — the canvas ignores your finger until you do, then draws your stroke live (glow + line + pen tip); releasing saves it.
-- **Your own tempo is recorded** — every point carries a relative timestamp, and playback follows that stroke's speed (clamped to 260–1200 ms) instead of one fixed duration.
-- **Editable history** — previous / next, re-record this one, undo and redo.
+**Right direction**
+
+- Up / down / left / right, and the motion matches the label: down really runs top-to-bottom, right-to-left really runs right-to-left.
+- Only the main axis rotates; randomised start and end points, the S-curve, the fine wobble, the three-stage speed and the jitter all stay, and the axis is strictly monotonic so a swipe never turns back halfway.
+- If accessibility or the overlay permission is missing, that row flashes red with a “Turn on” shortcut instead of disabling the start button.
+
+**Your own pace**
+
+- Dwell per page — the gap between swipes, typed in seconds / minutes / hours, random range or fixed, 1 s to 1 day.
+- Limits — a run duration (minutes / hours) and a maximum swipe count; whichever hits first stops the loop with a toast, and the count is checked before each swipe so 100 means exactly 100. Either can be switched off.
+- One tap on the floating ball starts or stops; the notification and the home button stop it too, and hiding the ball also stops a running loop.
+
+**Record your own swipe (rebuilt in this version)**
+
+- One screen per step — direction (centred page) → demo (a floating window that only appears after you pick, replayable) → recording (its own screen). Nothing scrolls, so no hunting for buttons.
+- Tap Start first, then draw: the canvas shows your stroke live (glow + line + pen tip), and releasing saves it.
+- Every point carries a relative timestamp, and playback follows that stroke's speed (clamped to 260–1200 ms) instead of one fixed duration.
+- Previous / next, re-record this one, undo and redo. Record 3–5 paths, each at your normal pace — the closer their rhythm to your daily swiping, the less machine-like the playback.
 - **Random jitter toggle** (on by default) — small variation in start/end, scale and speed on top of your stroke; turn it off for a point-for-point replica.
-- **Record 3–5 paths, each at your normal pace** — the more strokes and the closer their rhythm to your daily swiping, the less machine-like the playback.
+- Paths stay on the device only, are never uploaded, and require no extra permission.
 
-### What 1.1.5.0 adds
+**First launch**
 
-- **Direction** — up / down / left / right. Only the main axis rotates; randomised start and end points,
-  the S-curve, the fine wobble, the three-stage speed and the jitter all stay, and the axis is strictly
-  monotonic so a swipe never turns back halfway.
-- **Limits** — a run duration (minutes / hours) and a maximum swipe count; whichever hits first stops the
-  loop with a toast, and the count is checked before each swipe so 100 means exactly 100. Either can be
-  switched off.
-- **Dwell per page** — the gap between swipes, typed in seconds / minutes / hours, random range or fixed,
-  1 s to 1 day.
-- **Path recording** — watch a looping demo, draw 3–5 swipes, then enable “Use recorded paths”; each swipe
-  picks one at random with small scaling, translation and jitter. Stored on the device only, never
-  uploaded, no extra permission.
-- **Three first-launch gates** — merged consent (terms + privacy + risk, must be ticked), what's new
-  (with “remember my choices” and “don't ask again”), then the one-off pace setup.
+- Three gates: merged consent (terms + privacy + risk, must be ticked), what's new (with “remember my choices” and “don't ask again”), then the one-off pace setup.
 
 ### Settings (two levels)
 

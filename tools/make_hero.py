@@ -65,27 +65,27 @@ def main():
     f_small = ImageFont.truetype(FONT_RG, 23)
 
     if lang == "zh":
-        title = "自动翻页"
+        title = "自动滑屏器"
         sub = [
-            "AutoSwipe · 2–30 秒随机间隔",
-            "拟人轨迹上滑 · 悬浮球一键启停",
-            "全程离线 · 不读屏幕 · 不需要 root",
+            "AutoSwipe · 上下左右，方向你来定",
+            "录制自己的滑法 · 带回放节奏与轻微抖动",
+            "2–30 秒随机 · 全程离线 · 不读屏幕 · 免 root",
         ]
         pills = ["无需 root", "全程离线", "不读屏幕"]
-        note1 = "效果图仅供参考，具体以实际界面为准 · 本图由 AI 生成"
+        note1 = "效果图仅供参考，具体以实际界面为准 · 截图为真机拍摄"
         note2 = "思路借鉴 DSH Go 项目，详见 GitHub：ccch1mneyyy/dsh-go"
-        shots = ["docs/img/framed/home-zh.png", "docs/img/framed/settings-zh.png"]
+        shots = ["docs/img/hero/home-zh.png", "docs/img/hero/path-zh.png"]
     else:
         title = "AutoSwipe"
         sub = [
-            "Swipe-up for Android, no screen taps",
-            "Random 2–30 s · human-like swipe path",
-            "One tap on the ball to start or stop",
+            "Swipe up, down, left or right — your call",
+            "Record your own swipe, replay at your pace",
+            "Random 2–30 s · offline · no screen reading · no root",
         ]
         pills = ["No root", "Fully offline", "No screen reading"]
-        note1 = "Visual for reference only; the real UI prevails — AI-generated"
+        note1 = "Visual for reference only; the real UI prevails — real device shots"
         note2 = "Layout inspired by the DSH Go project — see GitHub: ccch1mneyyy/dsh-go"
-        shots = ["docs/img/framed/home-en.png", "docs/img/framed/settings-en.png"]
+        shots = ["docs/img/hero/home-en.png", "docs/img/hero/path-en.png"]
 
     # 标题
     title_y = 168
