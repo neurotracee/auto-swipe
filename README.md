@@ -19,7 +19,7 @@
   <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主视觉：首页与轨迹录制页">
 </p>
 
-<p align="center"><sub>主视觉图：真机界面（首页 + 轨迹录制页）合成，对应 v1.1.6.0。<br>完整界面见下方「界面」一节的真机截图。</sub></p>
+<p align="center"><sub>主视觉图：真机界面（首页 + 轨迹录制页）合成。<br>完整界面见下方「界面」一节的真机截图。</sub></p>
 
 只做一件事的安卓小工具：用无障碍服务按 **你自己设定的节奏**（默认 2–30 秒随机，也可固定秒数），
 
@@ -453,7 +453,7 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
   <img src="docs/img/hero-en.png" width="100%" alt="AutoSwipe hero artwork: home and settings">
 </p>
 
-<p align="center"><sub>Hero artwork: real device UI (home + path recorder) composited, matching v1.1.6.0.<br>See the real-device captures in “Screenshots” below for the full UI.</sub></p>
+<p align="center"><sub>Hero artwork: real device UI (home + path recorder) composited.<br>See the real-device captures in “Screenshots” below for the full UI.</sub></p>
 
 **AutoSwipe** does exactly one thing: at **the pace you pick** (2–30 s at random by default, or a
 fixed interval) it performs a swipe-up gesture for you through the Accessibility Service, and a

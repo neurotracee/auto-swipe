@@ -427,9 +427,9 @@ class SwipeAccessibilityService : AccessibilityService() {
     /**
      * 按用户录制的轨迹回放。
      *
-     * 录的时候是归一化坐标（相对录制框），这里映射到整屏：整体缩放 0.96–1.04、
-     * 平移 ±0.35% 屏宽，再叠一点 0.15% 级的高频抖动——同一条轨迹每次都不一样，
-     * 但形状和方向仍然是用户自己画的那条。
+     * 录的时候 x、y 分别按白板宽、高归一化，所以这里必须先按白板的宽高比
+     * （[AppPrefs.pathAspect]）等比放大，横竖用同一个缩放——否则一条轻微左弯的线
+     * 会被拉成大弧。整体再缩放 0.96–1.04、平移 ±0.35% 屏宽、叠 0.15% 级微抖。
      */
     private fun buildRecordedPlan(w: Float, h: Float, path: List<PathCodec.PT>): Plan {
         val pts = PathCodec.simplify(path, 36)
@@ -437,17 +437,20 @@ class SwipeAccessibilityService : AccessibilityService() {
         // 抖动开关：开着才做整体缩放、起止点平移和逐点微抖；关掉就是逐点复刻
         val jitter = AppPrefs.pathJitter
         val k = if (jitter) 0.96f + Random.nextFloat() * 0.08f else 1f
-        val dx = if (jitter) (Random.nextFloat() - 0.5f) * w * 0.007f else 0f
-        val dy = if (jitter) (Random.nextFloat() - 0.5f) * h * 0.006f else 0f
+        val aspect = AppPrefs.pathAspect.coerceIn(0.3f, 5f)
+        // 等比缩放：宽度优先，太高就按高度收一点，保证整条轨迹都在屏内
+        val s = minOf(w, h * 0.98f / aspect) * k
+        val strokeH = s * aspect
+        val ox = (w - s) / 2f + if (jitter) (Random.nextFloat() - 0.5f) * w * 0.007f else 0f
+        val oy = ((h - strokeH) / 2f).coerceAtLeast(0f) +
+            if (jitter) (Random.nextFloat() - 0.5f) * h * 0.006f else 0f
         val jx = if (jitter) w * 0.0015f else 0f
         val jy = if (jitter) h * 0.0015f else 0f
-        val cx = w / 2f
-        val cy = h / 2f
         val xs = FloatArray(pts.size)
         val ys = FloatArray(pts.size)
         for (i in pts.indices) {
-            xs[i] = cx + (pts[i].x - 0.5f) * w * k + dx + (Random.nextFloat() - 0.5f) * jx
-            ys[i] = cy + (pts[i].y - 0.5f) * h * k + dy + (Random.nextFloat() - 0.5f) * jy
+            xs[i] = ox + pts[i].x * s + (Random.nextFloat() - 0.5f) * jx
+            ys[i] = oy + pts[i].y * s + (Random.nextFloat() - 0.5f) * jy
         }
         // 时间按用户录制时的手速走：拿他这次从按下到抬手的总时长，稍微收敛到可用区间，
         // 太快会被系统判成大甩，太慢会像卡住。开抖动时 ±8%，更像真人不会分秒不差。

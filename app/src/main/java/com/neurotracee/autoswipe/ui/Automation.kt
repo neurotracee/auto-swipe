@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -551,6 +552,178 @@ fun RecordDialog(onDone: () -> Unit) {
 /** 三步：选方向 / 看示范（浮层）/ 录制（独立一屏） */
 private enum class PathStage { Pick, Demo, Rec }
 
+/**
+ * 录制弹窗：点「开始录制」后铺一块接近整屏的白板，用户按平时的幅度与速度划一下，
+ * 松手即保存。坐标按白板尺寸归一化，回放时等比放大到整屏，不需要额外换算。
+ */
+@Composable
+private fun RecorderSheet(
+    count: Int,
+    maxPaths: Int,
+    onCancel: () -> Unit,
+    onSave: (List<PathCodec.PT>) -> Unit
+) {
+    var live by remember { mutableStateOf<List<PathCodec.PT>>(emptyList()) }
+    var boardSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+
+    Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        // Dialog 的高度默认随内容走（wrap_content），所以这里直接把内容要到整屏高，
+        // 窗口自然被撑满，白板才是真正的一块大白板。
+        val screenH = LocalConfiguration.current.screenHeightDp.dp
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(screenH)
+                .background(Color(0xFFF3F6FC))
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+        ) {
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(44.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    GhostButton(tr("取消", "Cancel"), onClick = onCancel)
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        tr("录制一条轨迹", "Record a path"),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "已录 " + count + " / " + maxPaths,
+                        fontSize = 11.5.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                CardGap(10)
+                Text(
+                    tr(
+                        "按住屏幕，按你平时刷视频的幅度和速度划一下",
+                        "Press, then swipe at your normal distance and speed"
+                    ),
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFF2F55D4)
+                )
+                CardGap(4)
+                Text(
+                    tr(
+                        "松手即保存。这里只录不滑，不会真的翻你的屏幕。",
+                        "Lift to save. This only records — your screen will not scroll."
+                    ),
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp,
+                    color = Color(0xFF5B6B8F)
+                )
+
+                CardGap(12)
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .onSizeChanged { boardSize = it }
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color.White)
+                        .border(2.dp, BrandBlue.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
+                        .pointerInput(Unit) {
+                            var t0 = 0L
+                            detectDragGestures(
+                                onDragStart = { off ->
+                                    t0 = System.currentTimeMillis()
+                                    val n = toNorm(off, boardSize)
+                                    live = listOf(PathCodec.PT(n.first, n.second, 0L))
+                                },
+                                onDragEnd = {
+                                    val done = live
+                                    live = emptyList()
+                                    // 记下这块白板的宽高比，回放时按它等比放大
+                                    if (boardSize.width > 0 && boardSize.height > 0) {
+                                        AppPrefs.updatePathAspect(
+                                            boardSize.height.toFloat() / boardSize.width.toFloat()
+                                        )
+                                    }
+                                    if (done.size >= 2) onSave(done)
+                                },
+                                onDragCancel = { live = emptyList() }
+                            ) { change, _ ->
+                                change.consume()
+                                val n = toNorm(change.position, boardSize)
+                                val t = (System.currentTimeMillis() - t0).coerceAtLeast(0L)
+                                live = live + PathCodec.PT(n.first, n.second, t)
+                            }
+                        }
+                ) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val step = size.width / 6f
+                        var gx = step
+                        while (gx < size.width) {
+                            drawLine(Color(0xFFEDF1FB), Offset(gx, 0f), Offset(gx, size.height), 1f)
+                            gx += step
+                        }
+                        var gy = step
+                        while (gy < size.height) {
+                            drawLine(Color(0xFFEDF1FB), Offset(0f, gy), Offset(size.width, gy), 1f)
+                            gy += step
+                        }
+                        if (live.size >= 2) {
+                            val pts = live.map { it.x to it.y }
+                            drawPolyline(pts, BrandBlue.copy(alpha = 0.18f), size.width, size.height, 16f)
+                            drawPolyline(pts, BrandBlue, size.width, size.height, 4f)
+                            val head = live.last()
+                            drawCircle(
+                                BrandBlue.copy(alpha = 0.22f),
+                                radius = 14f,
+                                center = Offset(head.x * size.width, head.y * size.height)
+                            )
+                            drawCircle(
+                                BrandBlue,
+                                radius = 6f,
+                                center = Offset(head.x * size.width, head.y * size.height)
+                            )
+                        }
+                    }
+                    if (live.isEmpty()) {
+                        Column(
+                            Modifier.align(Alignment.Center),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                tr("在这里划一条", "Draw here"),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFFA9B4D0)
+                            )
+                            CardGap(4)
+                            Text(
+                                tr("从下往上、从上往下都行", "Up or down, whichever you use"),
+                                fontSize = 11.sp,
+                                color = Color(0xFFBFC8DE)
+                            )
+                        }
+                    }
+                }
+                CardGap(10)
+                Text(
+                    tr(
+                        "录进去的是白板上的相对位置，回放时按整屏等比放大",
+                        "Saved as relative positions on this board, scaled back to the full screen on replay"
+                    ),
+                    fontSize = 10.5.sp,
+                    color = Color(0xFF8C97B2),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun RecordPanel(
     embedded: Boolean,
@@ -558,6 +731,7 @@ fun RecordPanel(
     onRecordingChange: (Boolean) -> Unit = {}
 ) {
     val maxPaths = PathCodec.MAX_PATHS
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var stage by remember { mutableStateOf(PathStage.Pick) }
     var dir by remember { mutableStateOf(AppPrefs.direction) }
     var demoToken by remember { mutableStateOf(0) }
@@ -574,11 +748,22 @@ fun RecordPanel(
     var redo by remember { mutableStateOf<List<List<PathCodec.PT>>>(emptyList()) }
     var selected by remember { mutableStateOf((paths.size - 1).coerceAtLeast(0)) }
     var recording by remember { mutableStateOf(false) }
+    var showRecorder by remember { mutableStateOf(false) }
+    var replaceIndex by remember { mutableStateOf(-1) }
     var live by remember { mutableStateOf<List<PathCodec.PT>>(emptyList()) }
     var canvasSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
 
     LaunchedEffect(recording) { onRecordingChange(recording) }
     DisposableEffect(Unit) { onDispose { onRecordingChange(false) } }
+
+    // 每一步改动都落盘，退出应用再进来不用重录
+    fun persist(list: List<List<PathCodec.PT>> = paths) {
+        AppPrefs.updateRecordedPaths(PathCodec.encode(list))
+    }
+
+    fun tip(msg: String) {
+        android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
+    }
 
     fun commit(path: List<PathCodec.PT>) {
         if (path.size < 2) return
@@ -586,6 +771,18 @@ fun RecordPanel(
         paths = next
         selected = next.lastIndex
         redo = emptyList()
+        persist(next)
+    }
+
+    /** 重录第 [idx] 条：新的一条直接顶替原位置，取消则原样保留 */
+    fun replaceAt(idx: Int, path: List<PathCodec.PT>) {
+        if (idx !in paths.indices || path.size < 2) return
+        val next = paths.toMutableList()
+        next[idx] = PathCodec.simplify(path, 60)
+        paths = next.toList()
+        selected = idx
+        redo = emptyList()
+        persist()
     }
 
     fun undo() {
@@ -593,6 +790,7 @@ fun RecordPanel(
         redo = redo + listOf(paths.last())
         paths = paths.dropLast(1)
         selected = (paths.size - 1).coerceAtLeast(0)
+        persist()
     }
 
     fun restore() {
@@ -600,6 +798,39 @@ fun RecordPanel(
         paths = (paths + listOf(redo.last())).take(maxPaths)
         redo = redo.dropLast(1)
         selected = paths.lastIndex
+        persist()
+    }
+
+    // 点「开始录制」后弹一块几乎整屏的白板，滑完松手即存；这里只录，不会真的滑屏幕
+    if (showRecorder) {
+        RecorderSheet(
+            count = paths.size,
+            maxPaths = maxPaths,
+            onCancel = {
+                live = emptyList()
+                showRecorder = false
+                recording = false
+                replaceIndex = -1
+            },
+            onSave = { pts ->
+                val idx = replaceIndex
+                if (idx in paths.indices) replaceAt(idx, pts) else commit(pts)
+                live = emptyList()
+                showRecorder = false
+                recording = false
+                replaceIndex = -1
+                // 明确告诉用户存下来了，并说清下一步该干什么
+                tip(
+                    if (paths.size >= maxPaths) tr(
+                        "已存 " + paths.size + " 条，够了，点「保存」收尾",
+                        "Saved " + paths.size + " paths — all set, tap Save"
+                    ) else tr(
+                        "已存第 " + paths.size + " 条，接着录下一条",
+                        "Path " + paths.size + " saved — record the next one"
+                    )
+                )
+            }
+        )
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -817,8 +1048,8 @@ fun RecordPanel(
                                 "Release to save · " + fmtSec(live.last().t)
                             )
                             recording -> tr("在下面的框里，按你自己的划法划一条", "Draw your own swipe in the box below")
-                            paths.isEmpty() -> tr("先点「开始录制」，再在框里划", "Tap Start, then swipe in the box")
-                            else -> tr("点「开始录制」继续加，或用下面这行改其中一条", "Tap Start to add, or use the row below to redo one")
+                            paths.isEmpty() -> tr("点「开始录制」，会弹出一块大白板", "Tap Start to open the big drawing board")
+                            else -> tr("点「开始录制」再录一条，或用下面这行改其中一条", "Tap Start to add another, or edit one below")
                         },
                         fontSize = 12.sp,
                         lineHeight = 18.sp,
@@ -829,7 +1060,7 @@ fun RecordPanel(
 
                     CardGap(8)
 
-                    // 画布：纯白底 + 明显描边，和页面底色拉开对比
+                    // 画布：纯白底 + 明显描边，和页面底色拉开对比（只做预览，录制在大白板弹窗里）
                     Box(
                         Modifier
                             .weight(1f)
@@ -842,28 +1073,6 @@ fun RecordPanel(
                                 if (recording) BrandBlue.copy(alpha = 0.7f) else Color(0xFFC9D3EE),
                                 RoundedCornerShape(20.dp)
                             )
-                            .pointerInput(recording) {
-                                if (!recording) return@pointerInput
-                                var t0 = 0L
-                                detectDragGestures(
-                                    onDragStart = { off ->
-                                        t0 = System.currentTimeMillis()
-                                        val n = toNorm(off, canvasSize)
-                                        live = listOf(PathCodec.PT(n.first, n.second, 0L))
-                                    },
-                                    onDragEnd = {
-                                        val done = live
-                                        live = emptyList()
-                                        if (done.size >= 2) commit(done)
-                                    },
-                                    onDragCancel = { live = emptyList() }
-                                ) { change, _ ->
-                                    change.consume()
-                                    val n = toNorm(change.position, canvasSize)
-                                    val t = (System.currentTimeMillis() - t0).coerceAtLeast(0L)
-                                    live = live + PathCodec.PT(n.first, n.second, t)
-                                }
-                            }
                     ) {
                         Canvas(Modifier.fillMaxSize()) {
                             // 淡网格，让画布看起来是「一块可以写东西的地方」
@@ -883,32 +1092,40 @@ fun RecordPanel(
                                 gy += step
                             }
 
+                            val aspect = AppPrefs.pathAspect
+                            val s = minOf(size.width, size.height / aspect)
+                            val ox = (size.width - s) / 2f
+                            val oy = (size.height - s * aspect) / 2f
+
                             paths.forEachIndexed { i, path ->
                                 val isSel = i == selected
                                 val a = if (isSel) 0.9f else (0.22f + 0.10f * i).coerceAtMost(0.55f)
-                                drawPolyline(
+                                drawPolylineAspect(
                                     path.map { it.x to it.y },
                                     Color(0xFF3B5BDB).copy(alpha = a),
-                                    size.width,
-                                    size.height,
+                                    s,
+                                    ox,
+                                    oy,
                                     if (isSel) 3.4f else 2f
                                 )
                             }
                             if (live.size >= 2) {
                                 // 实时笔迹：外发光 + 主线 + 笔尖，指到哪线到哪
                                 val pts = live.map { it.x to it.y }
-                                drawPolyline(pts, BrandBlue.copy(alpha = 0.18f), size.width, size.height, 14f)
-                                drawPolyline(pts, BrandBlue, size.width, size.height, 3.5f)
+                                drawPolylineAspect(pts, BrandBlue.copy(alpha = 0.18f), s, ox, oy, 14f)
+                                drawPolylineAspect(pts, BrandBlue, s, ox, oy, 3.5f)
                                 val head = live.last()
+                                val hx = ox + head.x * s
+                                val hy = oy + head.y * s
                                 drawCircle(
                                     BrandBlue.copy(alpha = 0.22f),
                                     radius = 13f,
-                                    center = Offset(head.x * size.width, head.y * size.height)
+                                    center = Offset(hx, hy)
                                 )
                                 drawCircle(
                                     BrandBlue,
                                     radius = 5.5f,
-                                    center = Offset(head.x * size.width, head.y * size.height)
+                                    center = Offset(hx, hy)
                                 )
                             }
                         }
@@ -940,12 +1157,13 @@ fun RecordPanel(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         PillButton(
-                            if (recording) tr("结束录制", "Stop") else tr("开始录制", "Start"),
-                            enabled = recording || paths.size < maxPaths,
+                            if (recording) tr("录制中…", "Recording…") else tr("开始录制", "Start"),
+                            enabled = !recording && paths.size < maxPaths,
                             modifier = Modifier.weight(1f),
                             onClick = {
-                                recording = !recording
-                                if (!recording) live = emptyList()
+                                live = emptyList()
+                                recording = true
+                                showRecorder = true
                             }
                         )
                         GhostButton(tr("撤销", "Undo"), enabled = paths.isNotEmpty(), onClick = { undo() })
@@ -960,6 +1178,16 @@ fun RecordPanel(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             GhostButton(tr("‹ 上一条", "‹ Prev"), enabled = selected > 0, onClick = { selected-- })
+                            GhostButton(tr("下一条 ›", "Next ›"), enabled = selected < paths.lastIndex, onClick = { selected++ })
+                            // 重录放在左边：悬浮球默认贴右边缘，放最右会被球压住点不动
+                            GhostButton(tr("重录", "Re-record"), enabled = !recording, onClick = {
+                                // 不先删旧的：新的一条录完才顶替，取消就还是原来那条
+                                replaceIndex = selected
+                                live = emptyList()
+                                recording = true
+                                showRecorder = true
+                            })
+                            Spacer(Modifier.weight(1f))
                             Text(
                                 tr(
                                     "第 " + (selected + 1) + " / " + paths.size + " 条 · " + fmtSec(PathCodec.durationMs(paths[selected])),
@@ -968,84 +1196,71 @@ fun RecordPanel(
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            GhostButton(tr("下一条 ›", "Next ›"), enabled = selected < paths.lastIndex, onClick = { selected++ })
-                            Spacer(Modifier.weight(1f))
-                            GhostButton(tr("重录这条", "Re-record"), enabled = !recording, onClick = {
-                                redo = redo + listOf(paths[selected])
-                                paths = paths.filterIndexed { i, _ -> i != selected }
-                                selected = (paths.size - 1).coerceAtLeast(0)
-                                recording = true
-                            })
                         }
                     }
 
                     CardGap(10)
+                    // 两个开关做成靠左的胶囊，不放最右边：悬浮球默认贴右边缘，
+                    // 开关压在球底下会点不动，看着像「无响应」。
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                tr("加一点随机抖动", "Add random jitter"),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                tr(
-                                    "在你这条轨迹上小幅变化起止点、缩放与速度，更像真人反复划",
-                                    "Small variation in start/end, scale and speed, like a real person"
-                                ),
-                                fontSize = 10.5.sp,
-                                lineHeight = 15.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = jitter,
-                            onCheckedChange = {
-                                jitter = it
-                                AppPrefs.updatePathJitter(it)
-                            },
-                            colors = SwitchDefaults.colors(checkedTrackColor = BrandBlue)
+                        GhostButton(
+                            tr(
+                                (if (jitter) "✓ 随机抖动 · 开" else "随机抖动 · 关"),
+                                (if (jitter) "✓ Random jitter · on" else "Random jitter · off")
+                            ),
+                            onClick = {
+                                jitter = !jitter
+                                AppPrefs.updatePathJitter(jitter)
+                            }
                         )
+                        GhostButton(
+                            tr(
+                                (if (useRec && paths.isNotEmpty()) "✓ 用录制的轨迹 · 开" else "用录制的轨迹 · 关"),
+                                (if (useRec && paths.isNotEmpty()) "✓ Use recorded · on" else "Use recorded · off")
+                            ),
+                            enabled = paths.isNotEmpty(),
+                            onClick = { useRec = !useRec }
+                        )
+                        Spacer(Modifier.weight(1f))
                     }
 
-                    CardGap(8)
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                tr("按录制的轨迹滑", "Use recorded paths"),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                tr("开着时每次随机挑一条", "On = use a random saved path"),
-                                fontSize = 10.5.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = useRec && paths.isNotEmpty(),
-                            enabled = paths.isNotEmpty(),
-                            onCheckedChange = { useRec = it },
-                            colors = SwitchDefaults.colors(checkedTrackColor = BrandBlue)
-                        )
-                    }
+                    CardGap(6)
+                    Text(
+                        tr(
+                            "抖动：在你这条上小幅变化起止点、缩放与速度，更像真人；用录制的轨迹：每次随机挑一条走。",
+                            "Jitter nudges start/end, scale and speed a little; use recorded picks a random saved path each time."
+                        ),
+                        fontSize = 10.5.sp,
+                        lineHeight = 15.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
 
                     CardGap(8)
                     PillButton(
                         tr(if (embedded) "保存" else "保存并关闭", if (embedded) "Save" else "Save & close"),
                         enabled = paths.isNotEmpty(),
                         onClick = {
-                            AppPrefs.updateRecordedPaths(PathCodec.encode(paths))
+                            persist()
                             AppPrefs.updateUseRecorded(useRec)
                             recording = false
-                            onDone()
+                            tip(
+                                tr(
+                                    "已保存 " + paths.size + " 条轨迹，关掉应用也不会丢",
+                                    "Saved " + paths.size + " paths — they stay after you close the app"
+                                )
+                            )
+                            // 存完回到第一步：那里有「继续录制（已有 N 条）」，一眼知道下一步
+                            if (embedded) {
+                                replaceIndex = -1
+                                stage = PathStage.Pick
+                                selected = paths.lastIndex.coerceAtLeast(0)
+                            } else {
+                                onDone()
+                            }
                         }
                     )
                     CardGap(12)
@@ -1198,6 +1413,25 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPolyline(
     val p = Path()
     p.moveTo(pts[0].first * w, pts[0].second * h)
     for (i in 1 until pts.size) p.lineTo(pts[i].first * w, pts[i].second * h)
+    drawPath(p, color, style = Stroke(width = width, cap = StrokeCap.Round))
+}
+
+/**
+ * 等比绘制：x、y 分别按白板宽、高归一化，所以横竖要用同一个缩放 [s]，
+ * 否则窄框里一条轻微左弯的线会被拉成大弧。
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPolylineAspect(
+    pts: List<Pair<Float, Float>>,
+    color: Color,
+    s: Float,
+    ox: Float,
+    oy: Float,
+    width: Float
+) {
+    if (pts.size < 2) return
+    val p = Path()
+    p.moveTo(ox + pts[0].first * s, oy + pts[0].second * s)
+    for (i in 1 until pts.size) p.lineTo(ox + pts[i].first * s, oy + pts[i].second * s)
     drawPath(p, color, style = Stroke(width = width, cap = StrokeCap.Round))
 }
 

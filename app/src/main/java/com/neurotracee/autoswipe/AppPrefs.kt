@@ -102,6 +102,14 @@ object AppPrefs {
     var pathJitter by mutableStateOf(true)
         private set
 
+    /**
+     * 录制白板的宽高比（高 / 宽）。轨迹的 x、y 分别按白板宽、高归一化，
+     * 回放时要按这个比例等比放大，否则曲线会被拉直或拧弯。
+     * 老数据没有这一项，默认按手机整屏比例兜底。
+     */
+    var pathAspect by mutableStateOf(2.2f)
+        private set
+
     /** 已同意的「用户协议 + 隐私 + 风险告知」版本 */
     var agreeVersion by mutableStateOf("")
         private set
@@ -154,6 +162,7 @@ object AppPrefs {
         recordedPaths = p.getString("recordedPaths", "").orEmpty()
         useRecorded = p.getBoolean("useRecorded", false) && recordedPaths.isNotBlank()
         pathJitter = p.getBoolean("pathJitter", true)
+        pathAspect = p.getFloat("pathAspect", 2.2f).takeIf { it in 0.3f..5f } ?: 2.2f
         agreeVersion = p.getString("agreeVersion", "").orEmpty()
         tourVersion = p.getString("tourVersion", "").orEmpty()
         tourMuted = p.getBoolean("tourMuted", false)
@@ -280,6 +289,13 @@ object AppPrefs {
     fun updatePathJitter(v: Boolean) {
         pathJitter = v
         sp?.edit()?.putBoolean("pathJitter", v)?.apply()
+    }
+
+    /** 录制白板的宽高比，回放时按它等比放大，别把曲线拧歪 */
+    fun updatePathAspect(v: Float) {
+        if (v !in 0.3f..5f) return
+        pathAspect = v
+        sp?.edit()?.putFloat("pathAspect", v)?.apply()
     }
 
     /** 点了「同意并继续」才写入，之后同一协议版本不再打扰 */
