@@ -13,6 +13,24 @@
 
 三方彼此看不到对方的对话，用户是唯一信息交汇点。因此**结论必须写进文件**（本文件、CHANGELOG、Release 正文），不能只停在会话里；每次发版按第五节输出交接说明。
 
+## 〇之二、主机根站点（`neurotracee.github.io`）的文件归属
+
+主机根是独立仓库 `neurotracee/neurotracee.github.io`，不属于本仓库，但两个项目站（`/auto-swipe/`、`/pdf-privacy-masker/`）都挂在它下面，所以它同时影响三方。
+
+| 文件 | 作用 | 维护方 |
+| --- | --- | --- |
+| `robots.txt` | 主机根爬虫规则，**唯一会被爬虫读取的那份** | SEO Agent |
+| `sitemap.xml` | sitemap index，汇总两个项目站的地图 | SEO Agent |
+| `home-sitemap.xml` | 根首页单独成图，由上面的 index 汇总 | SEO Agent |
+| `index.html` | 根站点枢纽页，列出两个项目 | SEO Agent |
+
+规则：
+
+1. 上述四个文件归 SEO Agent 维护，其他两方**只允许核对在线状态，不允许改内容**。
+2. 主机根是独立仓库、独立发布源（`main` 根目录）。任何部署都不要把它混进本仓库的构建流程。
+3. 项目站 `/auto-swipe/robots.txt` 仍然存在，但爬虫只读主机根那份，它里面的 `Sitemap:` 声明无效；真正的规则以主机根 `robots.txt` 为准。
+4. 根站点上线时间 2026-12-02，含枢纽页与地图索引；若发现主机根 `/` 变回 404，属部署回退，需报给 SEO Agent。
+
 ## 一、版本号（唯一权威来源，责任也最大）
 
 1. 版本号只有一个来源：`app/build.gradle.kts` 里的 `val appVersionName`（`versionCode` 由它算出）。
