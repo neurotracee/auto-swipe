@@ -407,6 +407,11 @@ A：不会。没有统计 SDK；联网只有检查更新这一个入口，且只
 **Q：iOS / 电脑上能用吗？**
 A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放手势模拟，本项目只做安卓。
 
+## 项目时间
+
+- **官网正式启用**：2026/12/1（GitHub Pages 托管，<https://neurotracee.github.io/auto-swipe/>；同日起提供中英文两版）
+- **仓库创建**：GitHub 2026/11/18 22:17（北京时间）；Gitee 2026/11/18 22:17（北京时间，镜像）
+
 ## 如果这个应用帮到了你
 
 本来就是顺手做的小工具，能派上用场就挺好。想支持的话有两条路，**第二条不花钱也一样管用**。
@@ -813,6 +818,11 @@ single scrollable container. Nothing this app can bypass.
 one request for a version number.
 
 **iOS or desktop?** No. Those platforms do not expose gesture injection to third-party apps.
+
+### Project timeline
+
+- **Official site went live:** 2026/12/1 (hosted on GitHub Pages, <https://neurotracee.github.io/auto-swipe/>; Chinese and English from day one)
+- **Repositories created:** GitHub 2026/11/18 22:17 (Beijing time); Gitee 2026/11/18 22:17 (Beijing time, mirror)
 
 ### If this app helped you
 
