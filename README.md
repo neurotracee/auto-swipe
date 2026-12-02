@@ -60,6 +60,12 @@
 <p align="center">
   <img src="docs/img/showcase/show-star-zh.png" width="46%" alt="关于页：双平台 Star 入口、赞赏码、版本号">
 </p>
+<br>
+<h3 align="center">底部四个菜单（1.1.5.0 新增）</h3>
+<p align="center">首页 / 滑动 / 轨迹 / 设置，图标配文字，选中项整块变蓝，跟主流工具类 App 一样的分栏；<br>方向、节奏、定时、次数、录制各归其位，不用再钻进设置里找二级菜单。</p>
+<p align="center">
+  <img src="docs/img/shots-1.1.5.0/tabs-zh.png" width="62%" alt="底部四个菜单：首页 / 滑动 / 轨迹 / 设置">
+</p>
 
 ---
 
@@ -192,6 +198,27 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 </p>
 
 <p align="center"><sub>轨迹示意：一次从下往上的滑动，路径带轻微 S 弯、速度先慢后快再放缓。<br>这是示意动画——线被放大加粗、节奏也放慢，只为看清形状；应用运行时并不在屏幕上画这条线，<br>起点、终点、弯曲方向与幅度每次随机，具体轨迹以应用实际表现为准。</sub></p>
+
+## 底部四个菜单
+
+底部固定四个 tab，图标配文字，选中项整块变蓝，内容区随 tab 切换：
+
+| 菜单 | 这一页有什么 |
+| --- | --- |
+| **首页** | 状态卡（还没开始 / 正在滑动 / 已暂停）、开始与暂停、隐藏或显示悬浮球、无障碍与悬浮窗两行权限、页脚（官网 · 版本号 · 两个 Star 入口） |
+| **滑动** | 方向四选一（向上标了「推荐」）、滑动节奏（点开改随机区间 / 固定秒数，支持秒 / 分 / 时）、定时时长（分钟 / 小时 + 预设）、滑屏次数（20 / 50 / 100 / 200 预设）、拟人化说明 |
+| **轨迹** | 示范动画、录制框（划 3–5 条）、已录条数与清空、「按录制的轨迹滑」开关 |
+| **设置** | 语言、外观、悬浮球、息屏暂停、滑动节奏入口、更新检查方式与更新源、当前版本、关于与开源信息、日志 |
+
+方向和定时、次数是即时保存的：点完那颗 chip 或拨开关就写进偏好，下次滑动直接按新值走。
+
+## 1.1.5.0 新增的能力
+
+- **方向**：向上 / 向下 / 向左 / 向右四选一。只换主轴，随机起止点、S 形弯曲、细波动、三段变速与抖动全部保留，主轴严格单调，不会滑到一半折回来。
+- **定时与次数**：本次总时长（分钟 / 小时）与本次最多滑多少页，任一项到点自停并提示；限次是先判断再滑，不会多滑一页。两项都能单独关成「不限」。
+- **每页停留**：就是两次滑动之间的间隔，支持秒 / 分 / 时填写、随机区间或固定间隔，范围 1 秒–1 天。
+- **轨迹录制**：先看一段示范动画，再在录制框里划 3–5 条；开启「按录制的轨迹滑」后每次随机挑一条回放，叠加小幅缩放、平移与高频抖动。只存在本机，不上传，也不申请任何新权限。
+- **首启三道门**：合并同意页（协议 + 隐私 + 风险，必须勾选才能进）→ 新功能说明（可「记住上次选择」「下次不再询问」）→ 节奏设置（只问一次）。
 
 ## 设置
 
@@ -451,6 +478,12 @@ were not altered.</sub></p>
 <p align="center">
   <img src="docs/img/showcase/show-star-en.png" width="46%" alt="English about page: both star links, tip QR, version">
 </p>
+<br>
+<h3 align="center">Four bottom tabs (new in 1.1.5.0)</h3>
+<p align="center">Home / Swipe / Path / Settings — icon over label, the selected tab turns blue, the usual bottom-bar pattern.<br>Direction, pace, limits and recording each live on their own page instead of hiding behind settings.</p>
+<p align="center">
+  <img src="docs/img/shots-1.1.5.0/tabs-en.png" width="62%" alt="Four bottom tabs: Home / Swipe / Path / Settings">
+</p>
 
 ### Download & install
 
@@ -566,6 +599,37 @@ No storage, location, camera, microphone, contacts or installed-apps permissions
 This is an illustration only — the path is drawn thicker and slower so the shape is visible; the app
 never draws this line on screen, and start point, end point, bend direction and amplitude are
 randomized every gesture. The real path is whatever the app actually does.</sub></p>
+
+### Four bottom tabs
+
+Four fixed tabs at the bottom — icon over label, the selected one turning blue — and the content area
+switches with the tab:
+
+| Tab | What is on it |
+| --- | --- |
+| **Home** | Status card, start / pause, show or hide the floating ball, accessibility and overlay rows, footer |
+| **Swipe** | Direction (four choices, “Up” marked recommended), pace (random range or fixed, seconds / minutes / hours), run duration (minutes / hours + presets), swipe count (20 / 50 / 100 / 200), the human-like note |
+| **Path** | Demo animation, recording canvas, saved path count and clear, “Use recorded paths” toggle |
+| **Settings** | Language, appearance, floating ball, pause on screen off, pace entry, update mode and source, version, about, logs |
+
+Direction, duration and count save the moment you tap a chip or flip a switch, and the next swipe uses
+the new value.
+
+### What 1.1.5.0 adds
+
+- **Direction** — up / down / left / right. Only the main axis rotates; randomised start and end points,
+  the S-curve, the fine wobble, the three-stage speed and the jitter all stay, and the axis is strictly
+  monotonic so a swipe never turns back halfway.
+- **Limits** — a run duration (minutes / hours) and a maximum swipe count; whichever hits first stops the
+  loop with a toast, and the count is checked before each swipe so 100 means exactly 100. Either can be
+  switched off.
+- **Dwell per page** — the gap between swipes, typed in seconds / minutes / hours, random range or fixed,
+  1 s to 1 day.
+- **Path recording** — watch a looping demo, draw 3–5 swipes, then enable “Use recorded paths”; each swipe
+  picks one at random with small scaling, translation and jitter. Stored on the device only, never
+  uploaded, no extra permission.
+- **Three first-launch gates** — merged consent (terms + privacy + risk, must be ticked), what's new
+  (with “remember my choices” and “don't ask again”), then the one-off pace setup.
 
 ### Settings (two levels)
 

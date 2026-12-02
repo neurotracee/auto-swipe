@@ -537,11 +537,21 @@ private fun NumberInput(text: String, unit: String, onText: (String) -> Unit) {
  */
 @Composable
 fun RecordDialog(onDone: () -> Unit) {
+    SheetDialog(onDismiss = onDone) {
+        RecordPanel(embedded = false, onDone = onDone)
+    }
+}
+
+/**
+ * 轨迹页正文：底部「轨迹」菜单直接铺在整页里，弹窗里则复用同一份内容。
+ * [embedded] 只决定标题区是否显示「关闭」这个动作。
+ */
+@Composable
+fun RecordPanel(embedded: Boolean, onDone: () -> Unit) {
     var paths by remember { mutableStateOf(PathCodec.decode(AppPrefs.recordedPaths)) }
     var useRec by remember { mutableStateOf(AppPrefs.useRecorded) }
     var live by remember { mutableStateOf<List<Pair<Float, Float>>>(emptyList()) }
 
-    SheetDialog(onDismiss = onDone) {
         SheetHeader(
             eyebrow = tr("轨迹", "Path"),
             title = tr("录一条自己的滑法", "Record your own swipe"),
@@ -549,8 +559,8 @@ fun RecordDialog(onDone: () -> Unit) {
                 "看示范 → 在下面的框里用手指划 3–5 条 → 保存。不录也能用，默认轨迹本来就够自然。",
                 "Watch the demo, draw 3–5 swipes in the box, save. Optional — the default path is already natural."
             ),
-            actionLabel = tr("关闭", "Close"),
-            onAction = onDone
+            actionLabel = if (embedded) null else tr("关闭", "Close"),
+            onAction = if (embedded) null else onDone
         )
 
         CardGap(16)
@@ -669,7 +679,6 @@ fun RecordDialog(onDone: () -> Unit) {
             CardGap(8)
             CardHint(tr("至少录一条才能保存；不录直接关掉也能正常用。", "Record at least one to save — closing without recording is fine."))
         }
-    }
 }
 
 private fun norm(x: Float, y: Float): Pair<Float, Float> =

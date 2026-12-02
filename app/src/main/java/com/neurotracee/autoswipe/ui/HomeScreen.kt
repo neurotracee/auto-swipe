@@ -108,44 +108,7 @@ fun HomeScreen(
             onOpen = onOpenOverlay
         )
 
-        Spacer(Modifier.height(30.dp))
-        SectionLabel(tr("常用", "QUICK CONTROLS"))
-        Spacer(Modifier.height(10.dp))
-        QuickEntryGrid(
-            listOf(
-                QuickEntry(
-                    title = tr("节奏", "Pace"),
-                    value = gapSummary(),
-                    icon = EntryIcon.Pace,
-                    onClick = onOpenPace
-                ),
-                QuickEntry(
-                    title = tr("方向", "Direction"),
-                    value = directionSummary(),
-                    icon = EntryIcon.Direction,
-                    onClick = onOpenDirection
-                ),
-                QuickEntry(
-                    title = tr("定时", "Limits"),
-                    value = limitSummary(),
-                    icon = EntryIcon.Limits,
-                    onClick = onOpenLimits
-                ),
-                QuickEntry(
-                    title = tr("轨迹", "Path"),
-                    value = if (AppPrefs.recordedPaths.isNotBlank())
-                        tr(
-                            (if (AppPrefs.useRecorded) "使用录制 · " else "已录 · ") + PathCodec.decode(AppPrefs.recordedPaths).size + " 条",
-                            (if (AppPrefs.useRecorded) "Using · " else "Saved · ") + PathCodec.decode(AppPrefs.recordedPaths).size
-                        )
-                    else tr("默认轨迹", "Default path"),
-                    icon = EntryIcon.Path,
-                    onClick = onOpenRecord
-                )
-            )
-        )
-
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(28.dp))
         Text(
             gapSummary() + tr(" · 拟人轨迹 · 全程离线", " · human-like · offline"),
             fontSize = 12.sp,

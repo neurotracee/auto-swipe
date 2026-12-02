@@ -97,35 +97,67 @@ fun SettingsDialog(
             dismissOnClickOutside = false
         )
     ) {
-        Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.statusBars)
-            ) {
-                if (page == 0) {
-                    SettingsHeader(
-                        title = tr("设置", "Settings"),
-                        done = tr("完成", "Done"),
-                        onBack = null,
-                        onDone = onClose
-                    )
-                    RootPage(
-                        onCheckUpdate = onCheckUpdate,
-                        onToggleBall = onToggleBall,
-                        onOpenAbout = { page = 1 },
-                        onOpenLogs = onOpenLogs,
-                        onOpenGap = onOpenGap
-                    )
-                } else {
-                    SettingsHeader(
-                        title = tr("关于与开源信息", "About & open source"),
-                        done = tr("完成", "Done"),
-                        onBack = { page = 0 },
-                        onDone = onClose
-                    )
-                    AboutPage()
-                }
+        SettingsScreen(
+            onClose = onClose,
+            showDone = true,
+            embedded = false,
+            onCheckUpdate = onCheckUpdate,
+            onToggleBall = onToggleBall,
+            onOpenLogs = onOpenLogs,
+            onOpenGap = onOpenGap
+        )
+    }
+}
+
+/**
+ * 设置页正文，底部「设置」菜单直接铺整页；弹窗版只是把它塞进 Dialog。
+ * [showDone] 为 false 时不显示右上角「完成」——整页里没必要。
+ */
+@Composable
+fun SettingsScreen(
+    onClose: () -> Unit,
+    showDone: Boolean,
+    embedded: Boolean = false,
+    onCheckUpdate: () -> Unit,
+    onToggleBall: () -> Unit,
+    onOpenLogs: () -> Unit = {},
+    onOpenGap: () -> Unit = {}
+) {
+    var page by remember { mutableStateOf(0) }
+
+    Surface(
+        color = if (embedded) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .then(if (embedded) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars))
+        ) {
+            if (page == 0) {
+                SettingsHeader(
+                    title = tr("设置", "Settings"),
+                    done = if (showDone) tr("完成", "Done") else null,
+                    onBack = null,
+                    onDone = onClose,
+                    compact = embedded
+                )
+                RootPage(
+                    onCheckUpdate = onCheckUpdate,
+                    onToggleBall = onToggleBall,
+                    onOpenAbout = { page = 1 },
+                    onOpenLogs = onOpenLogs,
+                    onOpenGap = onOpenGap
+                )
+            } else {
+                SettingsHeader(
+                    title = tr("关于与开源信息", "About & open source"),
+                    done = if (showDone) tr("完成", "Done") else null,
+                    onBack = { page = 0 },
+                    onDone = onClose,
+                    compact = embedded
+                )
+                AboutPage()
             }
         }
     }
@@ -136,14 +168,15 @@ fun SettingsDialog(
 @Composable
 private fun SettingsHeader(
     title: String,
-    done: String,
+    done: String?,
     onBack: (() -> Unit)?,
-    onDone: () -> Unit
+    onDone: () -> Unit,
+    compact: Boolean = false
 ) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 12.dp),
+            .padding(start = 18.dp, end = 14.dp, top = if (compact) 2.dp else 14.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBack != null) {
@@ -176,14 +209,16 @@ private fun SettingsHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Box(
-            Modifier
-                .clip(PillShape)
-                .background(BrandBlue.copy(alpha = 0.10f))
-                .clickable { onDone() }
-                .padding(horizontal = 14.dp, vertical = 8.dp)
-        ) {
-            Text(done, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = BrandBlue)
+        if (done != null) {
+            Box(
+                Modifier
+                    .clip(PillShape)
+                    .background(BrandBlue.copy(alpha = 0.10f))
+                    .clickable { onDone() }
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                Text(done, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = BrandBlue)
+            }
         }
     }
 }

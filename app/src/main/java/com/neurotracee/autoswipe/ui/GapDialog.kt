@@ -55,6 +55,16 @@ fun gapSummary(): String = if (AppPrefs.gapMode == "fixed") {
     )
 }
 
+/** 首页四入口卡片用的短摘要：去掉「每…随机」这类字眼，避免在窄卡片里折成两行 */
+fun gapSummaryShort(): String = if (AppPrefs.gapMode == "fixed") {
+    tr("每 " + fmtSec(AppPrefs.gapFixedSec), "every " + fmtSec(AppPrefs.gapFixedSec))
+} else {
+    tr(
+        fmtSec(AppPrefs.gapMinSec) + "–" + fmtSec(AppPrefs.gapMaxSec),
+        fmtSec(AppPrefs.gapMinSec) + "–" + fmtSec(AppPrefs.gapMaxSec)
+    )
+}
+
 /**
  * 秒数转成人话：45 秒 / 2 分 30 秒 / 1 小时 / 3 小时 20 分 / 1 天。
  * 设置里允许到 86400 秒，光看五位数字没有体感，所以展示层统一换成时长。

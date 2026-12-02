@@ -57,6 +57,11 @@ import com.neurotracee.autoswipe.ui.ManualUpdateDialog
 import com.neurotracee.autoswipe.ui.RecordDialog
 import com.neurotracee.autoswipe.ui.RiskDialog
 import com.neurotracee.autoswipe.ui.SettingsDialog
+import com.neurotracee.autoswipe.ui.SettingsScreen
+import com.neurotracee.autoswipe.ui.BottomBar
+import com.neurotracee.autoswipe.ui.SwipeTab
+import com.neurotracee.autoswipe.ui.PathTab
+import com.neurotracee.autoswipe.ui.Tab
 import com.neurotracee.autoswipe.ui.TourDialog
 import com.neurotracee.autoswipe.ui.gapSummary
 import com.neurotracee.autoswipe.ui.tr
@@ -199,14 +204,38 @@ private fun AppRoot() {
         toast(tr("已暂停", "Paused"))
     }
 
+    var tab by remember { mutableStateOf(Tab.Home) }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            AppTopBar(onSettings = { showSettings = true })
+            AppTopBar(onSettings = { tab = Tab.Settings })
+        },
+        bottomBar = {
+            BottomBar(current = tab, onSelect = { tab = it })
         }
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
-            HomeScreen(
+            when (tab) {
+                Tab.Path -> PathTab()
+                Tab.Swipe -> SwipeTab(onOpenPace = {
+                    gapFirstRun = false
+                    showGap = true
+                })
+                Tab.Settings -> SettingsScreen(
+                    onClose = { tab = Tab.Home },
+                    showDone = false,
+                    embedded = true,
+                    onCheckUpdate = { showUpdate = true },
+                    onToggleBall = { toggleBall() },
+                    onOpenLogs = { showLogs = true },
+                    onOpenGap = {
+                        tab = Tab.Swipe
+                        gapFirstRun = false
+                        showGap = true
+                    }
+                )
+                Tab.Home -> HomeScreen(
                 accessibilityOn = accessibilityOn,
                 overlayOn = overlayOn,
                 onOpenAccessibility = { openAccessibility() },
@@ -243,14 +272,12 @@ private fun AppRoot() {
                         toast(tr("没能打开浏览器，请手动访问仓库地址", "Could not open a browser; visit the repository manually"))
                     }
                 },
-                onOpenPace = {
-                    gapFirstRun = false
-                    showGap = true
-                },
-                onOpenDirection = { showDirection = true },
-                onOpenLimits = { showLimits = true },
-                onOpenRecord = { showRecord = true }
-            )
+                    onOpenPace = {
+                        gapFirstRun = false
+                        showGap = true
+                    }
+                )
+            }
         }
     }
 
