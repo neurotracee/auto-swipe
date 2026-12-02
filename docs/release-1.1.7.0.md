@@ -1,3 +1,7 @@
+**中文** | [English](#english)
+
+发布时间：2026-12-02 23 时（北京时间）
+
 # 自动滑屏器 1.1.7.0
 
 > 先说一句抱歉：从 12 月 2 日到 3 日凌晨，这一版反复打了三次包，中间还短暂出现过一次 1.1.7.1。如果你这两天已经装过，可能还得再更新一次 APK，给你添麻烦了。原因是这类交互改动牵一发动全身，凭现在的技术条件和模型能力，很难一次做到位，也有我们自己没考虑周全的地方。往后会先在内部把改动攒齐、确认无误，再一次性发版，不再让你跟着来回升级。
@@ -50,9 +54,9 @@
 - **风险自负**：部分平台会把固定节奏的连续滑动判定为自动化行为，可能限流、清收益甚至封号。是否使用、用在哪些 App 由你判断并承担全部后果。
 - 覆盖安装即可，无需卸载；升级后录制历史与各项设置保留。
 
----
+## English
 
-# AutoSwipe 1.1.7.0
+Published: Dec 2, 2026, 23:00 CST
 
 > A quick apology: between Dec 2 and the early hours of Dec 3 we rebuilt this release three times, and a 1.1.7.1 briefly existed in between. If you installed it in the last day, you may need to update the APK once more — sorry for the trouble. The reason is honest: changes like this touch the whole flow, and with current tooling and model capabilities we can't always get it right in one pass — and we didn't think everything through either. From now on we'll collect changes internally, confirm them, and ship once.
 
