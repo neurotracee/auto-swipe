@@ -92,13 +92,13 @@ private fun AppRoot() {
     // 首次启动的节奏引导：装完第一次打开时问一遍，选过就再也不弹
     var showGap by remember { mutableStateOf(!AppPrefs.gapChosen) }
     var gapFirstRun by remember { mutableStateOf(!AppPrefs.gapChosen) }
-    // 风险告知：装完第一次、以及每次升级后第一次打开时弹，同一个版本只弹一次
-    var showRisk by remember { mutableStateOf(AppPrefs.riskAckVersion != AppVersion.name) }
+    // 风险告知：只在第一次读到时出现一次，之后无论升级多少次都不再弹
+    var showRisk by remember { mutableStateOf(AppPrefs.riskAckVersion.isEmpty()) }
     // 首次打开必须先过「协议 + 隐私 + 风险」合并页，同意之前不进主界面
     var showAgree by remember { mutableStateOf(AppPrefs.agreeVersion != AppPrefs.AGREEMENT_VERSION) }
-    // 新功能引导：首装、以及第一次升到带这个功能的版本时弹；勾了「不再询问」就彻底不弹
+    // 新功能引导（「这次能自己定滑法了」）：整台手机只出现一次，升版本、重启都不再弹
     var showTour by remember {
-        mutableStateOf(!AppPrefs.tourMuted && AppPrefs.tourVersion != AppVersion.name)
+        mutableStateOf(!AppPrefs.tourMuted && AppPrefs.tourVersion.isEmpty())
     }
     // 首页底部四个常用入口打开的弹窗
     var showDirection by remember { mutableStateOf(false) }

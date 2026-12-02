@@ -29,7 +29,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
 /**
- * 风险告知：第一次装完打开、以及每次升级后第一次打开时弹一次，同一个版本只弹一次。
+ * 风险告知：只在第一次装完打开时出现一次，之后无论升级、重启都不再弹。
  *
  * 文案原则：四条、每条一句话，读完不超过二十秒。写得再全没人看，反而把「我知道了」
  * 挤到屏幕外——按钮固定在最底部，正常手机上不滚动就能点到。
@@ -110,8 +110,8 @@ fun RiskDialog(onAccept: () -> Unit) {
 
                     CardHint(
                         tr(
-                            "每个版本只提示一次。",
-                            "Shown once per version."
+                            "只提示这一次，以后升级不再弹。",
+                            "Shown once, never again — not on future updates."
                         )
                     )
                 }

@@ -13,13 +13,16 @@ val keystoreProps = Properties().apply {
 
 // 版本号沿用「主.次.修订.补丁」四段（与本地其他端一致）：
 // 小修小改只递增最后一段，功能级改动才动第三段。
-// versionCode 由 versionName 直接算出来，只改这一个字符串即可。
-// 映射：主*1000000 + 次*10000 + 修订*100 + 补丁（例：1.0.0.1 → 1000001）。
-val appVersionName = "1.1.7.1"
+// 同一个版本号要重新发包时（改完 bug 但按用户要求不升版本），只把 appBuildNo 加一，
+// 这样安装包仍显示 1.1.7.0，系统层面却能正常覆盖安装、不会判成降级。
+// 映射：主*1000000 + 次*10000 + 修订*100 + 补丁，再乘 1000 加内部构建号。
+// 例：1.1.7.0 第 1 次构建 → 1010700001。
+val appVersionName = "1.1.7.0"
+val appBuildNo = 1
 val appVersionCode = appVersionName
     .split(".")
     .map { it.trim().toInt() }
-    .let { it[0] * 1_000_000 + it[1] * 10_000 + it[2] * 100 + it[3] }
+    .let { (it[0] * 1_000_000 + it[1] * 10_000 + it[2] * 100 + it[3]) * 1000 + appBuildNo }
 
 android {
     namespace = "com.neurotracee.autoswipe"
