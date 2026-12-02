@@ -1,0 +1,91 @@
+# AGENTS.md — 本项目分工作业准则
+
+> 给在本仓库工作的 AI 助手看。每次开工先读这一页，尤其「四、绝对禁止」和「六、发版自检」。
+> 项目：自动滑屏器 AutoSwipe（`com.neurotracee.autoswipe`）。
+
+## 〇、三方分工（三个 Agent 并行维护，彼此看不到对方对话）
+
+| 角色 | 负责范围 |
+| --- | --- |
+| **本项目 Agent（APP Agent）** | APP 代码开发与修 bug、README、Release 发布、**版本号（唯一权威来源）** |
+| 官网 Agent（腾讯 WorkBuddy） | 官网设计、页面内容、托管部署 |
+| SEO Agent（豆包） | 域名与跳转、sitemap、必应提交与抓取诊断 |
+
+三方彼此看不到对方的对话，用户是唯一信息交汇点。因此**结论必须写进文件**（本文件、CHANGELOG、Release 正文），不能只停在会话里；每次发版按第五节输出交接说明。
+
+## 一、版本号（唯一权威来源，责任也最大）
+
+1. 版本号只有一个来源：`app/build.gradle.kts` 里的 `val appVersionName`（`versionCode` 由它算出）。
+   README、Release tag、官网页面、APP 内「检查更新」，全部从它派生，不得各写各的。
+2. 四段式（如 `1.4.1.1032`）：小修小改只递增最后一段，功能级改动才动第三段，不得跳级，不得为了好看改前两段。
+3. 改版本号时必须同时完成三处同步：
+   a) README 里的版本描述
+   b) GitHub Release 的 tag 与标题
+   c) Gitee Release
+   少一处就是没做完。
+4. 官网页面上显示的 `softwareVersion` 不归 APP Agent 改，归官网 Agent；完成后发交接说明即可。
+
+## 二、发版
+
+5. 每次改动必须双平台同步发布：GitHub + Gitee，缺一不可；除非用户明确说这次不用同步。
+6. 必须同步更新本地部署副本（`D:\android-build\AutoSwipe\`：APK、release md、llms.txt）。
+7. Release 资产文件名格式保持稳定：`AutoSwipe-<版本号>.apk`。外部（README、官网）可能引用了文件名，改名会断链；必须改名时先确认所有引用点同步。
+8. Release 说明要写清这次改了什么，不要只写「更新」。正文**第一行必须是** `更新级别：建议` 或 `更新级别：强烈建议`，否则 APP 内更新弹窗解析失效。
+
+## 三、README
+
+9. 所有下载链接一律指向 `releases/latest`，**禁止写死具体版本号**。
+10. 不要为了「顺手更新版本号」改动 README 的其他内容。
+11. 修改 README 只做增量，没有要求时不重写全文、不删段落。
+
+## 四、绝对禁止（会直接影响线上生产页面）
+
+12. 禁止触碰以下位置：
+    - `pdf-privacy-masker` 仓库的 `site/` 目录（Pages 发布源，推 main 即触发线上部署）
+    - 任何仓库的 `gh-pages` 分支
+    - `BingSiteAuth.xml`（必应所有权验证文件）
+    - `sitemap.xml`、`robots.txt`、`CNAME`
+    这些是网页与 SEO 资产，不归 APP Agent 管；确实需要改，先告知用户并等确认。
+13. 禁止伪造下载量、评分数、安装量等任何数据。
+14. 禁止 `git push --force` / `--force-with-lease`。
+15. 禁止在落后于远端的基线上开工：动手前先 `git fetch` 两个远端，确认本地没有落后。
+
+### 已知待决项
+
+- `.github/workflows/ensure-gh-pages-verify-files.yml` 会在 gh-pages 缺文件时**自动补写并提交**，与第 12 条「禁止触碰 gh-pages」存在张力。它只补缺失文件、不覆盖已有内容，但形式上确实写了 gh-pages。此事已上报用户，等用户拍板：保留 / 关闭。
+
+## 五、交接说明（每次完成后必做，不能省）
+
+16. 完成版本变更或发版后，必须输出这句固定说明供用户转达：
+
+    > 版本 X.Y.Z.W 已发布到 GitHub / Gitee，本地副本已更新。
+    > 请官网 Agent 同步页面上的 softwareVersion 与下载链接；
+    > 请 SEO Agent 视需要更新 sitemap 与推送 IndexNow。
+
+17. 只完成双平台中的一个时，必须在交接说明里写明**哪个平台没发、原因是什么**，不得报成「已完成」。
+
+## 六、每次发版前的自检清单（不跑不发布）
+
+- [ ] 版本号四段式递增正确，只动了该动的那一段
+- [ ] APP 内版本常量与 Release tag 一致
+- [ ] GitHub 与 Gitee 都有对应 Release，内容一致
+- [ ] 本地部署副本已更新
+- [ ] README 下载链接仍指向 `latest`
+- [ ] Release 资产文件名与之前格式一致
+- [ ] 未触碰 `site/`、`gh-pages`、`BingSiteAuth.xml`、`sitemap.xml`、`robots.txt`
+- [ ] 已输出交接说明
+
+## 七、常用命令（本机）
+
+```powershell
+# 构建
+$env:JAVA_HOME="C:\Users\YB\.workbuddy\toolchains\android\jdk-17"
+$env:ANDROID_HOME="C:\Users\YB\.workbuddy\toolchains\android\sdk"
+& "C:\Users\YB\.workbuddy\toolchains\android\gradle\bin\gradle.bat" assembleRelease --console=plain
+
+# 发版自检（版本、包名、体积）
+python tools\check_release.py app\build\outputs\apk\release\app-release.apk <版本号>
+```
+
+- 构建前先 `gradle.bat --stop` 并删 `app\build`，脏编译会出现「清单写新版、dex 还是旧版」。
+- 推送：`github` = GitHub，`origin` = Gitee；推送加 `-c http.schannelCheckRevoke=false`。
