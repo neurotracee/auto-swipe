@@ -49,3 +49,57 @@
 - 只通过系统无障碍服务派发滑动手势，不点赞、不关注、不评论、不碰账号。
 - **风险自负**：部分平台会把固定节奏的连续滑动判定为自动化行为，可能限流、清收益甚至封号。是否使用、用在哪些 App 由你判断并承担全部后果。
 - 覆盖安装即可，无需卸载；升级后录制历史与各项设置保留。
+
+---
+
+# AutoSwipe 1.1.7.0
+
+> A quick apology: between Dec 2 and the early hours of Dec 3 we rebuilt this release three times, and a 1.1.7.1 briefly existed in between. If you installed it in the last day, you may need to update the APK once more — sorry for the trouble. The reason is honest: changes like this touch the whole flow, and with current tooling and model capabilities we can't always get it right in one pass — and we didn't think everything through either. From now on we'll collect changes internally, confirm them, and ship once.
+
+Swipe a screen for you — in the direction you pick, along the path you record. Fully offline: no screen reading, no tapping, no root.
+
+## Screens
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/neurotracee/auto-swipe/main/docs/img/shots-1.1.6.0/tabs-en.png" width="70%" alt="Four tabs: Home / Swipe / Path / Settings">
+</p>
+
+## Recording is now a full-screen board
+
+- "Start" no longer means drawing inside a small box on the page — it opens a near-full-screen board with "Cancel / Record a path / N of 5" on top and one line of guidance below.
+- Draw the swipe at the amplitude and speed you normally scroll; release to save. The board only records — it never swipes your screen.
+- Only relative positions are kept, together with the board's aspect ratio, and both preview and playback scale by that same ratio. A curve stays the curve you drew — not straightened, not stretched.
+- After each save you get "Saved path N — keep going"; tapping "Save" shows "Saved N paths — they stay after you close the app" and returns to step one, where "Continue recording (N saved)" is right there.
+- "Re-record" no longer deletes first: the new stroke replaces the old slot only after you finish; cancelling mid-way keeps the original.
+- Every record, undo and redo is written to disk immediately, so restarting the app doesn't lose anything.
+
+## Three bugs fixed along the way
+
+- "Re-record" no longer sits on "Recording…" with no window — it used to flip the state without opening the board.
+- "Random jitter" and "Use recorded" moved from the right edge to left-aligned pills, out from under the floating ball, so they no longer look unresponsive.
+- "Re-record" moved to the left as well, for the same reason.
+
+## Preview no longer squeezed into a stub
+
+- The path preview used to sit on a wide canvas; with equal scaling a vertical swipe got squeezed into a short stub near the top, nothing like what you drew.
+- It now draws at the board's aspect ratio as one whole screen: full height, width scaled to match, so the length and position match your stroke exactly.
+
+## Notices appear once
+
+- Risk notice: shown once, on first launch only — never again on updates or restarts.
+- The "Now you set the rules" intro: also once, no longer on every version bump.
+- Need to read them again? Open them manually in Settings.
+
+## Changes
+
+- Version 1.1.6.0 → 1.1.7.0 (feature-level change, only the third segment moved).
+- Re-releasing the same version keeps the displayed name at 1.1.7.0 while the internal build number goes up, so a normal overwrite install is never rejected as a downgrade.
+- New preference `pathAspect`: the recording board's aspect ratio, used for proportional playback.
+- Path data normalisation is unchanged; existing paths stay readable.
+
+## Notes
+
+- Fully offline: no network, no uploads, no data collection, no storage permission, no screen reading. Recorded paths live only on your device and are deleted on uninstall.
+- Swipes are dispatched only through the system accessibility service — no likes, follows, comments, and no account access.
+- **Use at your own risk**: some platforms treat steady, regular swiping as automation and may throttle, void rewards or even ban accounts. Whether and where you use it is your call, and your responsibility.
+- Overwrite install is enough — no uninstall needed; recorded history and settings are preserved.
