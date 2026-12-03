@@ -60,9 +60,13 @@ object Updater {
         "github", "GitHub",
         "https://api.github.com/repos/$GITHUB_REPO/releases?per_page=20", RELEASES_PAGE
     )
+    // Gitee 的 /releases 默认按创建时间「从旧到新」返回，只取第一页等于只看到最老的 20 条，
+    // 最新几版根本不在返回里（1.1.8.0 就是这么被读成 latest=1.1.4.0 的）。
+    // 显式要倒序，才会把最新版放在第一页。
     val GITEE = Channel(
         "gitee", "Gitee",
-        "https://gitee.com/api/v5/repos/$GITEE_REPO/releases?per_page=20", GITEE_PAGE
+        "https://gitee.com/api/v5/repos/$GITEE_REPO/releases" +
+            "?per_page=20&sort=created_at&direction=desc", GITEE_PAGE
     )
 
     /**
