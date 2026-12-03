@@ -597,6 +597,8 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
 .poster-cap{margin:14px 4px 0;font-size:11.5px;color:var(--ink3)}
 .hero-solo{display:block;padding:clamp(30px,3.6vw,52px) 0 clamp(16px,2vw,24px)}
 .shotcard.wide{grid-column:1/-1}
+/* 四宫格真机图很高，限宽居中，避免整页被拉长 */
+.shotcard.big{max-width:720px;margin-left:auto;margin-right:auto}
 
 @media (max-width:1100px){
   .poster{grid-template-columns:1fr;padding:clamp(22px,4vw,34px) clamp(18px,4vw,30px);border-radius:clamp(18px,3vw,24px)}

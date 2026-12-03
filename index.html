@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>自动滑屏器 AutoSwipe — 刷视频，不用动手｜开源 · 免 root · 无广告</title>
-<meta name="description" content="AutoSwipe（自动滑屏器，曾用名自动翻页）是一个开源安卓小工具：用系统无障碍手势按你设定的节奏替你从下往上滑一次。免 root、免脚本，两个开关就能用；只要 3 个权限，全程本地运行，不读屏、不上传、无广告。">
-<meta name="keywords" content="自动滑屏器,AutoSwipe,自动翻页,安卓自动上滑,无障碍自动滑动,免root,开源安卓工具,auto-swipe">
+<meta name="description" content="AutoSwipe（自动滑屏器，曾用名自动翻页）是一个开源安卓小工具：按你选的方向（上/下/左/右）和节奏，用系统无障碍手势替你滑一屏，还能录下自己的滑法、限时或限次。免 root、免脚本，仅 3 项权限，全程本地运行，不读屏、不上传、无广告。">
+<meta name="keywords" content="自动滑屏器,AutoSwipe,自动翻页,安卓自动上滑,四方向自动滑动,录制滑动手势,无障碍自动滑动,免root,开源安卓工具,auto-swipe">
 <meta name="theme-color" content="#15172b">
 <meta name="author" content="neurotracee">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="applicable-device" content="pc,mobile">
 <meta property="og:type" content="website">
 <meta property="og:title" content="自动滑屏器 AutoSwipe — 刷视频，不用动手">
-<meta property="og:description" content="免 root、免脚本，两个系统开关就能用。节奏自己定，默认 2–30 秒随机，范围 1 秒–1 天。开源 AGPL-3.0，无广告、不上传。">
+<meta property="og:description" content="方向、节奏、总量都由你定：上下左右四选一，间隔 1 秒–1 天，可限时或限次，也能录下自己的滑法回放。免 root、免脚本，开源 AGPL-3.0，无广告、不上传。">
 <meta property="og:url" content="https://neurotracee.github.io/auto-swipe/">
 <meta property="og:site_name" content="自动滑屏器 · AutoSwipe">
 <meta property="og:locale" content="zh_CN">
@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="自动滑屏器 AutoSwipe：刷视频，不用动手">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="自动滑屏器 AutoSwipe — 刷视频，不用动手">
-<meta name="twitter:description" content="两个开关，一个悬浮球，点一下开始、再点一下停。开源 AGPL-3.0，无广告、不上传。">
+<meta name="twitter:description" content="四个方向、自定义节奏、限时限次，还能录下自己的滑法。一个悬浮球，点一下开始、再点一下停。开源 AGPL-3.0，无广告、不上传。">
 <meta name="twitter:image" content="https://neurotracee.github.io/auto-swipe/assets/og-cover.png">
 <!-- 权威链接：GitHub Pages 主站。换域名时同步改 og:url / og:image / canonical。 -->
 <link rel="canonical" href="https://neurotracee.github.io/auto-swipe/">
@@ -48,10 +48,10 @@
   "name": "自动滑屏器 AutoSwipe",
   "alternateName": "自动翻页",
   "url": "https://neurotracee.github.io/auto-swipe/",
-  "description": "开源安卓小工具：用系统无障碍手势按你设定的节奏替你从下往上滑一次。免 root、免脚本，两个开关就能用；只要 3 个权限，全程本地运行，不读屏、不上传、无广告。",
+  "description": "开源安卓小工具：按你选的方向（上/下/左/右）和节奏，用系统无障碍手势替你滑一屏，可录下自己的滑法、限时或限次。免 root、免脚本，仅 3 项权限，全程本地运行，不读屏、不上传、无广告。",
   "operatingSystem": "Android 8.0+",
   "applicationCategory": "UtilitiesApplication",
-  "softwareVersion": "1.1.4.0",
+  "softwareVersion": "1.1.8.0",
   "screenshot": "https://neurotracee.github.io/auto-swipe/assets/web/show-main.jpg",
   "inLanguage": "zh-CN",
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
@@ -62,11 +62,16 @@
   "author": { "@type": "Person", "name": "neurotracee", "url": "https://github.com/neurotracee" },
   "featureList": [
     "免 root 免脚本，无障碍 + 悬浮窗两个开关即可使用",
-    "滑动节奏可自定：默认 2–30 秒随机，范围 1 秒–1 天",
-    "拟人轨迹：起止漂移、S 形弯曲、三段变速",
+    "方向四选一：上滑、下滑、左滑（右→左）、右滑（左→右），推荐项标注清楚",
+    "节奏可自定：默认 2–30 秒随机，范围 1 秒–1 天，固定值或随机区间",
+    "限时与限次：总时长、最多滑多少页，任一项到点自停，不多滑一页",
+    "录制自己的滑法：整屏白板录 3–5 条，按白板比例回放，可加随机抖动",
+    "自定义顺序：如 134 ＝ 上→左→右，每一步可单独指定手动轨迹或系统默认",
+    "拟人轨迹：起止漂移、S 形弯曲、三段变速，滑动速度最高 15×",
     "仅 3 项权限，不读屏幕内容、不上传任何数据",
     "悬浮球一键启停，息屏自动暂停",
-    "本机日志与崩溃记录，中文 / English 即时切换"
+    "操作级本机日志：七个字段、六种状态，覆盖权限/循环/设置/录制/更新，保留 365 天",
+    "中文 / English 即时切换"
   ],
   "sameAs": [
     "https://github.com/neurotracee/auto-swipe",
@@ -116,15 +121,15 @@
       "name": "需要 root、装框架或者连电脑吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "都不需要。装完打开两个系统开关就能用，不刷机、不装 Xposed、不用 adb，卸载也干净。Android 8.0（API 26）及以上的机型就能跑，几百块的旧手机也行——它每隔几秒才下发一次手势，平时不占 CPU、不吃内存。"
+        "text": "都不需要。装完打开两个系统开关就能用，不刷机、不装 Xposed、不用 adb，卸载也干净。Android 8.0（API 26）及以上的机型就能跑，几百块的旧手机也行——它只在设定的间隔到点时下发一次手势，其余时间不占 CPU、不吃内存。"
       }
     },
     {
       "@type": "Question",
-      "name": "为什么只能上滑，不能自动点赞、评论或刷金币？",
+      "name": "能做几种滑法？为什么不做自动点赞、评论或刷金币？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "因为它只申请了“画一条上滑手势”这一项能力，没有点击、读取屏幕或模拟输入。刻意不做“全自动”，是为了把权限和风险都压到最低；也不建议拿它挂机做任务，任何自动化操作都可能被平台判定异常。"
+        "text": "方向有四个：上滑、下滑、左滑（右→左）、右滑（左→右），在「滑动」页选，推荐项会标出来；还能录自己的轨迹，或按 1/2/3/4 排一串自定义顺序。但它始终只申请“画一条滑动手势”这一项能力，没有点击、读取屏幕或模拟输入。刻意不做“全自动”，是为了把权限和风险都压到最低；也不建议拿它挂机做任务，任何自动化操作都可能被平台判定异常。"
       }
     },
     {
@@ -132,7 +137,7 @@
       "name": "和自动点击器、按键脚本有什么不一样？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "那类工具走的是「录制坐标 + 模拟点击」，往往要 root、要无障碍全权限，或者干脆能被应用检测出来。这个只做一件事：调用系统标准手势接口画一条上滑，不读屏幕内容、不点固定坐标、不录脚本，所以权限只有无障碍和悬浮窗两项。代价是它只会滑，不会点赞、不会自动回复、不会点广告——本来也没打算做成那样。"
+        "text": "那类工具走的是「录制坐标 + 模拟点击」，往往要 root、要无障碍全权限，或者干脆能被应用检测出来。这个只做一件事：调用系统标准手势接口，按你选的方向画一条滑动，不读屏幕内容、不点固定坐标、不录点击脚本，所以权限只有无障碍和悬浮窗两项。它也会录轨迹，但录的是一根手指的滑动形状，不是屏幕坐标上的点击序列。代价是它只会滑，不会点赞、不会自动回复、不会点广告——本来也没打算做成那样。"
       }
     },
     {
@@ -140,7 +145,7 @@
       "name": "滑不动，或者只翻了一页就停？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "目标应用限制了无障碍手势，或它的列表不在一个可滚动容器里，这不是本应用能绕过的。另外确认一下节奏有没有被改得太短或太长——间隔由你在「设置 → 滑动节奏」里定，不是写死的。"
+        "text": "先看两处：一是「滑动」页的总时长和最多页数，到点或到数会正常停止并提示；二是节奏有没有被改得太短或太长，间隔由你自己定，不是写死的。都排除后，多半是目标应用限制了无障碍手势，或它的列表不在一个可滚动容器里，这不是本应用能绕过的。"
       }
     },
     {
@@ -190,6 +195,30 @@
         "@type": "Answer",
         "text": "应用内「立即更新」永远装最新版，不提供降级。在旧版说明页点「保存安装包」和「保存日志」，然后自己卸载本应用、再装回保存的包。注意卸载会把设置和日志一起清掉，所以先存日志。"
       }
+    },
+    {
+      "@type": "Question",
+      "name": "录了轨迹，为什么还在按默认的滑？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "先看「滑动」页的轨迹来源有没有切到「我录的」或「自定义顺序」——只录不切，仍然走系统默认。其次看方向：某个方向还没录过时，「手动」不会让你点并会说明原因；录完自动识别出的方向和当前所选不一致时，会提示 3 秒，可以点「撤销归类」。最后确认录制时是不是在整屏白板上真的划了一下，白板只录不滑，松手才存。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "怎么让它只跑 30 分钟，或者只滑 100 页？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "都在「滑动」页：总时长填分钟或小时，最多页数直接填数字，两项各自独立，任何一项先到就停并提示。限次是先判断再滑，到最后一次就停，不会多滑一页。不需要限制时，把那一项关掉就是不限。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "日志里的「取消 / 拒绝 / 超时」是什么意思？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "状态固定六种：正常照常执行；异常出了错；取消被中途叫停（比如你点了停、息屏暂停）；拒绝权限没给或系统不接受；超时等回应超时；未完成开始了但没走完。看日志先扫状态列，再看同一行的参数和结果。日志只在本机，可复制、导出 TXT 或删除。"
+      }
     }
   ]
 }
@@ -213,6 +242,8 @@
       <a href="#start">上手</a>
       <a href="#download">下载</a>
       <a href="#screens">界面</a>
+      <a href="#direction">方向</a>
+      <a href="#paths">轨迹</a>
       <a href="#pace">滑动节奏</a>
       <a href="#gesture">怎么滑的</a>
       <a href="#privacy">权限隐私</a>
@@ -234,7 +265,7 @@
         <div class="poster-copy">
           <span class="eyebrow"><span class="dot"></span>开源 AGPL-3.0 · 无广告 · 全程本机运行</span>
           <h1>刷视频，<br><span class="ul"><span class="grad">不用动手。</span></span></h1>
-          <p class="lead">自动滑屏器 <b>AutoSwipe</b> 用系统无障碍手势，按<b>你自己设定的节奏</b>替你从下往上滑一次。屏幕上一个小球，<b>点一下开始，再点一下停</b>。做饭、吃饭、洗漱时把手机支在一旁，视频自己往下走。</p>
+          <p class="lead">自动滑屏器 <b>AutoSwipe</b> 用系统无障碍手势，按<b>你选的方向</b>和<b>你定的节奏</b>替你滑一屏：上、下、左、右四选一，间隔从 1 秒到 1 天，还能<b>录下自己的滑法</b>按原样回放。屏幕上一个小球，<b>点一下开始，再点一下停</b>。做饭、吃饭、洗漱时把手机支在一旁，视频自己往下走。</p>
           <div class="cta">
             <a class="btn primary" href="https://gitee.com/bio234/auto-swipe/releases/latest" target="_blank" rel="noopener" data-download="gitee">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
@@ -251,8 +282,8 @@
           <span class="poster-stamp"><b>0</b><span>广告 · 统计 · 上传</span></span>
         </div>
         <div class="poster-art">
-          <img class="ph ph-a" src="assets/web/hero-phone-main-zh.webp" alt="自动滑屏器首页真机截图：待机状态、开始翻页按钮、无障碍与悬浮窗两个开关" width="520" height="1042" fetchpriority="high">
-          <img class="ph ph-b" src="assets/web/hero-phone-set-zh.webp" alt="设置页真机截图：语言、外观、悬浮球、息屏暂停与更新来源" width="520" height="1042" fetchpriority="high">
+          <img class="ph ph-a" src="assets/web/hero-phone-main-zh.webp" alt="自动滑屏器首页真机截图：待机状态、开始翻页按钮、无障碍与悬浮窗两个开关、底部四个菜单" width="520" height="1042" fetchpriority="high">
+          <img class="ph ph-b" src="assets/web/hero-phone-set-zh.webp" alt="轨迹录制页真机截图：整屏白板、已录条数、随机抖动与按录制轨迹滑的开关" width="520" height="1042" fetchpriority="high">
         </div>
       </div>
       <p class="poster-cap">真机截图（OPPO PGEM10 · Android 16）。外壳为装饰，屏幕内容未修图。</p>
@@ -268,9 +299,9 @@
         <p>同商店里的「全能自动化助手」相比，它把功能砍到只剩一个动作，于是权限、体积和风险都跟着变小。四个数字说清楚。</p>
       </div>
       <div class="oss">
+        <div class="otile"><b>4 个方向</b><span>上滑、下滑、左滑（右→左）、右滑（左→右），随手换</span></div>
         <div class="otile"><b>2 个开关</b><span>无障碍 + 悬浮窗，不用 root、不装框架、不连电脑</span></div>
         <div class="otile"><b>3 项权限</b><span>没有存储、定位、相机、麦克风、通讯录</span></div>
-        <div class="otile"><b>0 广告</b><span>无付费墙、无统计 SDK，代码全部公开可查</span></div>
         <div class="otile"><b>1 秒–1 天</b><span>节奏自己定，默认 2–30 秒随机，开箱即用</span></div>
       </div>
     </section>
@@ -295,7 +326,7 @@
           <span class="n">02</span>
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2"/><path d="M4.5 9.5c2.5.8 5 1.2 7.5 1.2s5-.4 7.5-1.2"/><path d="M12 10.7v4.3"/><path d="M12 15l-3 6M12 15l3 6"/></svg></span>
           <h3>打开无障碍</h3>
-          <p>设置 → 无障碍 → 已安装的服务 → 自动滑屏器 → 开启。这是系统唯一允许第三方下发滑动手势的通道。</p>
+          <p>设置 → 无障碍 → 已安装的服务 → <b>自动滑屏器 · 滑动服务</b> → 开启。这是系统唯一允许第三方下发滑动手势的通道。</p>
         </div>
         <div class="step">
           <span class="n">03</span>
@@ -307,7 +338,7 @@
           <span class="n">04</span>
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.8v6.4l5.2-3.2z" fill="currentColor" stroke="none"/></svg></span>
           <h3>显示小球，点一下</h3>
-          <p>回应用点「显示小球」，切到你要看的 App，点球上的播放键开始、再点一下就停。首次开始固定等 1.5 秒，留给你切回去。</p>
+          <p>回应用点「显示小球」，切到你要看的 App，点球上的播放键开始、再点一下就停。想换方向或改节奏，去「滑动」页；想用自己的滑法，去「轨迹」页。首次开始固定等 1.5 秒，留给你切回去。</p>
         </div>
       </div>
       <div class="callout">
@@ -352,21 +383,95 @@
       <div class="sec-head">
         <span class="kicker">SCREENS</span>
         <h2>真机截图，不是画稿</h2>
-        <p>外壳是为了好看套上去的，屏幕里的内容一个字没改。截图摄于早期版本，界面文案以当前版本为准。</p>
+        <p>外壳是为了好看套上去的，屏幕里的内容一个字没改。下面是 1.1.6.0 的四屏与轨迹流程；1.1.7.0 起录制画布已从页面内的小框改为整屏白板，流程与按钮不变。</p>
       </div>
       <div class="shots two">
-        <figure class="shotcard wide">
-          <img src="assets/web/show-main.jpg" alt="自动滑屏器三屏总览：首页待机、运行状态、设置页" width="1600" height="973" loading="lazy">
-          <figcaption class="cap">一眼看全：首页（待机 / 运行）、设置一级页。首页徽章「每 2 秒 – 30 秒随机」会随你选的节奏实时改写，不是写死的文案。</figcaption>
+        <figure class="shotcard wide big">
+          <img src="assets/web/show-main.jpg" alt="自动滑屏器四个菜单总览：首页待机、滑动页（方向与节奏）、轨迹第一步、设置页" width="1600" height="2941" loading="lazy">
+          <figcaption class="cap">四个菜单，常用开关一屏够到：<b>首页</b>状态与两个权限、<b>滑动</b>放方向/节奏/时长/页数、<b>轨迹</b>放录制、<b>设置</b>放语言外观与更新。首页徽章「每 12 秒 – 38 秒随机」会随你选的节奏实时改写。</figcaption>
         </figure>
-        <figure class="shotcard">
-          <img src="assets/web/two-levels.jpg" alt="设置一级页与关于开源信息页：语言、外观、悬浮球、更新源与署名协议" width="1400" height="1261" loading="lazy">
-          <figcaption class="cap">设置分两级：一级每一项都真生效，改完立即写回本机；二级放署名、协议与两个仓库地址。</figcaption>
+        <figure class="shotcard wide big">
+          <img src="assets/web/two-levels.jpg" alt="轨迹四步：选方向、示范、白板录制空态、录制中与保存" width="1600" height="2937" loading="lazy">
+          <figcaption class="cap">录自己的滑法：先选方向 → 看一遍示范 → 在白板上按平时的幅度划一条 → 保存。每条独立记时长，回放按你画的速度走，不是一律同速。</figcaption>
         </figure>
-        <figure class="shotcard">
-          <img src="assets/web/lang.jpg" alt="同一套界面的中文与英文对照" width="1400" height="1274" loading="lazy">
-          <figcaption class="cap">中文，也说 English：右上角切换，首页、设置、关于、更新弹窗一起换，不用重启。</figcaption>
-        </figure>
+      </div>
+      <p class="sec-note">中英文是同一份安装包，应用内切换即可，不用重启；英文说明见页面右上角的 EN。</p>
+    </section>
+  </div>
+
+  <!-- ===== 四个方向 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="direction">
+      <div class="sec-head">
+        <span class="kicker">FOUR DIRECTIONS</span>
+        <h2>上下左右，方向你来定</h2>
+        <p>从 1.1.5.0 起，「滑动」页第一项就是方向。短视频和信息流选<b>上滑</b>（界面里标了「推荐」），翻漫画选<b>下滑</b>，横向卡片和部分阅读器用<b>左滑 / 右滑</b>。换方向不用重新录轨迹，录过的会按方向自动归类。</p>
+      </div>
+      <div class="mgrid">
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></span>
+          <h3>上滑 · 推荐</h3>
+          <p>画面自下而上，露出下一条。刷短视频、看信息流就用这个，界面里明确标着「推荐」。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12l7 7 7-7"/></svg></span>
+          <h3>下滑</h3>
+          <p>自上而下退回上一条。翻漫画、看长图、逐条回看时更顺手。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg></span>
+          <h3>左滑 · 右 → 左</h3>
+          <p>手指自右向左划。横向卡片流、部分阅读器和图集用它。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></span>
+          <h3>右滑 · 左 → 右</h3>
+          <p>手指自左向右划，用于反向浏览和少数横向列表。</p>
+        </div>
+      </div>
+      <p class="sec-note">只换主轴，其余都保留：随机起止点、S 形弯曲、细波动、三段变速与抖动一样不少；主轴严格单调，不会滑到一半折回来。</p>
+    </section>
+  </div>
+
+  <!-- ===== 轨迹录制 ===== -->
+  <div class="wrap">
+    <section class="sec rv" id="paths">
+      <div class="sec-head">
+        <span class="kicker">RECORD YOUR OWN</span>
+        <h2>嫌弃默认轨迹？录一条自己的</h2>
+        <p>1.1.5.0 起可以录，1.1.7.0 把录制改成<b>整屏白板</b>：不再在页面里的小框划，弹出的白板接近一整屏，跟平时刷视频的手感一致。录的轨迹<b>只存本机</b>，卸载即删，不上传。</p>
+      </div>
+      <div class="mgrid">
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 15c2-6 4-6 6-2"/></svg></span>
+          <h3>白板只录不滑</h3>
+          <p>在白板上按平时的幅度和速度划一下，松手即存。白板不会真的翻你的屏幕；宽高比会一起记下来，回放按同一比例放大，画多大弯还是多大弯。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+          <h3>自动认方向</h3>
+          <p>录完自动识别真实滑向，按上/下/左/右归类。和你当前选的方向不一致时提示 3 秒，并给一个「撤销归类」。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h6"/><path d="M14 17h6"/><circle cx="12" cy="17" r="2"/></svg></span>
+          <h3>轨迹来源三选一</h3>
+          <p>「系统默认 / 我录的 / 自定义顺序」，选一次就记住。某个方向还没录过时，「手动」不会给你点，并说明原因。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg></span>
+          <h3>自定义顺序</h3>
+          <p><span class="mono">1/2/3/4</span> 代表上/下/左/右，写 <span class="mono">134</span> 就是「上滑 → 左滑 → 右滑」。每一步都能单独指定用手动轨迹还是系统默认。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
+          <h3>重录不删旧的</h3>
+          <p>在白板里录完才顶替原位置；中途点取消，原来那条原样保留。每录一条、撤销、恢复都立刻落盘，退出应用再进来不用重录。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 0 1 16 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.6"/></svg></span>
+          <h3>速度与抖动</h3>
+          <p>滑动速度可固定也可随机（最小/最大），按档位走，最高 15×。随机抖动默认开：整体缩放 0.96–1.04、起止点小幅平移、逐点微抖、总时长 ±8%。关掉就逐点复刻你录的那一条。</p>
+        </div>
       </div>
     </section>
   </div>
@@ -377,7 +482,7 @@
       <div class="sec-head">
         <span class="kicker">SWIPE PACE</span>
         <h2>节奏你自己定</h2>
-        <p>默认就是 <b>2–30 秒随机</b>，不改也能直接用。想快想慢、想稳想随机都可以：范围 <b>1 秒 – 1 天（1–86400 秒）</b>，首次启动问一次，之后在「设置 → 滑动节奏」随时改，下一次就生效。下面这块可以直接玩。</p>
+        <p>默认就是 <b>2–30 秒随机</b>，不改也能直接用。想快想慢、想稳想随机都可以：范围 <b>1 秒 – 1 天（1–86400 秒）</b>，秒 / 分 / 时都能填。首次启动问一次，之后在「滑动」页随时改，下一次就生效。下面这块可以直接玩。</p>
       </div>
       <div class="pace">
         <div>
@@ -433,7 +538,29 @@
           <div class="sm" id="outSm">这就是新装用户的默认值：每次在 2 到 30 秒之间重新抽一个。</div>
           <div class="bar"><i id="outBar"></i></div>
         </div>
-        <p class="pace-note">这是一个网页演示，用来说明「填进去的秒数会被翻成人话」——应用里首页徽章、底部说明、设置那一行都会跟着变，填 5400 不会看到一串裸数字。真实滑动请在手机上进行。</p>
+        <p class="pace-note">这是一个网页演示，用来说明「填进去的秒数会被翻成人话」——应用里首页徽章、底部说明、滑动页那一行都会跟着变，填 5400 不会看到一串裸数字。真实滑动请在手机上进行。</p>
+      </div>
+      <div class="mgrid" style="margin-top:18px">
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg></span>
+          <h3>每页停留</h3>
+          <p>既可以是固定值，也可以是一个区间。单位支持秒 / 分 / 时，范围 1 秒到 1 天；填完下面会用人话读一遍，不会只剩一串裸数字。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 8h14"/><path d="M7 16h10"/></svg></span>
+          <h3>总时长</h3>
+          <p>本次跑多久：分钟或小时，带 10 分 / 30 分 / 1 时 / 2 时预设。到点自动停并提示，不会一直跑下去。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h9"/><path d="M18 15l3 2-3 2z"/></svg></span>
+          <h3>最多滑多少页</h3>
+          <p>20 / 50 / 100 / 200 有预设，也可以自己填。<b>先判断再滑</b>：到最后一次就停，不会多滑一页。</p>
+        </div>
+        <div class="mcard">
+          <span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16"/><path d="M6 4h9l-1.5 3L15 10H6z"/></svg></span>
+          <h3>两个都能关成「不限」</h3>
+          <p>总时长和页数各自独立，任何一项关掉就是不限；两项都关，就只受息屏暂停和你的手动停止控制。</p>
+        </div>
       </div>
     </section>
   </div>
@@ -444,7 +571,7 @@
       <div class="sec-head">
         <span class="kicker">HOW IT SWIPES</span>
         <h2>它是怎么滑的</h2>
-        <p>手势来自 <span class="mono">AccessibilityService.dispatchGesture</span>——系统标准无障碍手势，不注入触摸事件。为了让这一次滑动不像机器，参数没有一个是整数。</p>
+        <p>手势来自 <span class="mono">AccessibilityService.dispatchGesture</span>——系统标准无障碍手势，不注入触摸事件。默认路径为了让这一次滑动不像机器，参数没有一个是整数；如果你录了自己的轨迹，就直接按那条回放。</p>
       </div>
       <div class="gesture">
         <div class="phone-demo">
@@ -472,7 +599,7 @@
         <div class="params">
           <div class="param">
             <h3>起止漂移</h3>
-            <p>起点在横向 40%–60%、纵向 73.5%–80% 之间随机，终点落在纵向 27.5%–34.5%，起止横向差最多 5% 屏宽。漂移有上限，不会落到侧边栏或屏幕边缘——有变化，但每次都还是一次有效上滑。</p>
+            <p>做法是先按主轴算好一条基准线，再整体旋转到你选的方向。以上滑为例：起点在横向 40%–60%、纵向 73.5%–80% 之间随机，终点落在纵向 27.5%–34.5%，起止横向差最多 5% 屏宽。漂移有上限，不会落到侧边栏或屏幕边缘——有变化，但每次都还是一次有效滑动。</p>
           </div>
           <div class="param">
             <h3>S 形轨迹</h3>
@@ -509,12 +636,14 @@
         <div class="bcard">
           <h3><i></i>它做这些</h3>
           <ul>
-            <li>按你设定的节奏，反复做一次「从下往上滑」的手势</li>
+            <li>按你选的方向（上 / 下 / 左 / 右）和节奏，反复下发一次滑动手势</li>
+            <li>限时与限次：总时长、最多滑多少页，到点自停</li>
+            <li>录下自己的滑法，或按 1/2/3/4 排一串自定义顺序</li>
             <li>提供一个可拖动的悬浮球，点一下开始、再点一下停，位置会被记住</li>
             <li>首页实时显示：已翻 N 页 · 下次约 X 秒 · 上次间隔 Y 秒</li>
             <li>息屏自动暂停（默认开，可关）</li>
             <li>中文 / English 应用内切换，不用重启</li>
-            <li>本机日志、崩溃记录、反馈模板一键复制</li>
+            <li>操作级本机日志、崩溃记录、反馈模板一键复制</li>
           </ul>
         </div>
         <div class="bcard warn">
@@ -523,7 +652,7 @@
             <li>不模拟点击按钮、不填表、不抢购</li>
             <li>不识别屏幕文字，也不根据内容做判断</li>
             <li>没有 iOS 版、没有电脑版</li>
-            <li>没有定时启动、次数上限、多设备云端控制</li>
+            <li>没有「到点自动开始」的定时启动，也没有多设备云端控制</li>
             <li>不注入触摸事件、不修改任何应用</li>
             <li>不承诺「绝对不会被平台判定异常」——任何自动化都有这个风险</li>
           </ul>
@@ -576,11 +705,11 @@
       <div class="priv-cards">
         <div class="pcard">
           <span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
-          <div><h3>数据只存在你手机里</h3><p>设置（主题、球的位置、更新源）只存本机 <span class="mono">SharedPreferences</span>；运行日志与崩溃堆栈只写本机 <span class="mono">filesDir/logs/</span>，保留 365 天，可随时复制或删除，不会自动上报。</p></div>
+          <div><h3>数据只存在你手机里</h3><p>设置（方向、节奏、球的位置、更新源）只存本机 <span class="mono">SharedPreferences</span>；你录的轨迹只存在应用私有目录；运行日志与崩溃堆栈只写本机 <span class="mono">filesDir/logs/</span>，保留 365 天，可随时复制或删除，不会自动上报。</p></div>
         </div>
         <div class="pcard">
           <span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M8.5 8.5a5.5 5.5 0 0 0 7.7 7.7"/><path d="M6.5 8.8C5.2 9.8 4.2 11 3.2 12c1.6 3 5 5.5 8.8 5.5" opacity=".55"/><path d="M12 6.5c4 0 7.5 3 8.8 5.5-.4.9-1.2 1.8-2.1 2.6" opacity=".55"/></svg></span>
-          <div><h3>没有统计，没有上报</h3><p>没有统计 SDK、没有崩溃上报、没有云端模型。滑动轨迹不记录、不上传——它不知道你看了什么，也没有兴趣知道。</p></div>
+          <div><h3>没有统计，没有上报</h3><p>没有统计 SDK、没有崩溃上报、没有云端模型。它只记你<b>主动录下</b>的那几条滑动轨迹，存在本机、不上传；屏幕内容、你看过什么，它既不读也不记。</p></div>
         </div>
       </div>
       <div class="callout blue">
@@ -628,29 +757,25 @@
     <section class="sec rv" id="logs">
       <div class="sec-head">
         <span class="kicker">DIAGNOSTICS</span>
-        <h2>应用自己会记日志，你不必靠猜</h2>
-        <p>从 v1.1.0.0 起，出问题时有据可查。日志全部写在本机，不联网、不上传。</p>
+        <h2>每一步都有记录，出问题不用猜</h2>
+        <p>1.1.8.0 起，日志从「开机记录」变成<b>操作流水</b>：以前只有一行机型与版本，现在每条都带齐七个字段，覆盖每一个功能入口。仍然全部写在本机，不联网、不上传。</p>
       </div>
-      <div class="shots side">
-        <div class="logstack">
-          <div class="mcard">
-            <h3>自动记，崩溃也留</h3>
-            <p>每次打开写一行「版本 · 机型 · Android 版本」，开始、暂停、显示/隐藏小球各留一条。只有未捕获异常才算崩溃，堆栈写进当天日志，下次启动首页多一行提示。按 Home 切走、低内存回收、强制停止都不算崩溃。</p>
-          </div>
-          <div class="mcard">
-            <h3>两个视角，按分钟找</h3>
-            <p>「本次启动」只看这次打开之后的；「最近一年」能翻 365 天内全部记录。时间选择器是卡片式滚轮，时、分各一只，手指上下推、松手吸附，也可以轻点直接打字。</p>
-          </div>
-          <div class="mcard">
-            <h3>复制 / 存 TXT / 清除</h3>
-            <p>复制进剪贴板；存 TXT 走系统「保存到…」，不申请存储权限；清除要过两次确认。页面末尾还有写好的反馈模板，一键复制，旁边直达两个平台的 Issues。</p>
-          </div>
+      <div class="logstack">
+        <div class="mcard">
+          <h3>一行读完一条操作</h3>
+          <p>时间、功能模块、操作类型、关键参数、执行结果、状态、异常与上下文——七个字段排在同一行。状态固定六种：<b>正常 / 异常 / 取消 / 拒绝 / 超时 / 未完成</b>，排查时先扫这一列。</p>
+          <div class="quote">2026-12-03 13:52:41.318 I/翻页　执行滑动 | 参数: 来源=自定义顺序 第2/3步 方向=左滑 轨迹=我录的 时长=380ms | 结果: 第 17 次，手势已派发 | 状态: 正常</div>
         </div>
-        <figure class="shotcard tall">
-          <img src="assets/web/logs.jpg" alt="日志与问题反馈页面：本次启动记录、复制与保存按钮、反馈模板" width="900" height="1839" loading="lazy">
-          <figcaption class="cap">日志页（v1.1.0.0 时期截图）：最近 365 天 · 只在本机。当前版本已换成与首页一致的卡片风格。</figcaption>
-        </figure>
+        <div class="mcard">
+          <h3>覆盖到每个入口</h3>
+          <p>首页的开始、暂停、显示/隐藏小球、打开官网与仓库；无障碍与悬浮窗的每次申请、跳转和「未开启 → 已开启」；服务连接（带屏幕尺寸与 DPI）、被系统中断；循环开始时的完整参数快照、每一次滑动的来源/方向/轨迹/时长、跳过原因、限额停止原因；悬浮球的挂载与点击；设置项的「旧值 → 新值」；录制的保存、自动归类、撤销、删除、重录；检查更新、下载与安装的每一步。</p>
+        </div>
+        <div class="mcard">
+          <h3>仍然是本地日志</h3>
+          <p>按天一个文件，存在应用私有目录，保留 365 天，不申请存储权限。可以按日期区间查看、复制、导出 TXT、删除；页面末尾有写好的反馈模板，一键复制，旁边直达两个平台的 Issues。</p>
+        </div>
       </div>
+      <p class="sec-note">日志里记的是「你点了什么、它做了什么」，不是「你看到了什么」：不读屏幕内容、不记录画面、不采集输入。</p>
     </section>
   </div>
 
@@ -728,16 +853,19 @@
         <details><summary>无障碍或悬浮窗开关是灰的，点不动？</summary><p>Android 13 及以上的侧载保护，两个权限都可能被锁。到「应用信息 → 右上角菜单 → 允许受限设置」，再回来分别开启无障碍和悬浮窗。部分品牌还需要额外允许「后台弹出界面」或关闭电池优化。</p></details>
         <details><summary>安装时提示「未知来源」或「应用存在风险」，要不要紧？</summary><p>这是侧载（不走应用商店）的常规提示：安装包不是从商店下的，系统会先警告一次，点「仍然安装」即可。Android 14 起还要在「应用信息 → 右上角菜单 → 允许受限设置」里放行，否则无障碍和悬浮窗开关会是灰的。如果提示里出现「信息将被第三方收集」，那是系统给所有侧载应用的模板文案——本项目没有任何第三方 SDK，也没有账号体系，收不到也传不出东西。</p></details>
         <details><summary>悬浮窗权限开了，小球还是看不到？</summary><p>常见于小米 / 红米、华为 / 荣耀、OPPO / vivo 等系统：除了“悬浮窗”，还要允许「后台弹出界面」「显示在其他应用上层」，并在电池设置里把本应用设为“不限制”。如果刚隐藏过小球，回应用首页再点一次「显示小球」。</p></details>
-        <details><summary>需要 root、装框架或者连电脑吗？</summary><p>都不需要。装完打开两个系统开关就能用，不刷机、不装 Xposed、不用 adb，卸载也干净。Android 8.0（API 26）及以上的机型就能跑，几百块的旧手机也行——它每隔几秒才下发一次手势，平时不占 CPU、不吃内存。</p></details>
-        <details><summary>为什么只能上滑，不能自动点赞、评论或刷金币？</summary><p>因为它只申请了“画一条上滑手势”这一项能力，没有点击、读取屏幕或模拟输入。刻意不做“全自动”，是为了把权限和风险都压到最低；也不建议拿它挂机做任务，任何自动化操作都可能被平台判定异常。</p></details>
-        <details><summary>和自动点击器、按键脚本有什么不一样？</summary><p>那类工具走的是「录制坐标 + 模拟点击」，往往要 root、要无障碍全权限，或者干脆能被应用检测出来。这个只做一件事：调用系统标准手势接口画一条上滑，不读屏幕内容、不点固定坐标、不录脚本，所以权限只有无障碍和悬浮窗两项。代价是它只会滑，不会点赞、不会自动回复、不会点广告——本来也没打算做成那样。</p></details>
-        <details><summary>滑不动，或者只翻了一页就停？</summary><p>目标应用限制了无障碍手势，或它的列表不在一个可滚动容器里，这不是本应用能绕过的。另外确认一下节奏有没有被改得太短或太长——间隔由你在「设置 → 滑动节奏」里定，不是写死的。</p></details>
+        <details><summary>需要 root、装框架或者连电脑吗？</summary><p>都不需要。装完打开两个系统开关就能用，不刷机、不装 Xposed、不用 adb，卸载也干净。Android 8.0（API 26）及以上的机型就能跑，几百块的旧手机也行——它只在设定的间隔到点时下发一次手势，其余时间不占 CPU、不吃内存。</p></details>
+        <details><summary>能做几种滑法？为什么不做自动点赞、评论或刷金币？</summary><p>方向有四个：上滑、下滑、左滑（右→左）、右滑（左→右），在「滑动」页选，推荐项会标出来；还能录自己的轨迹，或按 1/2/3/4 排一串自定义顺序。但它始终只申请“画一条滑动手势”这一项能力，没有点击、读取屏幕或模拟输入。刻意不做“全自动”，是为了把权限和风险都压到最低；也不建议拿它挂机做任务，任何自动化操作都可能被平台判定异常。</p></details>
+        <details><summary>和自动点击器、按键脚本有什么不一样？</summary><p>那类工具走的是「录制坐标 + 模拟点击」，往往要 root、要无障碍全权限，或者干脆能被应用检测出来。这个只做一件事：调用系统标准手势接口，按你选的方向画一条滑动，不读屏幕内容、不点固定坐标、不录点击脚本，所以权限只有无障碍和悬浮窗两项。它也会录轨迹，但录的是<b>一根手指的滑动形状</b>，不是屏幕坐标上的点击序列。代价是它只会滑，不会点赞、不会自动回复、不会点广告——本来也没打算做成那样。</p></details>
+        <details><summary>滑不动，或者只翻了一页就停？</summary><p>先看两处：一是「滑动」页的总时长和最多页数，到点或到数会正常停止并提示；二是节奏有没有被改得太短或太长，间隔由你自己定，不是写死的。都排除后，多半是目标应用限制了无障碍手势，或它的列表不在一个可滚动容器里，这不是本应用能绕过的。</p></details>
         <details><summary>会不会偷偷联网、上传我看了什么？</summary><p>不会。没有统计 SDK，没有崩溃上报。联网只有检查更新这一个入口，且只发一个读版本号的请求；下载也要你点确认。日志只写在本机。</p></details>
         <details><summary>会不会被平台判定为异常、封号？</summary><p>它下发的是系统标准无障碍手势，不注入触摸、不修改任何应用，但这不等于平台一定认不出来。任何自动化操作都有被判定异常的风险，所以不建议挂机刷金币、刷时长、做任务。当普通工具用。</p></details>
         <details><summary>耗电吗？能挂一整夜吗？</summary><p>只在你点开始之后才跑手势。「息屏时自动暂停」默认开着，所以挂不了整夜——这是故意的。你也可以在设置里关掉它，但会更费电，自己权衡。</p></details>
         <details><summary>iOS 或电脑上能用吗？</summary><p>不能。这两种系统的辅助功能接口不对第三方开放手势模拟，本项目只做安卓，最低 Android 8.0（API 26），目标 API 34。</p></details>
         <details><summary>可以商用、二次开发吗？是什么协议？</summary><p>可以，商用和改代码都不用付钱、不用申请、不用等回复（作者大概一两个月才看一次仓库）。协议是 <b>AGPL-3.0-or-later</b>，另加第 7 条 (b) 声明的三条硬要求：① 保留「指导作者：项目创作时为初中生」「由 豆包工作任务 × DeepSeek-V4.1-Flash 开发」两句署名；② 在程序里用户看得见的地方（关于页或页脚）标注原项目地址；③ 改过的版本必须注明「基于原项目修改，非原作者发布」。另外分发 apk 要一并提供完整源码；程序名「自动滑屏器」和图标不在授权范围内，fork 请改名换图标。全文见 <a href="https://github.com/neurotracee/auto-swipe/blob/main/ADDITIONAL-TERMS.md" target="_blank" rel="noopener">附加条款</a>。</p></details>
         <details><summary>怎么回到旧版本？</summary><p>应用内「立即更新」永远装最新版，不提供降级。在旧版说明页点「保存安装包」和「保存日志」，然后自己卸载本应用、再装回保存的包。注意卸载会把设置和日志一起清掉，所以先存日志。</p></details>
+        <details><summary>录了轨迹，为什么还在按默认的滑？</summary><p>先看「滑动」页的轨迹来源有没有切到「我录的」或「自定义顺序」——只录不切，仍然走系统默认。其次看方向：某个方向还没录过时，「手动」不会让你点并会说明原因；录完自动识别出的方向和当前所选不一致时，会提示 3 秒，可以点「撤销归类」。最后确认录制时是不是在整屏白板上真的划了一下，白板只录不滑，松手才存。</p></details>
+        <details><summary>怎么让它只跑 30 分钟，或者只滑 100 页？</summary><p>都在「滑动」页：总时长填分钟或小时，最多页数直接填数字，两项各自独立，任何一项先到就停并提示。限次是<b>先判断再滑</b>，到最后一次就停，不会多滑一页。不需要限制时，把那一项关掉就是不限。</p></details>
+        <details><summary>日志里的「取消 / 拒绝 / 超时」是什么意思？</summary><p>状态固定六种：<b>正常</b>照常执行；<b>异常</b>出了错；<b>取消</b>被中途叫停（比如你点了停、息屏暂停）；<b>拒绝</b>权限没给或系统不接受；<b>超时</b>等回应超时；<b>未完成</b>开始了但没走完。看日志先扫状态列，再看同一行的参数和结果。日志只在本机，可复制、导出 TXT 或删除。</p></details>
       </div>
     </section>
   </div>

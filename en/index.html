@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AutoSwipe — swipe up for you, hands free | Open source, no root, no ads</title>
-<meta name="description" content="AutoSwipe is a small open-source Android utility that swipes up for you at the pace you set. No root, no scripts, three permissions, fully on-device, no ads.">
-<meta name="keywords" content="AutoSwipe,auto swipe android,accessibility auto scroll,swipe up tool,no root,open source android utility,auto-swipe">
+<meta name="description" content="AutoSwipe is a small open-source Android utility that swipes a screen for you — up, down, left or right — at the pace you set, with an optional recorded path and run-time/page limits. No root, no scripts, three permissions, fully on-device, no ads.">
+<meta name="keywords" content="AutoSwipe,auto swipe android,accessibility auto scroll,four direction swipe,recorded swipe path,no root,open source android utility,auto-swipe">
 <meta name="theme-color" content="#15172b">
 <meta name="author" content="neurotracee">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AutoSwipe — swipe up for you, hands free">
-<meta property="og:description" content="No root, no scripts, two system switches. You pick the pace — default 2–30 s random, range 1 s to 1 day. Open source AGPL-3.0, no ads, nothing uploaded.">
+<meta property="og:description" content="Four directions, your own pace (1 s to 1 day), duration and page limits, and a path you record yourself. No root, no scripts, open source AGPL-3.0, nothing uploaded.">
 <meta property="og:url" content="https://neurotracee.github.io/auto-swipe/en/">
 <meta property="og:site_name" content="AutoSwipe">
 <meta property="og:locale" content="en_US">
@@ -43,13 +43,14 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"AutoSwipe",
 "alternateName":"自动滑屏器","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 8.0+",
-"softwareVersion": "1.1.4.0","screenshot":"https://neurotracee.github.io/auto-swipe/assets/web/show-main-en.jpg","inLanguage":"en","isAccessibleForFree":true,"license":"https://www.gnu.org/licenses/agpl-3.0.html",
+"softwareVersion": "1.1.8.0","screenshot":"https://neurotracee.github.io/auto-swipe/assets/web/show-main-en.jpg","inLanguage":"en","isAccessibleForFree":true,"license":"https://www.gnu.org/licenses/agpl-3.0.html",
 "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
 "downloadUrl":"https://github.com/neurotracee/auto-swipe/releases/latest",
-"description":"AutoSwipe (自动滑屏器) is an open-source Android utility that swipes up for you at a pace you choose, using the system accessibility gesture. No root, no scripts, three permissions, fully offline.","url":"https://neurotracee.github.io/auto-swipe/en/","author":{"@type":"Person","name":"neurotracee","url":"https://github.com/neurotracee"},"sameAs":["https://github.com/neurotracee/auto-swipe","https://gitee.com/bio234/auto-swipe"]}
+"description":"AutoSwipe (自动滑屏器) is an open-source Android utility that swipes a screen for you — up, down, left or right — at the pace you choose, using the system accessibility gesture. You can record your own swipe path, set a total run time or a maximum page count. No root, no scripts, three permissions, fully offline.",
+"featureList":["No root, no scripts — accessibility plus overlay, nothing else","Four directions: up, down, left (right-to-left), right (left-to-right)","Pace from 1 second to 1 day, fixed or a random range (default 2–30 s)","Time and page limits that stop on the last swipe without overshooting","Record your own path on a full-screen board; replay at the recorded speed","Custom sequences such as 134 = up → left → right, per step","Human-like default path: drift, S-bend, three-leg speed, up to 15× speed","Only three permissions; no screen reading, nothing uploaded","Floating ball start/stop, pause when the screen turns off","Action-level local logs: seven fields, six statuses, kept 365 days","Chinese / English switch without restart"],"url":"https://neurotracee.github.io/auto-swipe/en/","author":{"@type":"Person","name":"neurotracee","url":"https://github.com/neurotracee"},"sameAs":["https://github.com/neurotracee/auto-swipe","https://gitee.com/bio234/auto-swipe"]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Tapped the ball and nothing happened?","acceptedAnswer":{"@type":"Answer","text":"Check the home screen first. With accessibility off, tapping the ball jumps to the accessibility settings — that is intended. With it on, tapping play turns into pause. The overlay makes the ball appear, accessibility does the actual swiping, and you need both: with overlay only you can see the ball but it will not swipe."}}, {"@type":"Question","name":"The accessibility or overlay switch is greyed out and won't budge?","acceptedAnswer":{"@type":"Answer","text":"That is Android 13+ sideload protection, and both permissions can be locked. Go to App info → ⋮ → Allow restricted settings, then come back and enable accessibility and overlay separately. Some vendors also need \"display pop-up windows while running in the background\" or the battery optimisation turned off."}}, {"@type":"Question","name":"Install warns about \"unknown sources\" or \"this app may be harmful\"?","acceptedAnswer":{"@type":"Answer","text":"That is a normal sideload prompt: the APK did not come from an app store, so the system warns once — tap \"Install anyway\". On Android 14+ you also need to allow restricted settings (App info → ⋮) or the accessibility and overlay switches stay grey. If the dialog mentions \"information may be collected by third parties\", that is boilerplate the system shows for every sideloaded app — this project has no third-party SDK and no account system, so there is nothing to collect and nowhere to send it."}}, {"@type":"Question","name":"Overlay permission granted but the ball still isn't visible?","acceptedAnswer":{"@type":"Answer","text":"Common on Xiaomi / Redmi, Huawei / Honor, OPPO / vivo: besides \"display over other apps\", you may need to allow \"display pop-up windows while running in the background\" and set the app to \"no restrictions\" in battery settings. If you just hid the ball, go back to the home screen and tap \"Show ball\" again."}}, {"@type":"Question","name":"Does it need root, a framework, or a computer?","acceptedAnswer":{"@type":"Answer","text":"No, none of it. Install it, flip the two system switches, done — no flashing, no Xposed, no adb, and it uninstalls cleanly. Any device on Android 8.0 (API 26) or newer works, including a cheap old phone: it dispatches one gesture every few seconds and sits idle in between, so it costs neither CPU nor memory."}}, {"@type":"Question","name":"Why only swipe up — no auto-like, comments or coin farming?","acceptedAnswer":{"@type":"Answer","text":"Because it requests exactly one capability: drawing an upward swipe. No tapping, no screen reading, no input simulation. Staying away from \"fully automatic\" is deliberate — it keeps both permissions and risk at the floor. Nor is it meant to farm tasks while you are away: any automated behaviour can be flagged by a platform."}}, {"@type":"Question","name":"How is it different from auto-clickers and macro scripts?","acceptedAnswer":{"@type":"Answer","text":"Those work by recording coordinates and replaying taps; they usually need root or the full accessibility permission, and some can be detected outright. This does one thing: call the system's standard gesture API to draw one upward swipe. It does not read the screen, does not tap fixed coordinates and does not record scripts, so it needs only accessibility and overlay. The trade-off is that it only swipes — no likes, no auto-replies, no clicking ads. It was never meant to."}}, {"@type":"Question","name":"It won't move, or stops after one page?","acceptedAnswer":{"@type":"Answer","text":"The target app restricts accessibility gestures, or its list is not inside a scrollable container — the app cannot work around that. Also check that the pace was not set extremely short or long: the interval is whatever you chose under Settings → Swipe pace, not a hard-coded value."}}, {"@type":"Question","name":"Does it secretly go online or upload what I watch?","acceptedAnswer":{"@type":"Answer","text":"No. There is no analytics SDK and no crash reporting. The only network entry point is the update check, which sends a single request for a version number; downloading also requires your confirmation. Logs are written locally only."}}, {"@type":"Question","name":"Will a platform flag me or ban my account?","acceptedAnswer":{"@type":"Answer","text":"It dispatches the system's standard accessibility gesture — no injected touches, no modification of any other app — but that does not guarantee a platform cannot tell. Any automation carries that risk, so do not leave it farming coins, watch-time or tasks. Use it as an ordinary tool."}}, {"@type":"Question","name":"Does it drain the battery? Can I leave it on all night?","acceptedAnswer":{"@type":"Answer","text":"Gestures only run after you tap start. \"Pause when the screen turns off\" is on by default, so it will not run all night — deliberately. You can turn that off in settings, but it will cost more battery; that trade-off is yours."}}, {"@type":"Question","name":"Does it work on iOS or desktop?","acceptedAnswer":{"@type":"Answer","text":"No. Those systems do not expose gesture simulation to third-party apps. This project is Android only: minimum Android 8.0 (API 26), target API 34."}}, {"@type":"Question","name":"Can I use it commercially or build on it? What licence?","acceptedAnswer":{"@type":"Answer","text":"Yes — commercial use and modification cost nothing, need no application and no waiting for a reply (the author looks at the repo roughly every month or two). The licence is AGPL-3.0-or-later with three hard requirements declared under Section 7(b): ① keep the two credit lines (指导作者：项目创作时为初中生 / 由 豆包工作任务 × DeepSeek-V4.1-Flash 开发); ② show the original project URLs somewhere users can see (about page or footer); ③ modified builds must state that they are modified and not released by the original author. Distributing the APK also requires shipping the full source; the name \"自动滑屏器\" and the icon are outside the licence, so forks must rename and re-icon. Full text: additional terms."}}, {"@type":"Question","name":"How do I go back to an older version?","acceptedAnswer":{"@type":"Answer","text":"The in-app \"Update now\" always installs the latest and offers no downgrade. On the older-version page tap \"Save installer\" and \"Save log\", then uninstall the app yourself and install the saved APK. Note that uninstalling wipes settings and logs, so save the log first."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Tapped the ball and nothing happened?","acceptedAnswer":{"@type":"Answer","text":"Check the home screen first. With accessibility off, tapping the ball jumps to the accessibility settings — that is intended. With it on, tapping play turns into pause. The overlay makes the ball appear, accessibility does the actual swiping, and you need both: with overlay only you can see the ball but it will not swipe."}}, {"@type":"Question","name":"The accessibility or overlay switch is greyed out and won't budge?","acceptedAnswer":{"@type":"Answer","text":"That is Android 13+ sideload protection, and both permissions can be locked. Go to App info → ⋮ → Allow restricted settings, then come back and enable accessibility and overlay separately. Some vendors also need \"display pop-up windows while running in the background\" or the battery optimisation turned off."}}, {"@type":"Question","name":"Install warns about \"unknown sources\" or \"this app may be harmful\"?","acceptedAnswer":{"@type":"Answer","text":"That is a normal sideload prompt: the APK did not come from an app store, so the system warns once — tap \"Install anyway\". On Android 14+ you also need to allow restricted settings (App info → ⋮) or the accessibility and overlay switches stay grey. If the dialog mentions \"information may be collected by third parties\", that is boilerplate the system shows for every sideloaded app — this project has no third-party SDK and no account system, so there is nothing to collect and nowhere to send it."}}, {"@type":"Question","name":"Overlay permission granted but the ball still isn't visible?","acceptedAnswer":{"@type":"Answer","text":"Common on Xiaomi / Redmi, Huawei / Honor, OPPO / vivo: besides \"display over other apps\", you may need to allow \"display pop-up windows while running in the background\" and set the app to \"no restrictions\" in battery settings. If you just hid the ball, go back to the home screen and tap \"Show ball\" again."}}, {"@type":"Question","name":"Does it need root, a framework, or a computer?","acceptedAnswer":{"@type":"Answer","text":"None of it. Install it, flip the two system switches, done — no flashing, no Xposed, no adb, and it uninstalls cleanly. Any device on Android 8.0 (API 26) or newer works, including a cheap old phone: it dispatches one gesture when the interval comes round and sits idle in between, costing neither CPU nor memory."}}, {"@type":"Question","name":"How many kinds of swipe are there? And why no auto-like, comments or coin farming?","acceptedAnswer":{"@type":"Answer","text":"Four directions: up, down, left (right-to-left) and right (left-to-right), picked on the Swipe tab with the recommended one marked; you can also record your own path or chain a custom sequence with 1/2/3/4. But it still requests exactly one capability — drawing a swipe gesture — with no tapping, screen reading or input simulation. Staying away from \"fully automatic\" is deliberate: it keeps both permissions and risk at the floor. Nor is it meant to farm tasks while you are away: any automated behaviour can be flagged."}}, {"@type":"Question","name":"How is it different from auto-clickers and macro scripts?","acceptedAnswer":{"@type":"Answer","text":"Those work by recording coordinates and replaying taps; they usually need root or the full accessibility permission, and some can be detected outright. This does one thing: call the system's standard gesture API to draw one swipe in your chosen direction. It does not read the screen, does not tap fixed coordinates and does not record click scripts, so it needs only accessibility and overlay. It does record paths, but a path is the shape of one finger's swipe, not a sequence of taps on screen coordinates. The trade-off is that it only swipes — no likes, no auto-replies, no clicking ads. It was never meant to."}}, {"@type":"Question","name":"It won't move, or stops after one page?","acceptedAnswer":{"@type":"Answer","text":"Check two things first: the total duration and maximum pages on the Swipe tab — reaching either stops the run normally, with a notice; and whether the pace was set extremely short or long, since the interval is yours to choose, not hard-coded. If both are fine, the target app is most likely restricting accessibility gestures, or its list is not inside a scrollable container — something the app cannot work around."}}, {"@type":"Question","name":"Does it secretly go online or upload what I watch?","acceptedAnswer":{"@type":"Answer","text":"No. There is no analytics SDK and no crash reporting. The only network entry point is the update check, which sends a single request for a version number; downloading also requires your confirmation. Logs are written locally only."}}, {"@type":"Question","name":"Will a platform flag me or ban my account?","acceptedAnswer":{"@type":"Answer","text":"It dispatches the system's standard accessibility gesture — no injected touches, no modification of any other app — but that does not guarantee a platform cannot tell. Any automation carries that risk, so do not leave it farming coins, watch-time or tasks. Use it as an ordinary tool."}}, {"@type":"Question","name":"Does it drain the battery? Can I leave it on all night?","acceptedAnswer":{"@type":"Answer","text":"Gestures only run after you tap start. \"Pause when the screen turns off\" is on by default, so it will not run all night — deliberately. You can turn that off in settings, but it will cost more battery; that trade-off is yours."}}, {"@type":"Question","name":"Does it work on iOS or desktop?","acceptedAnswer":{"@type":"Answer","text":"No. Those systems do not expose gesture simulation to third-party apps. This project is Android only: minimum Android 8.0 (API 26), target API 34."}}, {"@type":"Question","name":"Can I use it commercially or build on it? What licence?","acceptedAnswer":{"@type":"Answer","text":"Yes — commercial use and modification cost nothing, need no application and no waiting for a reply (the author looks at the repo roughly every month or two). The licence is AGPL-3.0-or-later with three hard requirements declared under Section 7(b): ① keep the two credit lines (指导作者：项目创作时为初中生 / 由 豆包工作任务 × DeepSeek-V4.1-Flash 开发); ② show the original project URLs somewhere users can see (about page or footer); ③ modified builds must state that they are modified and not released by the original author. Distributing the APK also requires shipping the full source; the name \"自动滑屏器\" and the icon are outside the licence, so forks must rename and re-icon. Full text: additional terms."}}, {"@type":"Question","name":"How do I go back to an older version?","acceptedAnswer":{"@type":"Answer","text":"The in-app \"Update now\" always installs the latest and offers no downgrade. On the older-version page tap \"Save installer\" and \"Save log\", then uninstall the app yourself and install the saved APK. Note that uninstalling wipes settings and logs, so save the log first."}}, {"@type":"Question","name":"I recorded a path but it still swipes the default way","acceptedAnswer":{"@type":"Answer","text":"First check the path source on the Swipe tab: if it is still on built-in, recording alone changes nothing. Then check the direction — if that direction has no recorded path yet, \"Mine\" is not tappable and the app says why; and when the detected direction differs from the selected one, a 3-second notice lets you undo the reclassification. Finally, make sure the stroke was actually drawn on the full-screen board: the board only records, and only a release saves."}}, {"@type":"Question","name":"Can I make it run for just 30 minutes, or only 100 pages?","acceptedAnswer":{"@type":"Answer","text":"Both live on the Swipe tab: enter minutes or hours for the total duration, type a number for the maximum pages. They are independent, and whichever comes first stops the run with a notice. The page count is checked before each swipe, so it stops on the last one without overshooting. Switch either off for no limit."}}, {"@type":"Question","name":"What do Cancelled, Denied and Timeout mean in the log?","acceptedAnswer":{"@type":"Answer","text":"Six fixed statuses: OK ran as expected; Error something failed; Cancelled stopped midway (you tapped stop, or the screen turned off); Denied permission missing or refused by the system; Timeout no response in time; Incomplete started but did not finish. Scan the status column first, then read the parameters and result on the same line. The log stays on this device; copy it, export TXT or delete it."}}]}
 </script>
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
@@ -68,6 +69,8 @@
 <a href="#start">Setup</a>
 <a href="#download">Download</a>
 <a href="#screens">Screens</a>
+<a href="#direction">Directions</a>
+<a href="#paths">Path</a>
 <a href="#pace">Swipe pace</a>
 <a href="#gesture">How it swipes</a>
 <a href="#privacy">Permissions</a>
@@ -88,7 +91,7 @@
 <div class="poster-copy">
 <span class="eyebrow"><span class="dot"></span>Open source AGPL-3.0 · No ads · Runs entirely on your phone</span>
 <h1>Scroll videos,<br/><span class="ul"><span class="grad">hands free.</span></span></h1>
-<p class="lead"><b>AutoSwipe</b> uses the system accessibility gesture to swipe up once for you, at <b>the pace you set</b>. A small ball floats on screen — <b>tap to start, tap again to stop</b>. Prop the phone up while you cook, eat or brush your teeth, and the feed moves on its own.</p>
+<p class="lead"><b>AutoSwipe</b> uses the system accessibility gesture to swipe a screen for you — <b>in the direction you pick</b>, <b>at the pace you set</b>: up, down, left or right, from 1 second to 1 day apart, and you can <b>record your own swipe</b> and replay it exactly. A small ball floats on screen — <b>tap to start, tap again to stop</b>. Prop the phone up while you cook, eat or brush your teeth, and the feed moves on its own.</p>
 <div class="cta">
 <a class="btn primary" data-download="gitee" href="https://gitee.com/bio234/auto-swipe/releases/latest" rel="noopener" target="_blank">
 <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3v12"></path><path d="M7 11l5 5 5-5"></path><path d="M4 20h16"></path></svg>
@@ -103,11 +106,11 @@
 <span class="poster-stamp"><b>0</b><span>ads · trackers · uploads</span></span>
 </div>
 <div class="poster-art">
-<img alt="Real-device screenshot of the AutoSwipe home screen: idle state, start button, accessibility and overlay switches" class="ph ph-a" fetchpriority="high" height="1042" src="../assets/web/hero-phone-main-en.webp" width="520"/>
-<img alt="Real-device screenshot of the settings screen: language, appearance, floating ball, pause on screen-off, update source" class="ph ph-b" fetchpriority="high" height="1042" src="../assets/web/hero-phone-set-en.webp" width="520"/>
+<img alt="AutoSwipe home screen: idle state, start button, accessibility and overlay rows, four-tab bottom bar" class="ph ph-a" fetchpriority="high" height="1042" src="../assets/web/hero-phone-main-en.webp" width="520"/>
+<img alt="Path recording screen: full-screen board, saved count, random jitter and use-recorded-path switches" class="ph ph-b" fetchpriority="high" height="1042" src="../assets/web/hero-phone-set-en.webp" width="520"/>
 </div>
 </div>
-<p class="poster-cap">Real-device screenshots (OPPO PGEM10 · Android 16). Device frames are decorative; screen content is unedited.</p>
+<p class="poster-cap">Real-device screenshots (OPPO PGEM10 · Android 16). Device frames are decorative, screen content is unedited.</p>
 </section>
 </div>
 <!-- ===== 关键事实 ===== -->
@@ -119,9 +122,9 @@
 <p>Compared with the "all-in-one automation assistants" in app stores, it cuts everything down to a single action — so the permissions, the download size and the risk all shrink with it. Four numbers say most of it.</p>
 </div>
 <div class="oss">
+<div class="otile"><b>4 directions</b><span>Up, down, right-to-left, left-to-right — switch any time</span></div>
 <div class="otile"><b>2 switches</b><span>Accessibility + overlay. No root, no framework, no computer</span></div>
 <div class="otile"><b>3 permissions</b><span>No storage, location, camera, microphone or contacts access</span></div>
-<div class="otile"><b>0 ads</b><span>No paywall, no analytics SDK, all code public</span></div>
 <div class="otile"><b>1 s – 1 day</b><span>You pick the pace. Default is a random 2–30 s, ready to use</span></div>
 </div>
 </section>
@@ -145,7 +148,7 @@
 <span class="n">02</span>
 <span class="ic"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="12" cy="5.5" r="2"></circle><path d="M4.5 9.5c2.5.8 5 1.2 7.5 1.2s5-.4 7.5-1.2"></path><path d="M12 10.7v4.3"></path><path d="M12 15l-3 6M12 15l3 6"></path></svg></span>
 <h3>Turn on accessibility</h3>
-<p>Settings → Accessibility → Installed services → AutoSwipe → On. This is the only channel Android gives a third-party app to dispatch swipe gestures.</p>
+<p>Settings → Accessibility → Installed services → <b>AutoSwipe · Swipe service</b> → On. This is the only system channel that lets a third-party app dispatch swipe gestures.</p>
 </div>
 <div class="step">
 <span class="n">03</span>
@@ -157,7 +160,7 @@
 <span class="n">04</span>
 <span class="ic"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M10 8.8v6.4l5.2-3.2z" fill="currentColor" stroke="none"></path></svg></span>
 <h3>Show the ball, tap it</h3>
-<p>Tap "Show ball" in the app, switch to the app you want to read, then tap the play icon on the ball to start and tap again to stop. It waits a fixed 1.5 s on the first start so you have time to switch back.</p>
+<p>Back in the app, tap "Show ball", switch to the app you want to read, then tap play on the ball to start and tap again to stop. To change direction or pace, open the Swipe tab; to use your own swipe, open the Path tab. The first start waits 1.5 s so you have time to switch back.</p>
 </div>
 </div>
 <div class="callout"><b>Android 13 and newer — read this:</b> for sideloaded apps the accessibility switch is greyed out by default and cannot be tapped. Go to App info → ⋮ → Allow restricted settings, then come back and turn it on. That is system protection, not a bug in the app.</div>
@@ -176,11 +179,11 @@
 <div class="dl-btns">
 <a class="btn primary" data-download="gitee" href="https://gitee.com/bio234/auto-swipe/releases/latest" rel="noopener" target="_blank">
 <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3v12"></path><path d="M7 11l5 5 5-5"></path><path d="M4 20h16"></path></svg>
-<span>Download .apk</span><span>Gitee · recommended in China</span>
+<span>Download the .apk</span><span>Gitee · recommended in China</span>
 </a>
 <a class="btn" data-download="github" href="https://github.com/neurotracee/auto-swipe/releases/latest" rel="noopener" target="_blank">
 <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3v12"></path><path d="M7 11l5 5 5-5"></path><path d="M4 20h16"></path></svg>
-<span>Download .apk</span><span>GitHub · same file</span>
+<span>Download the .apk</span><span>GitHub · same file</span>
 </a>
 <a class="btn" href="https://github.com/neurotracee/auto-swipe/releases" rel="noopener" target="_blank">
 <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
@@ -198,21 +201,93 @@
 <div class="sec-head">
 <span class="kicker">SCREENS</span>
 <h2>Real screenshots, not mockups</h2>
-<p>The device frames are added for looks; not a single character inside the screens was edited. Some shots are from earlier versions — the current build's wording wins.</p>
+<p>The frames are decorative; not a single pixel inside the screens was edited. Below are the four screens from 1.1.6.0 and the recording flow; since 1.1.7.0 the recorder opens a full-screen board instead of the small box on the page — the steps and buttons are unchanged.</p>
 </div>
 <div class="shots two">
 <figure class="shotcard wide">
-<img alt="AutoSwipe three-screen overview: home idle, running state, settings" height="973" loading="lazy" src="../assets/web/show-main-en.jpg" width="1600"/>
-<figcaption class="cap">One glance: home screen (idle / running) and the first settings page. The badge on the home screen ("every 2 s – 30 s, random") is rewritten from your chosen pace, not hard-coded copy.</figcaption>
+<img alt="Four AutoSwipe screens: home idle, Swipe tab with direction and pace, Path step one, Settings" height="2941" loading="lazy" src="../assets/web/show-main-en.jpg" width="1600"/>
+<figcaption class="cap">Four tabs keep the everyday controls within reach: <b>Home</b> for status and the two permissions, <b>Swipe</b> for direction, pace, duration and page count, <b>Path</b> for recording, <b>Settings</b> for language, appearance and updates. The badge on Home ("every 12–38 s, random") follows the pace you pick.</figcaption>
 </figure>
-<figure class="shotcard">
-<img alt="First-level settings and the about page: language, appearance, floating ball, update source, credits and licence" height="1261" loading="lazy" src="../assets/web/two-levels-en.jpg" width="1400"/>
-<figcaption class="cap">Settings has two levels: every item on the first level really works and is written back to the device immediately; the second level holds credits, the licence and both repository URLs.</figcaption>
+<figure class="shotcard wide">
+<img alt="Path in four steps: pick a direction, demo, empty recording board, drawing and saving" height="2937" loading="lazy" src="../assets/web/two-levels-en.jpg" width="1600"/>
+<figcaption class="cap">Record your own swipe: pick a direction → watch the demo → draw one stroke at your normal amplitude → save. Each path keeps its own duration, so playback follows the speed you drew instead of one fixed value.</figcaption>
 </figure>
-<figure class="shotcard">
-<img alt="The same interface in Chinese and English" height="1274" loading="lazy" src="../assets/web/lang.jpg" width="1400"/>
-<figcaption class="cap">Chinese, and English too: switch from the top-right corner. Home, settings, about and the update dialog all switch together — no restart.</figcaption>
-</figure>
+</div>
+<p class="sec-note">One APK covers both languages — switch inside the app, no restart. English notes are behind EN at the top right.</p>
+</section>
+</div>
+<!-- ===== 四个方向 ===== -->
+<div class="wrap">
+<section class="sec rv" id="direction">
+<div class="sec-head">
+<span class="kicker">FOUR DIRECTIONS</span>
+<h2>Up, down, left, right — your call</h2>
+<p>Since 1.1.5.0 the first item on the Swipe tab is direction. For short videos and feeds pick <b>up</b> (marked Recommended in the app); for comics pick <b>down</b>; horizontal cards and some readers use <b>left / right</b>. Changing direction does not require recording again — saved paths are filed by direction.</p>
+</div>
+<div class="mgrid">
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg></span>
+<h3>Up · Recommended</h3>
+<p>The screen moves bottom to top and the next item appears. Short videos and feeds: use this one, it is labelled Recommended in the app.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12l7 7 7-7"></path></svg></span>
+<h3>Down</h3>
+<p>Top to bottom, stepping back one item. Handier for comics, long images and reading back through a list.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M19 12H5"></path><path d="M12 5l-7 7 7 7"></path></svg></span>
+<h3>Left · right → left</h3>
+<p>One finger from right to left. For horizontal card decks, some readers and galleries.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path></svg></span>
+<h3>Right · left → right</h3>
+<p>One finger from left to right, for reverse browsing and a few horizontal lists.</p>
+</div>
+</div>
+<p class="sec-note">Only the main axis changes; everything else stays: random start and end, the S-bend, the fine wobble, the three-leg speed and the jitter. The main axis is strictly monotonic, so a swipe never doubles back halfway.</p>
+</section>
+</div>
+<!-- ===== 轨迹录制 ===== -->
+<div class="wrap">
+<section class="sec rv" id="paths">
+<div class="sec-head">
+<span class="kicker">RECORD YOUR OWN</span>
+<h2>Not happy with the default path? Record your own</h2>
+<p>Recording arrived in 1.1.5.0, and 1.1.7.0 turned it into a <b>full-screen board</b>: no more drawing inside a small box on the page — the board is nearly a whole screen, so it feels like your normal scrolling. Recorded paths are <b>stored on this device only</b> and deleted on uninstall; nothing is uploaded.</p>
+</div>
+<div class="mgrid">
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><rect height="18" rx="3" width="16" x="4" y="3"></rect><path d="M8 15c2-6 4-6 6-2"></path></svg></span>
+<h3>The board records, never swipes</h3>
+<p>Draw one stroke at your usual amplitude and speed and release to save. The board never scrolls your screen. Its aspect ratio is stored too, so playback scales by the same ratio — the curve you draw is the curve you get.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M20 6L9 17l-5-5"></path></svg></span>
+<h3>Direction detected for you</h3>
+<p>After each save the real swipe direction is detected and filed under up / down / left / right. If it differs from the direction currently selected, a 3-second notice offers to undo the reclassification.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M4 7h10"></path><path d="M18 7h2"></path><circle cx="16" cy="7" r="2"></circle><path d="M4 17h6"></path><path d="M14 17h6"></path><circle cx="12" cy="17" r="2"></circle></svg></span>
+<h3>Three path sources</h3>
+<p>"Built-in / mine / custom sequence" — chosen once and remembered. If a direction has no recorded path yet, "Mine" is not tappable and the app says why.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h10"></path></svg></span>
+<h3>Custom sequences</h3>
+<p><span class="mono">1/2/3/4</span> mean up/down/left/right, so <span class="mono">134</span> is up → left → right. Each step can use your recorded path or the built-in one.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></span>
+<h3>Re-recording keeps the old one</h3>
+<p>The new stroke replaces the old slot only after you finish; cancelling midway leaves the original untouched. Every save, undo and redo is written to disk immediately, so restarting the app loses nothing.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M4 14a8 8 0 0 1 16 0"></path><path d="M12 14l4-4"></path><circle cx="12" cy="14" r="1.6"></circle></svg></span>
+<h3>Speed and jitter</h3>
+<p>Swipe speed can be fixed or random (min/max), stepped, up to 15×. Random jitter is on by default: overall scale 0.96–1.04, a small shift of the start and end points, per-point wobble and ±8% total duration. Turn it off and the recorded path is replayed point for point.</p>
+</div>
 </div>
 </section>
 </div>
@@ -222,7 +297,7 @@
 <div class="sec-head">
 <span class="kicker">SWIPE PACE</span>
 <h2>You set the pace</h2>
-<p>The default is <b>a random 2–30 s</b>, which works as-is. Faster, slower, steady or random — your call: the range is <b>1 s – 1 day (1–86400 s)</b>. It asks once on first launch, then it lives under Settings → Swipe pace and applies from the next swipe. The panel below is playable.</p>
+<p>The default is <b>2–30 s, random</b> — usable as is. Faster, slower, steady or random, it is yours: range <b>1 s – 1 day (1–86400 s)</b>, in seconds, minutes or hours. Asked once on first launch, then editable on the Swipe tab, effective on the next swipe. The demo below is live.</p>
 </div>
 <div class="pace">
 <div>
@@ -278,7 +353,29 @@
 <div class="sm" id="outSm">This is the default for a fresh install: a new draw between 2 and 30 seconds each time.</div>
 <div class="bar"><i id="outBar"></i></div>
 </div>
-<p class="pace-note">This is a web demo showing how the seconds you type get translated into plain English — in the app the home badge, the footer note and the settings row all follow along, so typing 5400 never shows a bare number. Real swiping happens on the phone.</p>
+<p class="pace-note">This is a web demo showing how the seconds you type are read back in plain language — the badge on Home, the line under it and the row on the Swipe tab all follow. Typing 5400 never leaves you staring at a bare number. Real swiping happens on the phone.</p>
+</div>
+<div class="mgrid" style="margin-top:18px">
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path><path d="M9 2h6"></path></svg></span>
+<h3>Dwell per page</h3>
+<p>A fixed value or a range. Units: seconds, minutes or hours, from 1 second to 1 day; the reading underneath spells it out.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 3v18"></path><path d="M5 8h14"></path><path d="M7 16h10"></path></svg></span>
+<h3>Total duration</h3>
+<p>How long this run lasts: minutes or hours, with 10 min / 30 min / 1 h / 2 h presets. It stops on time with a notice instead of running forever.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h9"></path><path d="M18 15l3 2-3 2z"></path></svg></span>
+<h3>Maximum pages</h3>
+<p>Presets of 20 / 50 / 100 / 200, or type your own. The count is checked <b>before</b> each swipe, so it stops on the last one and never overshoots.</p>
+</div>
+<div class="mcard">
+<span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M6 4v16"></path><path d="M6 4h9l-1.5 3L15 10H6z"></path></svg></span>
+<h3>Both can be switched off</h3>
+<p>Duration and page count are independent; turning either off means no limit. Turn both off and only screen-off pause or your own stop will end the run.</p>
+</div>
 </div>
 </section>
 </div>
@@ -288,7 +385,7 @@
 <div class="sec-head">
 <span class="kicker">HOW IT SWIPES</span>
 <h2>How it swipes</h2>
-<p>The gesture comes from <span class="mono">AccessibilityService.dispatchGesture</span> — the standard accessibility API, with no injected touch events. To keep each swipe from looking robotic, not a single parameter is a round number.</p>
+<p>Gestures come from <span class="mono">AccessibilityService.dispatchGesture</span> — the standard system gesture, with no injected touch events. On the default path no parameter is a round number, precisely so a swipe does not look mechanical; if you recorded your own path, that path is replayed directly.</p>
 </div>
 <div class="gesture">
 <div class="phone-demo">
@@ -316,7 +413,7 @@
 <div class="params">
 <div class="param">
 <h3>Start and end drift</h3>
-<p>The start is drawn from 40%–60% of the width and 73.5%–80% of the height; the end lands between 27.5% and 34.5% of the height, with at most 5% of screen width between them. The drift is capped, so a swipe never lands on a side rail or the very edge — it varies, but it is always a valid upward swipe.</p>
+<p>The line is first computed along the main axis, then rotated as a whole to the direction you picked. For an upward swipe, for example: the start lands between 40–60% across and 73.5–80% down, the end between 27.5–34.5% down, with at most 5% screen width of horizontal difference. Drift is capped so it never lands on a sidebar or the screen edge — varied, but always a valid swipe.</p>
 </div>
 <div class="param">
 <h3>S-curve</h3>
@@ -352,12 +449,14 @@
 <div class="bcard">
 <h3><i></i>It does this</h3>
 <ul>
-<li>Repeats one "swipe up from the bottom" gesture at the pace you set</li>
+<li>Repeats one swipe gesture, in the direction you pick (up / down / left / right) and at your pace</li>
+<li>Time and page limits: total duration and maximum pages, stopping on time</li>
+<li>Record your own swipe, or chain a custom sequence with 1/2/3/4</li>
 <li>Provides a draggable floating ball: tap to start, tap again to stop, position remembered</li>
 <li>Live readout on the home screen: N pages swiped · next in ~X s · last gap Y s</li>
 <li>Auto-pause when the screen turns off (on by default, can be disabled)</li>
 <li>Chinese / English switch inside the app, no restart</li>
-<li>On-device logs, crash records and a feedback template, one tap to copy</li>
+<li>Action-level local logs, crash records, one-tap feedback template</li>
 </ul>
 </div>
 <div class="bcard warn">
@@ -366,7 +465,7 @@
 <li>Simulate taps on buttons, fill in forms or snipe flash sales</li>
 <li>Read screen text or make decisions based on content</li>
 <li>Have an iOS or desktop version</li>
-<li>Offer scheduled starts, swipe limits or cloud control across devices</li>
+<li>No scheduled auto-start at a set time, and no multi-device cloud control</li>
 <li>Inject touch events or modify any other app</li>
 <li>Promise that "no platform will ever notice" — every automation carries that risk</li>
 </ul>
@@ -414,11 +513,11 @@
 <div class="priv-cards">
 <div class="pcard">
 <span class="pi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><rect height="19" rx="2.5" width="12" x="6" y="2.5"></rect><path d="M10.5 18.5h3"></path></svg></span>
-<div><h3>Your data stays on your phone</h3><p>Settings (theme, ball position, update source) live in local <span class="mono">SharedPreferences</span>; run logs and crash traces are written to <span class="mono">filesDir/logs/</span> only, kept for 365 days, copyable or deletable at any time, never reported anywhere.</p></div>
+<div><h3>Your data stays on your phone</h3><p>Settings (direction, pace, ball position, update source) live in on-device <span class="mono">SharedPreferences</span>; your recorded paths live in the app's private directory; logs and crash stacks are written only to local <span class="mono">filesDir/logs/</span>, kept 365 days, copyable or deletable at any time, never uploaded automatically.</p></div>
 </div>
 <div class="pcard">
 <span class="pi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M3 3l18 18"></path><path d="M8.5 8.5a5.5 5.5 0 0 0 7.7 7.7"></path><path d="M6.5 8.8C5.2 9.8 4.2 11 3.2 12c1.6 3 5 5.5 8.8 5.5" opacity=".55"></path><path d="M12 6.5c4 0 7.5 3 8.8 5.5-.4.9-1.2 1.8-2.1 2.6" opacity=".55"></path></svg></span>
-<div><h3>No analytics, no reporting</h3><p>No analytics SDK, no crash reporting, no cloud model. Swipe paths are neither recorded nor uploaded — it does not know what you watch, and has no interest in finding out.</p></div>
+<div><h3>No analytics, no reporting</h3><p>No analytics SDK, no crash reporting, no cloud model. It stores only the few swipe paths you <b>record yourself</b>, on this device, never uploaded; screen content and what you watched are neither read nor recorded.</p></div>
 </div>
 </div>
 <div class="callout blue"><b>The only network call:</b> when you tap "Check for updates" (or enable the check on launch), it reads the public release list from Gitee / GitHub once. Only after you tap "Update now" does it download the APK from those two official domains. Offline, the check is skipped silently — no dialog, no hang, no effect on swiping.</div>
@@ -462,29 +561,25 @@
 <section class="sec rv" id="logs">
 <div class="sec-head">
 <span class="kicker">DIAGNOSTICS</span>
-<h2>The app keeps its own logs, so you never have to guess</h2>
-<p>Since v1.1.0.0 there is something to look at when things go wrong. All logs are written on the device — no network, no uploads.</p>
+<h2>Every step is on the record</h2>
+<p>Since 1.1.8.0 the log is an <b>action trail</b> rather than a boot stamp: it used to be one line with model and version, now every entry carries seven fields and covers every entry point. Still written entirely on this device — no network, no upload.</p>
 </div>
-<div class="shots side">
 <div class="logstack">
 <div class="mcard">
-<h3>Written automatically, crashes included</h3>
-<p>Each launch writes one line with version · device model · Android version; start, pause and show/hide ball each leave a line. Only uncaught exceptions count as a crash, and the stack goes into that day's log with a notice on the home screen next launch. Pressing Home, low-memory collection and force-stop are not crashes.</p>
+<h3>One line per action</h3>
+<p>Timestamp, module, action, key parameters, result, status, and error/context — seven fields on one line. Status is one of six fixed values: <b>OK / Error / Cancelled / Denied / Timeout / Incomplete</b>, so triage starts by scanning that column.</p>
+<div class="quote">2026-12-03 13:52:41.318 I/Swipe　Swipe executed | params: source=sequence step 2/3 dir=left path=mine 380ms | result: #17, gesture dispatched | status: OK</div>
 </div>
 <div class="mcard">
-<h3>Two views, searchable by minute</h3>
-<p>"This launch" shows only what happened since the app opened; "Last 12 months" reaches back through all 365 days. The time picker is a card-style wheel — one column for hours, one for minutes; push up or down and it snaps on release, or tap and type.</p>
+<h3>Coverage down to each entry point</h3>
+<p>Home: start, pause, show/hide the ball, open the site and both repositories. Permissions: every request, jump and read-back, including off → on. Service: connected (with screen size and DPI), interrupted. Loop: full parameter snapshot at start, per-swipe source/direction/path/duration, skipped beats and why, the reason a limit stopped the run. Ball: attach, tap. Settings: every old → new value. Recording: save, auto-classification, undo, delete, re-record. Updates: check, download, install, each step.</p>
 </div>
 <div class="mcard">
-<h3>Copy / save as TXT / clear</h3>
-<p>Copy to the clipboard; save as TXT through the system "Save to…" dialog without requesting storage permission; clearing asks twice. At the bottom there is a ready-made feedback template — one tap to copy, with direct links to both issue trackers beside it.</p>
+<h3>Still a local log</h3>
+<p>One file per day in the app's private directory, kept 365 days, no storage permission. View by date range, copy, export as TXT, delete; the page ends with a ready-made feedback template, one tap to copy, next to both issue trackers.</p>
 </div>
 </div>
-<figure class="shotcard tall">
-<img alt="Log and feedback page: this-launch records, copy and save buttons, feedback template" height="1839" loading="lazy" src="../assets/web/logs-en.jpg" width="900"/>
-<figcaption class="cap">Log page (screenshot from the v1.1.0.0 era): last 365 days · local only. The current build uses the same card style as the home screen.</figcaption>
-</figure>
-</div>
+<p class="sec-note">The log records what you tapped and what the app did — never what you saw: no screen reading, no screenshots, no captured input.</p>
 </section>
 </div>
 <!-- ===== 开源与署名 ===== -->
@@ -559,16 +654,19 @@
 <details><summary>The accessibility or overlay switch is greyed out and won't budge?</summary><p>That is Android 13+ sideload protection, and both permissions can be locked. Go to App info → ⋮ → Allow restricted settings, then come back and enable accessibility and overlay separately. Some vendors also need "display pop-up windows while running in the background" or the battery optimisation turned off.</p></details>
 <details><summary>Install warns about "unknown sources" or "this app may be harmful"?</summary><p>That is a normal sideload prompt: the APK did not come from an app store, so the system warns once — tap "Install anyway". On Android 14+ you also need to allow restricted settings (App info → ⋮) or the accessibility and overlay switches stay grey. If the dialog mentions "information may be collected by third parties", that is boilerplate the system shows for every sideloaded app — this project has no third-party SDK and no account system, so there is nothing to collect and nowhere to send it.</p></details>
 <details><summary>Overlay permission granted but the ball still isn't visible?</summary><p>Common on Xiaomi / Redmi, Huawei / Honor, OPPO / vivo: besides "display over other apps", you may need to allow "display pop-up windows while running in the background" and set the app to "no restrictions" in battery settings. If you just hid the ball, go back to the home screen and tap "Show ball" again.</p></details>
-<details><summary>Does it need root, a framework, or a computer?</summary><p>No, none of it. Install it, flip the two system switches, done — no flashing, no Xposed, no adb, and it uninstalls cleanly. Any device on Android 8.0 (API 26) or newer works, including a cheap old phone: it dispatches one gesture every few seconds and sits idle in between, so it costs neither CPU nor memory.</p></details>
-<details><summary>Why only swipe up — no auto-like, comments or coin farming?</summary><p>Because it requests exactly one capability: drawing an upward swipe. No tapping, no screen reading, no input simulation. Staying away from "fully automatic" is deliberate — it keeps both permissions and risk at the floor. Nor is it meant to farm tasks while you are away: any automated behaviour can be flagged by a platform.</p></details>
-<details><summary>How is it different from auto-clickers and macro scripts?</summary><p>Those work by recording coordinates and replaying taps; they usually need root or the full accessibility permission, and some can be detected outright. This does one thing: call the system's standard gesture API to draw one upward swipe. It does not read the screen, does not tap fixed coordinates and does not record scripts, so it needs only accessibility and overlay. The trade-off is that it only swipes — no likes, no auto-replies, no clicking ads. It was never meant to.</p></details>
-<details><summary>It won't move, or stops after one page?</summary><p>The target app restricts accessibility gestures, or its list is not inside a scrollable container — the app cannot work around that. Also check that the pace was not set extremely short or long: the interval is whatever you chose under Settings → Swipe pace, not a hard-coded value.</p></details>
+<details><summary>Does it need root, a framework, or a computer?</summary><p>None of it. Install it, flip the two system switches, done — no flashing, no Xposed, no adb, and it uninstalls cleanly. Any device on Android 8.0 (API 26) or newer works, including a cheap old phone: it dispatches one gesture when the interval comes round and sits idle in between, costing neither CPU nor memory.</p></details>
+<details><summary>How many kinds of swipe are there? And why no auto-like, comments or coin farming?</summary><p>Four directions: up, down, left (right-to-left) and right (left-to-right), picked on the Swipe tab with the recommended one marked; you can also record your own path or chain a custom sequence with 1/2/3/4. But it still requests exactly one capability — drawing a swipe gesture — with no tapping, screen reading or input simulation. Staying away from "fully automatic" is deliberate: it keeps both permissions and risk at the floor. Nor is it meant to farm tasks while you are away: any automated behaviour can be flagged.</p></details>
+<details><summary>How is it different from auto-clickers and macro scripts?</summary><p>Those work by recording coordinates and replaying taps; they usually need root or the full accessibility permission, and some can be detected outright. This does one thing: call the system's standard gesture API to draw one swipe in your chosen direction. It does not read the screen, does not tap fixed coordinates and does not record click scripts, so it needs only accessibility and overlay. It does record paths, but a path is the shape of one finger's swipe, not a sequence of taps on screen coordinates. The trade-off is that it only swipes — no likes, no auto-replies, no clicking ads. It was never meant to.</p></details>
+<details><summary>It won't move, or stops after one page?</summary><p>Check two things first: the total duration and maximum pages on the Swipe tab — reaching either stops the run normally, with a notice; and whether the pace was set extremely short or long, since the interval is yours to choose, not hard-coded. If both are fine, the target app is most likely restricting accessibility gestures, or its list is not inside a scrollable container — something the app cannot work around.</p></details>
 <details><summary>Does it secretly go online or upload what I watch?</summary><p>No. There is no analytics SDK and no crash reporting. The only network entry point is the update check, which sends a single request for a version number; downloading also requires your confirmation. Logs are written locally only.</p></details>
 <details><summary>Will a platform flag me or ban my account?</summary><p>It dispatches the system's standard accessibility gesture — no injected touches, no modification of any other app — but that does not guarantee a platform cannot tell. Any automation carries that risk, so do not leave it farming coins, watch-time or tasks. Use it as an ordinary tool.</p></details>
 <details><summary>Does it drain the battery? Can I leave it on all night?</summary><p>Gestures only run after you tap start. "Pause when the screen turns off" is on by default, so it will not run all night — deliberately. You can turn that off in settings, but it will cost more battery; that trade-off is yours.</p></details>
 <details><summary>Does it work on iOS or desktop?</summary><p>No. Those systems do not expose gesture simulation to third-party apps. This project is Android only: minimum Android 8.0 (API 26), target API 34.</p></details>
 <details><summary>Can I use it commercially or build on it? What licence?</summary><p>Yes — commercial use and modification cost nothing, need no application and no waiting for a reply (the author looks at the repo roughly every month or two). The licence is <b>AGPL-3.0-or-later</b> with three hard requirements declared under Section 7(b): ① keep the two credit lines (指导作者：项目创作时为初中生 / 由 豆包工作任务 × DeepSeek-V4.1-Flash 开发); ② show the original project URLs somewhere users can see (about page or footer); ③ modified builds must state that they are modified and not released by the original author. Distributing the APK also requires shipping the full source; the name "自动滑屏器" and the icon are outside the licence, so forks must rename and re-icon. Full text: <a href="https://github.com/neurotracee/auto-swipe/blob/main/ADDITIONAL-TERMS.md" rel="noopener" target="_blank">additional terms</a>.</p></details>
 <details><summary>How do I go back to an older version?</summary><p>The in-app "Update now" always installs the latest and offers no downgrade. On the older-version page tap "Save installer" and "Save log", then uninstall the app yourself and install the saved APK. Note that uninstalling wipes settings and logs, so save the log first.</p></details>
+<details><summary>I recorded a path but it still swipes the default way</summary><p>First check the path source on the Swipe tab: if it is still on built-in, recording alone changes nothing. Then check the direction — if that direction has no recorded path yet, "Mine" is not tappable and the app says why; and when the detected direction differs from the selected one, a 3-second notice lets you undo the reclassification. Finally, make sure the stroke was actually drawn on the full-screen board: the board only records, and only a release saves.</p></details>
+<details><summary>Can I make it run for just 30 minutes, or only 100 pages?</summary><p>Both live on the Swipe tab: enter minutes or hours for the total duration, type a number for the maximum pages. They are independent, and whichever comes first stops the run with a notice. The page count is checked <b>before</b> each swipe, so it stops on the last one without overshooting. Switch either off for no limit.</p></details>
+<details><summary>What do Cancelled, Denied and Timeout mean in the log?</summary><p>Six fixed statuses: <b>OK</b> ran as expected; <b>Error</b> something failed; <b>Cancelled</b> stopped midway (you tapped stop, or the screen turned off); <b>Denied</b> permission missing or refused by the system; <b>Timeout</b> no response in time; <b>Incomplete</b> started but did not finish. Scan the status column first, then read the parameters and result on the same line. The log stays on this device; copy it, export TXT or delete it.</p></details>
 </div>
 </section>
 </div>
