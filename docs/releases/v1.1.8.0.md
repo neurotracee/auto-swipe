@@ -2,6 +2,8 @@
 
 **中文 | [English](#english)**
 
+更新级别：强烈建议
+
 发布时间：2026-12-03 13:55（北京时间）· 适用于 Android（minSdk 26）
 
 ## 这次改了什么
@@ -51,6 +53,8 @@
 <h2 id="english">English</h2>
 
 # 1.1.8.0 · Every action, on the record
+
+Update level: strongly recommended
 
 Published 2026-12-03 13:55 (Beijing time) · Android (minSdk 26)
 
