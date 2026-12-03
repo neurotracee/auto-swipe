@@ -373,8 +373,17 @@ class SwipeAccessibilityService : AccessibilityService() {
         return buildDefaultPlan(w, h, AppPrefs.direction)
     }
 
-    /** 系统默认轨迹：按方向生成一条「像手指」的线，再按速度切三段 */
-    private fun buildDefaultPlan(w: Float, h: Float, dir: String): Plan {
+    /**
+     * 把基础时长按用户设的速度倍率缩放：1.0 原速，0.5 慢一倍，2.0 快一倍。
+     * 随机档时每一下都重新抽一次，节奏才有变化。
+     * 结果夹在 150–2200ms，太快系统会当成甩动，太慢像手指卡住。
+     */
+    private fun speedAdjusted(ms: Long): Long {
+        val speed = AppPrefs.currentSpeed().coerceIn(AppPrefs.MIN_SPEED, AppPrefs.MAX_SPEED)
+        return (ms / speed).toLong().coerceIn(150L, 2200L)
+    }
+
+    /** 系统默认轨迹：按方向生成一条「像手指」的线，再按速度切三段 */    private fun buildDefaultPlan(w: Float, h: Float, dir: String): Plan {
         val vertical = dir == "up" || dir == "down"
         val lateralSize = if (vertical) w else h
 
@@ -415,7 +424,7 @@ class SwipeAccessibilityService : AccessibilityService() {
         val amp = lateralSize * (0.006f + Random.nextFloat() * 0.010f)   // 弯曲 0.6%–1.6%
         val micro = lateralSize * (0.002f + Random.nextFloat() * 0.005f) // 细波动 0.2%–0.7%
         val bend = (Random.nextFloat() - 0.5f) * 1.2f                    // 弯曲方向、强弱
-        val total = Random.nextLong(SWIPE_MS_MIN, SWIPE_MS_MAX + 1)
+        val total = speedAdjusted(Random.nextLong(SWIPE_MS_MIN, SWIPE_MS_MAX + 1))
 
         val n = 30
         val xs = FloatArray(n + 1)
@@ -490,7 +499,7 @@ class SwipeAccessibilityService : AccessibilityService() {
         // 太快会被系统判成大甩，太慢会像卡住。开抖动时 ±8%，更像真人不会分秒不差。
         val base = PathCodec.durationMs(pts).let { if (it <= 0L) 520L else it }
         val total = if (jitter) (base * (0.92f + Random.nextFloat() * 0.16f)).toLong() else base
-        val totalClamped = total.coerceIn(260L, 1200L)
+        val totalClamped = speedAdjusted(total.coerceIn(260L, 1200L))
         val p = Path().apply {
             moveTo(xs[0], ys[0])
             for (i in 1 until xs.size) lineTo(xs[i], ys[i])

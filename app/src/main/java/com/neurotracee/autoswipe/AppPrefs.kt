@@ -87,6 +87,23 @@ object AppPrefs {
     var limitSwipes by mutableStateOf(0)
         private set
 
+    /**
+     * 单次滑动的速度倍率：1.0 是原速，越小越慢（滑得久）、越大越快。
+     * 只缩放“这一下手指从按下到抬起”的时长，和每页停留的节奏无关。
+     * 和间隔一样分固定 / 随机两档：固定用一个值，随机在 [min,max] 里每次抽一个。
+     */
+    var speedMode by mutableStateOf("fixed")
+        private set
+
+    var speedMin by mutableStateOf(0.9f)
+        private set
+
+    var speedMax by mutableStateOf(1.1f)
+        private set
+
+    var speedFixed by mutableStateOf(1f)
+        private set
+
     /** 录制的轨迹（每条带方向，最多 5 条），格式见 [PathCodec] */
     var recordedPaths by mutableStateOf("")
         private set
@@ -180,6 +197,15 @@ object AppPrefs {
         direction = p.getString("direction", "up")?.takeIf { it in DIRECTIONS } ?: "up"
         limitSec = p.getInt("limitSec", 0).coerceIn(0, MAX_LIMIT_SEC)
         limitSwipes = p.getInt("limitSwipes", 0).coerceIn(0, MAX_LIMIT_SWIPES)
+        // 旧的单一倍率（1.x 版短暂存在过）当作固定值读进来
+        val legacySpeed = p.getFloat("swipeSpeed", 1f).takeIf { it.isFinite() }
+        speedMode = if (p.getString("speedMode", "fixed") == "random") "random" else "fixed"
+        speedMin = p.getFloat("speedMin", 0.9f).takeIf { it.isFinite() }
+            ?.coerceIn(MIN_SPEED, MAX_SPEED) ?: 0.9f
+        speedMax = p.getFloat("speedMax", 1.1f).takeIf { it.isFinite() }
+            ?.coerceIn(speedMin, MAX_SPEED) ?: 1.1f
+        speedFixed = (p.getFloat("speedFixed", legacySpeed ?: 1f).takeIf { it.isFinite() } ?: 1f)
+            .coerceIn(MIN_SPEED, MAX_SPEED)
         recordedPaths = p.getString("recordedPaths", "").orEmpty()
         useRecorded = p.getBoolean("useRecorded", false) && recordedPaths.isNotBlank()
         pathSource = p.getString("pathSource", "")?.takeIf { it in SOURCES }
@@ -287,9 +313,30 @@ object AppPrefs {
         sp?.edit()?.putString("direction", direction)?.apply()
     }
 
+    /** 滑动速度：固定 / 随机 + 两个端点，一次写全，越界在这里夹住 */
+    fun updateSpeed(mode: String, min: Float, max: Float, fixed: Float) {
+        speedMode = if (mode == "random") "random" else "fixed"
+        speedFixed = (if (fixed.isFinite()) fixed else 1f).coerceIn(MIN_SPEED, MAX_SPEED)
+        speedMin = (if (min.isFinite()) min else 0.9f).coerceIn(MIN_SPEED, MAX_SPEED)
+        speedMax = (if (max.isFinite()) max else 1.1f).coerceIn(speedMin, MAX_SPEED)
+        sp?.edit()
+            ?.putString("speedMode", speedMode)
+            ?.putFloat("speedMin", speedMin)
+            ?.putFloat("speedMax", speedMax)
+            ?.putFloat("speedFixed", speedFixed)
+            ?.apply()
+    }
+
+    /** 这一下按哪个倍率走：固定就直接给，随机在区间里抽一个 */
+    fun currentSpeed(): Float =
+        if (speedMode == "random") {
+            val lo = speedMin.coerceIn(MIN_SPEED, MAX_SPEED)
+            val hi = speedMax.coerceIn(lo, MAX_SPEED)
+            if (hi - lo < 0.01f) lo else lo + java.util.Random().nextFloat() * (hi - lo)
+        } else speedFixed
+
     /** 限时 + 限次：0 都表示不限 */
-    fun updateLimits(sec: Int, swipes: Int) {
-        limitSec = sec.coerceIn(0, MAX_LIMIT_SEC)
+    fun updateLimits(sec: Int, swipes: Int) {        limitSec = sec.coerceIn(0, MAX_LIMIT_SEC)
         limitSwipes = swipes.coerceIn(0, MAX_LIMIT_SWIPES)
         sp?.edit()
             ?.putInt("limitSec", limitSec)
@@ -391,6 +438,8 @@ object AppPrefs {
     val SOURCES = setOf("auto", "manual", "sequence")
     const val MAX_LIMIT_SEC = 24 * 3600
     const val MAX_LIMIT_SWIPES = 9999
+    const val MIN_SPEED = 0.5f
+    const val MAX_SPEED = 2.0f
 
     /** 1/2/3/4 → up/down/left/right */
     fun dirOfDigit(c: Char): String = when (c) {

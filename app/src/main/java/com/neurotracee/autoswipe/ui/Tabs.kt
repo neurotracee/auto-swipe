@@ -23,6 +23,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -188,6 +190,10 @@ fun SwipeTab(onOpenPace: () -> Unit) {
     var src by remember { mutableStateOf(AppPrefs.pathSource) }
     var seqDigits by remember { mutableStateOf(AppPrefs.seqDigits) }
     var seqModes by remember { mutableStateOf(AppPrefs.seqModes) }
+    var sMode by remember { mutableStateOf(AppPrefs.speedMode) }
+    var sMin by remember { mutableStateOf(AppPrefs.speedMin) }
+    var sMax by remember { mutableStateOf(AppPrefs.speedMax) }
+    var sFixed by remember { mutableStateOf(AppPrefs.speedFixed) }
 
     fun saveLimits() {
         val factor = if (secUnit == "h") 3600 else 60
@@ -211,6 +217,28 @@ fun SwipeTab(onOpenPace: () -> Unit) {
         b.setCharAt(i, c)
         return b.toString()
     }
+
+    // 速度对应的“一下多久”，按系统默认轨迹 520ms 折算，给个直观感受
+    fun fmtSpeed(v: Float): String = String.format(java.util.Locale.US, "%.1f×", v)
+
+    // 滑杆拖动会给出任意小数，统一按 0.1 一档吸附
+    fun snap(v: Float): Float = ((v * 10f).toInt() / 10f).coerceIn(AppPrefs.MIN_SPEED, AppPrefs.MAX_SPEED)
+
+    fun msAt(v: Float): Int = (520f / v).toInt()
+
+    fun swingMsLabel(v: Float): String =
+        "约 " + String.format(java.util.Locale.US, "%.2f", msAt(v) / 1000f) + " 秒/下"
+
+    fun swingMsLabelEn(v: Float): String =
+        String.format(java.util.Locale.US, "%.2f", msAt(v) / 1000f) + "s per swipe"
+
+    fun swingRangeLabel(lo: Float, hi: Float): String = "约 " +
+        String.format(java.util.Locale.US, "%.2f", msAt(hi.coerceAtLeast(0.1f)) / 1000f) + "–" +
+        String.format(java.util.Locale.US, "%.2f", msAt(lo.coerceAtLeast(0.1f)) / 1000f) + " 秒/下"
+
+    fun swingRangeLabelEn(lo: Float, hi: Float): String =
+        String.format(java.util.Locale.US, "%.2f", msAt(hi.coerceAtLeast(0.1f)) / 1000f) + "–" +
+            String.format(java.util.Locale.US, "%.2f", msAt(lo.coerceAtLeast(0.1f)) / 1000f) + "s per swipe"
 
     Column(
         Modifier
@@ -469,6 +497,92 @@ fun SwipeTab(onOpenPace: () -> Unit) {
             )
         }
 
+        // ---------- 滑动速度：固定 / 随机，拖一下就是这一下的快慢 ----------
+        CardGap(10)
+        SoftCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    CardEyebrow(tr("滑动速度", "Swipe speed"))
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        if (sMode == "fixed") tr(
+                            fmtSpeed(sFixed) + " · " + swingMsLabel(sFixed),
+                            fmtSpeed(sFixed) + " · " + swingMsLabelEn(sFixed)
+                        ) else tr(
+                            fmtSpeed(sMin) + " – " + fmtSpeed(sMax) + " · " +
+                                swingRangeLabel(sMin, sMax),
+                            fmtSpeed(sMin) + " – " + fmtSpeed(sMax) + " · " +
+                                swingRangeLabelEn(sMin, sMax)
+                        ),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                MiniPill(tr("固定", "Fixed"), sMode == "fixed") {
+                    sMode = "fixed"
+                    AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed)
+                }
+                Spacer(Modifier.width(6.dp))
+                MiniPill(tr("随机", "Random"), sMode == "random") {
+                    sMode = "random"
+                    AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed)
+                }
+            }
+
+            if (sMode == "fixed") {
+                CardGap(6)
+                Slider(
+                    value = sFixed,
+                    onValueChange = { sFixed = snap(it) },
+                    onValueChangeFinished = { AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed) },
+                    valueRange = AppPrefs.MIN_SPEED..AppPrefs.MAX_SPEED,
+                    steps = 14,
+                    colors = speedSliderColors()
+                )
+            } else {
+                CardGap(10)
+                SpeedRow(
+                    tr("最慢", "Slowest"),
+                    sMin,
+                    onValue = { sMin = snap(it.coerceAtMost(sMax)) },
+                    onDone = { AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed) }
+                )
+                CardGap(6)
+                SpeedRow(
+                    tr("最快", "Fastest"),
+                    sMax,
+                    onValue = { sMax = snap(it.coerceAtLeast(sMin)) },
+                    onDone = { AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed) }
+                )
+            }
+
+            CardGap(8)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(0.6f to tr("很慢", "Very slow"), 1.0f to tr("标准", "Normal"), 1.6f to tr("偏快", "Fast"))
+                    .forEach { (v, label) ->
+                        TinyChip(label) {
+                            sFixed = v
+                            if (sMode == "fixed") {
+                                AppPrefs.updateSpeed(sMode, sMin, sMax, v)
+                            } else {
+                                // 随机档下点快捷值：围绕这个值给一个 ±0.2 的区间
+                                sMin = snap((v - 0.2f).coerceAtLeast(AppPrefs.MIN_SPEED))
+                                sMax = snap((v + 0.2f).coerceAtMost(AppPrefs.MAX_SPEED))
+                                AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed)
+                            }
+                        }
+                    }
+            }
+            CardGap(8)
+            CardHint(
+                tr(
+                    "只改这一下从按下到抬起的快慢，和「每页停留」无关；随机档每一下都在区间里重抽，录制的轨迹也跟着变。",
+                    "Only sets how long one swipe lasts, separate from the dwell above; random re-rolls every swipe, recorded paths included."
+                )
+            )
+        }
+
         CardGap(10)
         SoftCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -570,6 +684,47 @@ fun SwipeTab(onOpenPace: () -> Unit) {
                 )
             )
         }
+    }
+}
+
+@Composable
+private fun speedSliderColors() = SliderDefaults.colors(
+    thumbColor = BrandBlue,
+    activeTrackColor = BrandBlue,
+    inactiveTrackColor = BrandBlue.copy(alpha = 0.16f)
+)
+
+/** 随机档的一根滑杆：左边名字、右边当前倍率，下面一条轨道 */
+@Composable
+private fun SpeedRow(
+    label: String,
+    value: Float,
+    onValue: (Float) -> Unit,
+    onDone: () -> Unit
+) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                label,
+                fontSize = 11.5.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                String.format(java.util.Locale.US, "%.1f×", value),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = BrandBlue
+            )
+        }
+        Slider(
+            value = value,
+            onValueChange = onValue,
+            onValueChangeFinished = onDone,
+            valueRange = AppPrefs.MIN_SPEED..AppPrefs.MAX_SPEED,
+            steps = 14,
+            colors = speedSliderColors()
+        )
     }
 }
 
