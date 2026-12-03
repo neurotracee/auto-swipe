@@ -409,8 +409,10 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 
 ## 项目时间
 
-- **官网正式启用**：2026/12/1（GitHub Pages 托管，<https://neurotracee.github.io/auto-swipe/>；同日起提供中英文两版）
-- **仓库创建**：GitHub 2026/11/18 22:17（北京时间）；Gitee 2026/11/18 22:17（北京时间，镜像）
+下表所有时间均按**北京时间（UTC+8）**。
+
+- **官网正式启用**：2026/12/1（GitHub Pages 托管站点 <https://neurotracee.github.io/auto-swipe/> 当日正式上线，同日起提供中英文两版）
+- **仓库创建**：GitHub 2026/11/18 22:17；Gitee 2026/11/18 22:17（同日起同步镜像）
 
 ## 如果这个应用帮到了你
 
@@ -821,8 +823,10 @@ one request for a version number.
 
 ### Project timeline
 
-- **Official site went live:** 2026/12/1 (hosted on GitHub Pages, <https://neurotracee.github.io/auto-swipe/>; Chinese and English from day one)
-- **Repositories created:** GitHub 2026/11/18 22:17 (Beijing time); Gitee 2026/11/18 22:17 (Beijing time, mirror)
+All times below are **Beijing time (UTC+8)**.
+
+- **Official site live:** 2026/12/1 — the GitHub Pages site <https://neurotracee.github.io/auto-swipe/> went online that day, in Chinese and English from the start
+- **Repositories created:** GitHub 2026/11/18 22:17; Gitee 2026/11/18 22:17 (mirror created the same day)
 
 ### If this app helped you
 

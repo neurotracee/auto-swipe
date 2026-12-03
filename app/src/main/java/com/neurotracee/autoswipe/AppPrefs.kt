@@ -87,12 +87,33 @@ object AppPrefs {
     var limitSwipes by mutableStateOf(0)
         private set
 
-    /** 录制的轨迹（归一化 0–1 的折线，最多 5 条），格式见 [PathCodec] */
+    /** 录制的轨迹（每条带方向，最多 5 条），格式见 [PathCodec] */
     var recordedPaths by mutableStateOf("")
         private set
 
-    /** 是否优先使用录制轨迹来滑 */
+    /** 兼容旧值：老版本只有「用录制轨迹」这一个开关 */
     var useRecorded by mutableStateOf(false)
+        private set
+
+    /**
+     * 滑动用哪种轨迹：
+     * - `auto`：系统默认轨迹（内置、按方向生成），不需要录；
+     * - `manual`：用我手动录的那几条，按当前方向挑；
+     * - `sequence`：按自定义顺序走（1 上 / 2 下 / 3 左 / 4 右），可逐步指定手动或自动。
+     */
+    var pathSource by mutableStateOf("auto")
+        private set
+
+    /** 自定义顺序：1–4 连写，如 `134` 表示「上滑 → 左滑 → 右滑」 */
+    var seqDigits by mutableStateOf("")
+        private set
+
+    /** 自定义顺序每一步的方式：`m` 手动录制的轨迹 / `a` 系统默认轨迹 */
+    var seqModes by mutableStateOf("")
+        private set
+
+    /** 自定义顺序总开关（默认关，只在用户主动打开时生效） */
+    var seqOn by mutableStateOf(false)
         private set
 
     /**
@@ -161,6 +182,11 @@ object AppPrefs {
         limitSwipes = p.getInt("limitSwipes", 0).coerceIn(0, MAX_LIMIT_SWIPES)
         recordedPaths = p.getString("recordedPaths", "").orEmpty()
         useRecorded = p.getBoolean("useRecorded", false) && recordedPaths.isNotBlank()
+        pathSource = p.getString("pathSource", "")?.takeIf { it in SOURCES }
+            ?: if (useRecorded && recordedPaths.isNotBlank()) "manual" else "auto"
+        seqDigits = (p.getString("seqDigits", "") ?: "").filter { it in '1'..'4' }.take(8)
+        seqModes = (p.getString("seqModes", "") ?: "").filter { it == 'm' || it == 'a' }
+        seqOn = p.getBoolean("seqOn", false) && seqDigits.isNotBlank()
         pathJitter = p.getBoolean("pathJitter", true)
         pathAspect = p.getFloat("pathAspect", 2.2f).takeIf { it in 0.3f..5f } ?: 2.2f
         agreeVersion = p.getString("agreeVersion", "").orEmpty()
@@ -274,16 +300,55 @@ object AppPrefs {
     /** 保存录制轨迹（已序列化的字符串，空串表示没有） */
     fun updateRecordedPaths(v: String) {
         recordedPaths = v
-        if (v.isBlank() && useRecorded) useRecorded = false
+        if (v.isBlank()) {
+            useRecorded = false
+            if (pathSource != "auto") updatePathSource("auto")
+        }
         sp?.edit()
             ?.putString("recordedPaths", recordedPaths)
             ?.putBoolean("useRecorded", useRecorded)
+            ?.putString("pathSource", pathSource)
             ?.apply()
     }
 
     fun updateUseRecorded(v: Boolean) {
         useRecorded = v && recordedPaths.isNotBlank()
         sp?.edit()?.putBoolean("useRecorded", useRecorded)?.apply()
+    }
+
+    /**
+     * 换轨迹来源。`manual` 需要至少录过一条，`sequence` 需要至少配过一次顺序；
+     * 条件不满足时退回 `auto`，不让界面出现“选了但没用”的状态。
+     */
+    fun updatePathSource(v: String) {
+        pathSource = when {
+            v == "manual" && recordedPaths.isNotBlank() -> "manual"
+            v == "sequence" && seqDigits.isNotBlank() -> "sequence"
+            else -> "auto"
+        }
+        useRecorded = pathSource == "manual" || (pathSource == "sequence" && seqModes.contains('m'))
+        sp?.edit()
+            ?.putString("pathSource", pathSource)
+            ?.putBoolean("useRecorded", useRecorded)
+            ?.apply()
+    }
+
+    /** 自定义顺序：`digits` 只留 1–4，`modes` 与它等长，缺的补 `a`（系统默认） */
+    fun updateSequence(digits: String, modes: String, on: Boolean) {
+        val d = digits.filter { it in '1'..'4' }.take(8)
+        seqDigits = d
+        seqModes = buildString {
+            for (i in d.indices) {
+                val m = modes.getOrNull(i)
+                append(if (m == 'm') 'm' else 'a')
+            }
+        }
+        seqOn = on && d.isNotBlank()
+        sp?.edit()
+            ?.putString("seqDigits", seqDigits)
+            ?.putString("seqModes", seqModes)
+            ?.putBoolean("seqOn", seqOn)
+            ?.apply()
     }
 
     fun updatePathJitter(v: Boolean) {
@@ -323,8 +388,24 @@ object AppPrefs {
     const val AGREEMENT_VERSION = "2026-12-02"
 
     val DIRECTIONS = setOf("up", "down", "left", "right")
+    val SOURCES = setOf("auto", "manual", "sequence")
     const val MAX_LIMIT_SEC = 24 * 3600
     const val MAX_LIMIT_SWIPES = 9999
+
+    /** 1/2/3/4 → up/down/left/right */
+    fun dirOfDigit(c: Char): String = when (c) {
+        '2' -> "down"
+        '3' -> "left"
+        '4' -> "right"
+        else -> "up"
+    }
+
+    fun digitOfDir(dir: String): Char = when (dir) {
+        "down" -> '2'
+        "left" -> '3'
+        "right" -> '4'
+        else -> '1'
+    }
 
     /** 只读系统资源里的语言配置（不是进程的 Locale.getDefault），再结合时区 */
     private fun detectSystemLang(ctx: Context): String = try {

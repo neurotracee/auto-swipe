@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.neurotracee.autoswipe.AppPrefs
+import com.neurotracee.autoswipe.PathCodec
 
 /** 底部四个菜单：首页 / 滑动 / 轨迹 / 设置 */
 enum class Tab(val labelZh: String, val labelEn: String) {
@@ -69,39 +71,40 @@ fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(1.dp)
-                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                .height(0.5.dp)
+                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f))
         )
         Row(
             Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 6.dp, vertical = 6.dp),
+                .padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val idleColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
+            val idleColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f)
             Tab.entries.forEach { t ->
                 val on = t == current
                 val iconColor = if (on) BrandBlue else idleColor
                 Column(
                     Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (on) BrandBlue.copy(alpha = 0.07f) else Color.Transparent)
                         .clickable { onSelect(t) }
-                        .padding(vertical = 7.dp),
+                        .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Canvas(Modifier.size(23.dp)) {
+                    Canvas(Modifier.size(22.dp)) {
                         drawTabIcon(t, iconColor)
                     }
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(3.dp))
                     Text(
                         tr(t.labelZh, t.labelEn),
-                        fontSize = 11.sp,
-                        lineHeight = 15.sp,
-                        letterSpacing = 0.3.sp,
+                        fontSize = 10.5.sp,
+                        lineHeight = 14.sp,
+                        letterSpacing = 0.2.sp,
                         fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (on) BrandBlue else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (on) BrandBlue else idleColor
                     )
                 }
             }
@@ -181,6 +184,10 @@ fun SwipeTab(onOpenPace: () -> Unit) {
     var secValue by remember { mutableStateOf(if (AppPrefs.limitSec > 0) (AppPrefs.limitSec / if (AppPrefs.limitSec >= 3600) 3600 else 60).toString() else "30") }
     var swOn by remember { mutableStateOf(AppPrefs.limitSwipes > 0) }
     var swValue by remember { mutableStateOf(if (AppPrefs.limitSwipes > 0) AppPrefs.limitSwipes.toString() else "100") }
+    // 轨迹来源与自定义顺序：改一次存一次，下次进来还是这套
+    var src by remember { mutableStateOf(AppPrefs.pathSource) }
+    var seqDigits by remember { mutableStateOf(AppPrefs.seqDigits) }
+    var seqModes by remember { mutableStateOf(AppPrefs.seqModes) }
 
     fun saveLimits() {
         val factor = if (secUnit == "h") 3600 else 60
@@ -188,6 +195,21 @@ fun SwipeTab(onOpenPace: () -> Unit) {
             sec = if (secOn) ((secValue.toIntOrNull() ?: 0) * factor).coerceIn(60, AppPrefs.MAX_LIMIT_SEC) else 0,
             swipes = if (swOn) (swValue.toIntOrNull() ?: 0).coerceIn(0, AppPrefs.MAX_LIMIT_SWIPES) else 0
         )
+    }
+
+    // 1/2/3/4 → 上/下/左/右，拼成一句人话，如「上滑 → 左滑 → 右滑」
+    fun seqSummary(d: String): String =
+        if (d.isBlank()) tr("还没设置，默认不启用", "Not set — off by default")
+        else d.map { PathCodec.dirLabelZh(AppPrefs.dirOfDigit(it)) }.joinToString(" → ")
+
+    fun padModes(m: String, n: Int): String = buildString {
+        for (i in 0 until n) append(if (m.getOrNull(i) == 'm') 'm' else 'a')
+    }
+
+    fun setMode(m: String, i: Int, c: Char): String {
+        val b = StringBuilder(padModes(m, maxOf(m.length, i + 1)))
+        b.setCharAt(i, c)
+        return b.toString()
     }
 
     Column(
@@ -206,7 +228,7 @@ fun SwipeTab(onOpenPace: () -> Unit) {
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            tr("方向、节奏、跑多久、滑多少页，都在这一页", "Direction, pace, how long and how many — all here"),
+            tr("方向 · 轨迹 · 节奏", "Direction · path · pace"),
             fontSize = 10.5.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -227,22 +249,190 @@ fun SwipeTab(onOpenPace: () -> Unit) {
                         DirectionChip(
                             label = label,
                             recommended = recommended,
-                            selected = dir == key,
+                            selected = dir == key && src != "sequence",
                             modifier = Modifier.weight(1f)
                         ) {
                             dir = key
                             AppPrefs.updateDirection(key)
+                            // 选了单个方向就退出自定义顺序，避免“选了却没按这个走”
+                            if (src == "sequence") {
+                                src = "auto"
+                                AppPrefs.updatePathSource("auto")
+                                AppPrefs.updateSequence(seqDigits, seqModes, false)
+                            }
                         }
                     }
                 }
                 CardGap(8)
             }
+            if (src == "sequence") {
+                CardHint(
+                    tr(
+                        "自定义顺序进行中，方向由每一步决定。",
+                        "Sequence running — each step sets its own direction."
+                    )
+                )
+            }
+        }
+
+        // ---------- 轨迹来源：三选一，选完记住 ----------
+        CardGap(10)
+        SoftCard {
+            CardEyebrow(tr("轨迹来源", "Path source"))
+            CardGap(10)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SourceChip(
+                    tr("系统默认", "Built-in"),
+                    src == "auto",
+                    Modifier.weight(1f)
+                ) {
+                    src = "auto"
+                    AppPrefs.updatePathSource("auto")
+                }
+                SourceChip(
+                    tr("我录的", "Mine"),
+                    src == "manual",
+                    Modifier.weight(1f),
+                    enabled = AppPrefs.recordedPaths.isNotBlank()
+                ) {
+                    AppPrefs.updatePathSource("manual")
+                    src = AppPrefs.pathSource
+                }
+                SourceChip(
+                    tr("自定义顺序", "Sequence"),
+                    src == "sequence",
+                    Modifier.weight(1f)
+                ) {
+                    if (seqDigits.isNotBlank()) {
+                        AppPrefs.updateSequence(seqDigits, seqModes, true)
+                        AppPrefs.updatePathSource("sequence")
+                        src = AppPrefs.pathSource
+                    } else {
+                        src = "auto"
+                        AppPrefs.updatePathSource("auto")
+                    }
+                }
+            }
+            CardGap(8)
             CardHint(
                 tr(
-                    "短视频和信息流选向上最自然；四个方向都保留随机抖动与三段速度。",
-                    "Up is the natural choice for short video; all four keep the jitter and three-stage speed."
+                    when (src) {
+                        "manual" -> "用你录下的轨迹，按当前方向挑一条；那方向没录过就用系统默认。"
+                        "sequence" -> "按下面这套顺序轮流滑，每一步可单独指定。"
+                        else -> "系统按方向现生成，不用录。"
+                    },
+                    when (src) {
+                        "manual" -> "Plays your saved path for the chosen direction; falls back to built-in if that direction was never recorded."
+                        "sequence" -> "Cycles through the order below; each step can be set on its own."
+                        else -> "Generated per direction — nothing to record."
+                    }
                 )
             )
+        }
+
+        // ---------- 自定义顺序 ----------
+        CardGap(10)
+        SoftCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    CardEyebrow(tr("自定义顺序", "Custom sequence"))
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        seqSummary(seqDigits),
+                        fontSize = 13.sp,
+                        color = if (seqDigits.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Switch(
+                    checked = src == "sequence" && seqDigits.isNotBlank(),
+                    onCheckedChange = { on ->
+                        if (on && seqDigits.isBlank()) {
+                            seqDigits = "1"
+                            seqModes = "a"
+                        }
+                        AppPrefs.updateSequence(seqDigits, seqModes, on)
+                        AppPrefs.updatePathSource(if (on) "sequence" else "auto")
+                        src = AppPrefs.pathSource
+                    },
+                    colors = SwitchDefaults.colors(checkedTrackColor = BrandBlue)
+                )
+            }
+            CardGap(10)
+            IntField(seqDigits, tr("例如 134", "e.g. 134")) { raw ->
+                seqDigits = raw.filter { it in '1'..'4' }.take(8)
+                seqModes = padModes(seqModes, seqDigits.length)
+                AppPrefs.updateSequence(seqDigits, seqModes, src == "sequence")
+            }
+            CardGap(8)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    "1" to tr("上滑", "Up"),
+                    "2" to tr("下滑", "Down"),
+                    "3" to tr("左滑", "Left"),
+                    "4" to tr("右滑", "Right")
+                ).forEach { (d, label) ->
+                    TinyChip("$d $label") {
+                        seqDigits = (seqDigits + d).take(8)
+                        seqModes = padModes(seqModes, seqDigits.length)
+                        AppPrefs.updateSequence(seqDigits, seqModes, src == "sequence")
+                    }
+                }
+            }
+            if (seqDigits.isNotBlank()) {
+                CardGap(12)
+                // 每一步：方向 + 用哪条轨迹（手动录制 / 系统默认），可单独改
+                seqDigits.forEachIndexed { i, c ->
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "${i + 1}",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.width(16.dp)
+                        )
+                        Text(
+                            PathCodec.dirLabelZh(AppPrefs.dirOfDigit(c)),
+                            fontSize = 13.sp,
+                            modifier = Modifier.weight(1f),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        StepModeChip(
+                            tr("系统默认", "Built-in"),
+                            seqModes.getOrNull(i) != 'm'
+                        ) {
+                            seqModes = setMode(seqModes, i, 'a')
+                            AppPrefs.updateSequence(seqDigits, seqModes, src == "sequence")
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        StepModeChip(
+                            tr("手动", "Mine"),
+                            seqModes.getOrNull(i) == 'm'
+                        ) {
+                            seqModes = setMode(seqModes, i, 'm')
+                            AppPrefs.updateSequence(seqDigits, seqModes, src == "sequence")
+                        }
+                    }
+                    if (i != seqDigits.lastIndex) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(start = 16.dp, top = 8.dp, bottom = 8.dp)
+                                .height(1.dp)
+                                .background(cardStroke())
+                        )
+                    }
+                }
+                CardGap(6)
+                CardHint(
+                    tr(
+                        "「手动」用你在轨迹页录的那条；那一方向没录过会自动退回系统默认。",
+                        "“Mine” plays the path you recorded for that direction; falls back to built-in if none."
+                    )
+                )
+            }
         }
 
         CardGap(10)
@@ -380,6 +570,59 @@ fun SwipeTab(onOpenPace: () -> Unit) {
                 )
             )
         }
+    }
+}
+
+@Composable
+private fun SourceChip(
+    label: String,
+    on: Boolean,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    val alpha = if (enabled) 1f else 0.4f
+    Box(
+        modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(
+                if (on) BrandBlue.copy(alpha = 0.10f)
+                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.40f * alpha)
+            )
+            .border(
+                1.dp,
+                if (on) BrandBlue.copy(alpha = 0.55f) else cardStroke().copy(alpha = alpha),
+                RoundedCornerShape(12.dp)
+            )
+            .clickable(enabled = enabled) { onClick() }
+            .padding(vertical = 11.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label,
+            fontSize = 12.5.sp,
+            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (on) BrandBlue else MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
+        )
+    }
+}
+
+@Composable
+private fun StepModeChip(label: String, on: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (on) BrandBlue.copy(alpha = 0.10f) else Color.Transparent)
+            .border(1.dp, if (on) BrandBlue.copy(alpha = 0.45f) else cardStroke(), RoundedCornerShape(999.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 9.dp, vertical = 4.dp)
+    ) {
+        Text(
+            label,
+            fontSize = 10.5.sp,
+            fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,
+            color = if (on) BrandBlue else MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

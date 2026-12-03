@@ -175,6 +175,8 @@ class SwipeAccessibilityService : AccessibilityService() {
         if (loop) return true
         loop = true
         count = 0
+        // 自定义顺序从头走，不接着上一轮的进度
+        seqStep = 0
         AppState.running = true
         AppState.swipeCount = 0
         AppState.lastGapSeconds = 0
@@ -326,21 +328,53 @@ class SwipeAccessibilityService : AccessibilityService() {
     private var plan: Plan? = null
     private var segIndex = 0
 
+    /** 自定义顺序走到第几步（每次 start 归零） */
+    private var seqStep = 0
+
     /** 上一段的笔画对象：继续笔画必须由它派生（continueStroke 是实例方法） */
     private var lastStroke: GestureDescription.StrokeDescription? = null
 
     /** 回调超时兜底：抬手，别把手指留在屏幕上 */
     private val watchdog = Runnable { abortGesture() }
 
-    /** 生成一条「像手指」的轨迹，并按速度切成三段 */
+    /** 取这一方向下用户录过的轨迹；没有就返回 null，回落到系统默认轨迹 */
+    private fun recordedFor(dir: String): List<PathCodec.PT>? {
+        val all = PathCodec.decode(AppPrefs.recordedPaths)
+        val same = all.filter { it.dir == dir }
+        return (same.ifEmpty { emptyList() }).randomOrNull()?.pts
+    }
+
+    /**
+     * 决定这一拍按什么滑：
+     * - 系统默认：按当前方向生成；
+     * - 我录的轨迹：按当前方向挑一条录过的，没有就用系统默认；
+     * - 自定义顺序：按 1/2/3/4 依次走，每步可以是录制的或系统默认。
+     */
     private fun buildPlan(w: Float, h: Float): Plan {
-        // 有录制轨迹且用户开着「用录制轨迹」：按录的那条走，位置、缩放各带一点随机
-        if (AppPrefs.useRecorded) {
-            val recorded = PathCodec.decode(AppPrefs.recordedPaths)
-            if (recorded.isNotEmpty()) return buildRecordedPlan(w, h, recorded.random())
+        val seqActive = AppPrefs.seqOn && AppPrefs.seqDigits.isNotEmpty()
+        val source = AppPrefs.pathSource
+
+        if (source == "sequence" && seqActive) {
+            val digits = AppPrefs.seqDigits
+            val idx = seqStep % digits.length
+            seqStep++
+            val dir = AppPrefs.dirOfDigit(digits[idx])
+            val manual = AppPrefs.seqModes.getOrNull(idx) == 'm'
+            if (manual) recordedFor(dir)?.let { return buildRecordedPlan(w, h, it) }
+            return buildDefaultPlan(w, h, dir)
         }
 
-        val dir = AppPrefs.direction
+        if (source == "manual") {
+            val dir = AppPrefs.direction
+            recordedFor(dir)?.let { return buildRecordedPlan(w, h, it) }
+            return buildDefaultPlan(w, h, dir)
+        }
+
+        return buildDefaultPlan(w, h, AppPrefs.direction)
+    }
+
+    /** 系统默认轨迹：按方向生成一条「像手指」的线，再按速度切三段 */
+    private fun buildDefaultPlan(w: Float, h: Float, dir: String): Plan {
         val vertical = dir == "up" || dir == "down"
         val lateralSize = if (vertical) w else h
 
@@ -433,7 +467,7 @@ class SwipeAccessibilityService : AccessibilityService() {
      */
     private fun buildRecordedPlan(w: Float, h: Float, path: List<PathCodec.PT>): Plan {
         val pts = PathCodec.simplify(path, 36)
-        if (pts.size < 2) return buildPlan(w, h)
+        if (pts.size < 2) return buildDefaultPlan(w, h, AppPrefs.direction)
         // 抖动开关：开着才做整体缩放、起止点平移和逐点微抖；关掉就是逐点复刻
         val jitter = AppPrefs.pathJitter
         val k = if (jitter) 0.96f + Random.nextFloat() * 0.08f else 1f

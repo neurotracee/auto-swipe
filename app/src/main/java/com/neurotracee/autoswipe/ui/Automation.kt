@@ -738,27 +738,38 @@ fun RecordPanel(
     var demoToken by remember { mutableStateOf(0) }
     var paths by remember {
         mutableStateOf(
-            PathCodec.decode(AppPrefs.recordedPaths).filter { p ->
+            PathCodec.decode(AppPrefs.recordedPaths).filter { r ->
                 // 旧版本曾把坐标钳成 (1,1)，这类“一整条压成一个点”的数据直接丢掉
-                p.size >= 2 && p.any { kotlin.math.abs(it.x - p[0].x) > 0.02f || kotlin.math.abs(it.y - p[0].y) > 0.02f }
+                r.pts.size >= 2 && r.pts.any { kotlin.math.abs(it.x - r.pts[0].x) > 0.02f || kotlin.math.abs(it.y - r.pts[0].y) > 0.02f }
             }
         )
     }
     var useRec by remember { mutableStateOf(AppPrefs.useRecorded) }
     var jitter by remember { mutableStateOf(AppPrefs.pathJitter) }
-    var redo by remember { mutableStateOf<List<List<PathCodec.PT>>>(emptyList()) }
+    var redo by remember { mutableStateOf<List<PathCodec.Rec>>(emptyList()) }
     var selected by remember { mutableStateOf((paths.size - 1).coerceAtLeast(0)) }
     var recording by remember { mutableStateOf(false) }
     var showRecorder by remember { mutableStateOf(false) }
     var replaceIndex by remember { mutableStateOf(-1) }
     var live by remember { mutableStateOf<List<PathCodec.PT>>(emptyList()) }
     var canvasSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    // 自动归类提示：录的方向和当前选的不一致时才出现，停留 3 秒，可撤销
+    var noticeDir by remember { mutableStateOf<String?>(null) }
+    var noticeUndo by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    LaunchedEffect(noticeDir) {
+        if (noticeDir != null) {
+            kotlinx.coroutines.delay(3000)
+            noticeDir = null
+            noticeUndo = null
+        }
+    }
 
     LaunchedEffect(recording) { onRecordingChange(recording) }
     DisposableEffect(Unit) { onDispose { onRecordingChange(false) } }
 
     // 每一步改动都落盘，退出应用再进来不用重录
-    fun persist(list: List<List<PathCodec.PT>> = paths) {
+    fun persist(list: List<PathCodec.Rec> = paths) {
         AppPrefs.updateRecordedPaths(PathCodec.encode(list))
     }
 
@@ -766,9 +777,9 @@ fun RecordPanel(
         android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
     }
 
-    fun commit(path: List<PathCodec.PT>) {
-        if (path.size < 2) return
-        val next = (paths + listOf(PathCodec.simplify(path, 60))).take(maxPaths)
+    fun commit(rec: PathCodec.Rec) {
+        if (rec.pts.size < 2) return
+        val next = (paths + listOf(rec.copy(pts = PathCodec.simplify(rec.pts, 60)))).take(maxPaths)
         paths = next
         selected = next.lastIndex
         redo = emptyList()
@@ -776,10 +787,10 @@ fun RecordPanel(
     }
 
     /** 重录第 [idx] 条：新的一条直接顶替原位置，取消则原样保留 */
-    fun replaceAt(idx: Int, path: List<PathCodec.PT>) {
-        if (idx !in paths.indices || path.size < 2) return
+    fun replaceAt(idx: Int, rec: PathCodec.Rec) {
+        if (idx !in paths.indices || rec.pts.size < 2) return
         val next = paths.toMutableList()
-        next[idx] = PathCodec.simplify(path, 60)
+        next[idx] = rec.copy(pts = PathCodec.simplify(rec.pts, 60))
         paths = next.toList()
         selected = idx
         redo = emptyList()
@@ -815,26 +826,78 @@ fun RecordPanel(
             },
             onSave = { pts ->
                 val idx = replaceIndex
-                if (idx in paths.indices) replaceAt(idx, pts) else commit(pts)
+                val before = paths
+                // 按实际走向归类，而不是照抄当前选的方向
+                val detected = PathCodec.inferDir(pts)
+                val rec = PathCodec.Rec(detected, pts)
+                if (idx in paths.indices) replaceAt(idx, rec) else commit(rec)
                 live = emptyList()
                 showRecorder = false
                 recording = false
                 replaceIndex = -1
-                // 明确告诉用户存下来了，并说清下一步该干什么
-                tip(
-                    if (paths.size >= maxPaths) tr(
-                        "已存 " + paths.size + " 条，够了，点「保存」收尾",
-                        "Saved " + paths.size + " paths — all set, tap Save"
-                    ) else tr(
-                        "已存第 " + paths.size + " 条，接着录下一条",
-                        "Path " + paths.size + " saved — record the next one"
+                if (detected != AppPrefs.direction) {
+                    // 和当前选的方向不一致：归到实际方向，提示停留 3 秒，可撤销
+                    noticeUndo = {
+                        paths = before
+                        selected = before.lastIndex.coerceAtLeast(0)
+                        persist(before)
+                    }
+                    noticeDir = detected
+                } else if (paths.size >= maxPaths) {
+                    tip(
+                        tr(
+                            "已存 " + paths.size + " 条，够了，点「保存」收尾",
+                            "Saved " + paths.size + " paths — all set, tap Save"
+                        )
                     )
-                )
+                } else {
+                    tip(
+                        tr(
+                            "已存第 " + paths.size + " 条，接着录下一条",
+                            "Path " + paths.size + " saved — record the next one"
+                        )
+                    )
+                }
             }
         )
     }
 
     Box(Modifier.fillMaxSize()) {
+        // 录完发现方向对不上：归到实际方向，停 3 秒，点「撤销」就撤回
+        noticeDir?.let { nd ->
+            Row(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 12.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xF21F2A44))
+                    .padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    tr(
+                        "识别为" + PathCodec.dirLabelZh(nd) + "，已归到" + PathCodec.dirLabelZh(nd),
+                        "Detected " + PathCodec.dirLabelEn(nd) + " — filed under " + PathCodec.dirLabelEn(nd)
+                    ),
+                    fontSize = 12.sp,
+                    color = Color.White
+                )
+                Text(
+                    tr("撤销", "Undo"),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF8FB0FF),
+                    modifier = Modifier
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .clickable {
+                            noticeUndo?.invoke()
+                            noticeDir = null
+                            noticeUndo = null
+                        }
+                )
+            }
+        }
+
         when (stage) {
 
             // ---------- ① 选方向：整页居中，不滚动 ----------
@@ -1108,11 +1171,11 @@ fun RecordPanel(
                             val ox = (size.width - s) / 2f
                             val oy = (size.height - s * aspect) / 2f
 
-                            paths.forEachIndexed { i, path ->
+                            paths.forEachIndexed { i, rec ->
                                 val isSel = i == selected
                                 val a = if (isSel) 0.9f else (0.22f + 0.10f * i).coerceAtMost(0.55f)
                                 drawPolylineAspect(
-                                    path.map { it.x to it.y },
+                                    rec.pts.map { it.x to it.y },
                                     Color(0xFF3B5BDB).copy(alpha = a),
                                     s,
                                     ox,
@@ -1202,8 +1265,12 @@ fun RecordPanel(
                             Spacer(Modifier.weight(1f))
                             Text(
                                 tr(
-                                    "第 " + (selected + 1) + " / " + paths.size + " 条 · " + fmtSec(PathCodec.durationMs(paths[selected])),
-                                    "Path " + (selected + 1) + " of " + paths.size + " · " + fmtSec(PathCodec.durationMs(paths[selected]))
+                                    "第 " + (selected + 1) + " / " + paths.size + " 条 · " +
+                                        PathCodec.dirLabelZh(paths[selected].dir) + " · " +
+                                        fmtSec(PathCodec.durationMs(paths[selected].pts)),
+                                    "Path " + (selected + 1) + " of " + paths.size + " · " +
+                                        PathCodec.dirLabelEn(paths[selected].dir) + " · " +
+                                        fmtSec(PathCodec.durationMs(paths[selected].pts))
                                 ),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1235,7 +1302,12 @@ fun RecordPanel(
                                 (if (useRec && paths.isNotEmpty()) "✓ Use recorded · on" else "Use recorded · off")
                             ),
                             enabled = paths.isNotEmpty(),
-                            onClick = { useRec = !useRec }
+                            onClick = {
+                                val next = if (useRec) "auto" else "manual"
+                                AppPrefs.updatePathSource(next)
+                                useRec = AppPrefs.pathSource == "manual"
+                                if (!useRec) tip(tr("已切回系统默认轨迹", "Back to built-in paths"))
+                            }
                         )
                         Spacer(Modifier.weight(1f))
                     }
