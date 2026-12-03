@@ -2,7 +2,7 @@
 
 **中文 | [English](#english)**
 
-发布时间：2026-12-03 14:00（北京时间）· 适用于 Android（minSdk 26）
+发布时间：2026-12-03 13:55（北京时间）· 适用于 Android（minSdk 26）
 
 ## 这次改了什么
 
@@ -52,7 +52,7 @@
 
 # 1.1.8.0 · Every action, on the record
 
-Published 2026-12-03 14:00 (Beijing time) · Android (minSdk 26)
+Published 2026-12-03 13:55 (Beijing time) · Android (minSdk 26)
 
 ## What changed
 
@@ -93,3 +93,4 @@ No uploads, no network, no storage permission. One file per day in the app's pri
 ## How to update
 
 Settings → About & open source → Check for updates, or install the attached APK over the current one. Data and recorded paths are preserved.
+
