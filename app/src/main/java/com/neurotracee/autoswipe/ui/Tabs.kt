@@ -30,6 +30,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -194,6 +195,30 @@ fun SwipeTab(onOpenPace: () -> Unit) {
     var sMin by remember { mutableStateOf(AppPrefs.speedMin) }
     var sMax by remember { mutableStateOf(AppPrefs.speedMax) }
     var sFixed by remember { mutableStateOf(AppPrefs.speedFixed) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+
+    /** 这一方向有没有录过（录过才能在该步选「手动」） */
+    fun hasRec(dir: String): Boolean =
+        PathCodec.decode(AppPrefs.recordedPaths).any { it.dir == dir && it.pts.size >= 2 }
+
+    // 进页面先纠一次：之前存下的「手动」如果对应方向没录过，悄悄改回系统默认
+    LaunchedEffect(Unit) {
+        if (seqDigits.isNotBlank()) {
+            var changed = false
+            val fixed = buildString {
+                seqDigits.forEachIndexed { i, c ->
+                    val want = seqModes.getOrNull(i) ?: 'a'
+                    if (want == 'm' && !hasRec(AppPrefs.dirOfDigit(c))) {
+                        append('a'); changed = true
+                    } else append(want)
+                }
+            }
+            if (changed) {
+                seqModes = fixed
+                AppPrefs.updateSequence(seqDigits, fixed, src == "sequence")
+            }
+        }
+    }
 
     fun saveLimits() {
         val factor = if (secUnit == "h") 3600 else 60
@@ -219,10 +244,23 @@ fun SwipeTab(onOpenPace: () -> Unit) {
     }
 
     // 速度对应的“一下多久”，按系统默认轨迹 520ms 折算，给个直观感受
-    fun fmtSpeed(v: Float): String = String.format(java.util.Locale.US, "%.1f×", v)
+    fun fmtSpeed(v: Float): String =
+        if (v >= 10f) String.format(java.util.Locale.US, "%.0f×", v)
+        else String.format(java.util.Locale.US, "%.1f×", v)
 
-    // 滑杆拖动会给出任意小数，统一按 0.1 一档吸附
-    fun snap(v: Float): Float = ((v * 10f).toInt() / 10f).coerceIn(AppPrefs.MIN_SPEED, AppPrefs.MAX_SPEED)
+    // 倍率落在档位表的哪一格（滑杆按格走，避免 0.5–15 线性时低段太挤）
+    fun idxOf(v: Float): Int {
+        var best = 0
+        var bestD = Float.MAX_VALUE
+        AppPrefs.SPEED_STEPS.forEachIndexed { i, s ->
+            val d = kotlin.math.abs(s - v)
+            if (d < bestD) { bestD = d; best = i }
+        }
+        return best
+    }
+
+    fun stepAt(i: Int): Float =
+        AppPrefs.SPEED_STEPS[i.coerceIn(0, AppPrefs.SPEED_STEPS.size - 1)]
 
     fun msAt(v: Float): Int = (520f / v).toInt()
 
@@ -437,10 +475,25 @@ fun SwipeTab(onOpenPace: () -> Unit) {
                         Spacer(Modifier.width(6.dp))
                         StepModeChip(
                             tr("手动", "Mine"),
-                            seqModes.getOrNull(i) == 'm'
+                            seqModes.getOrNull(i) == 'm',
+                            enabled = hasRec(AppPrefs.dirOfDigit(c))
                         ) {
-                            seqModes = setMode(seqModes, i, 'm')
-                            AppPrefs.updateSequence(seqDigits, seqModes, src == "sequence")
+                            if (!hasRec(AppPrefs.dirOfDigit(c))) {
+                                // 没录过就不许选：说明去哪录，并保证这一格仍是系统默认
+                                seqModes = setMode(seqModes, i, 'a')
+                                AppPrefs.updateSequence(seqDigits, seqModes, src == "sequence")
+                                android.widget.Toast.makeText(
+                                    ctx,
+                                    tr(
+                                        "这个方向还没录制，先到「轨迹」页录一条；现在按系统默认走",
+                                        "Nothing recorded for this direction yet — record one on the Path tab; using built-in for now"
+                                    ),
+                                    android.widget.Toast.LENGTH_SHORT
+                                ).show()
+                            } else {
+                                seqModes = setMode(seqModes, i, 'm')
+                                AppPrefs.updateSequence(seqDigits, seqModes, src == "sequence")
+                            }
                         }
                     }
                     if (i != seqDigits.lastIndex) {
@@ -532,47 +585,55 @@ fun SwipeTab(onOpenPace: () -> Unit) {
 
             if (sMode == "fixed") {
                 CardGap(6)
-                Slider(
+                SpeedSlider(
                     value = sFixed,
-                    onValueChange = { sFixed = snap(it) },
-                    onValueChangeFinished = { AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed) },
-                    valueRange = AppPrefs.MIN_SPEED..AppPrefs.MAX_SPEED,
-                    steps = 14,
-                    colors = speedSliderColors()
+                    lo = AppPrefs.MIN_SPEED,
+                    hi = AppPrefs.MAX_SPEED,
+                    onValue = { sFixed = it },
+                    onDone = { AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed) }
                 )
             } else {
                 CardGap(10)
                 SpeedRow(
                     tr("最慢", "Slowest"),
                     sMin,
-                    onValue = { sMin = snap(it.coerceAtMost(sMax)) },
+                    hiBound = sMax,
+                    onValue = { sMin = it },
                     onDone = { AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed) }
                 )
                 CardGap(6)
                 SpeedRow(
                     tr("最快", "Fastest"),
                     sMax,
-                    onValue = { sMax = snap(it.coerceAtLeast(sMin)) },
+                    loBound = sMin,
+                    onValue = { sMax = it },
                     onDone = { AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed) }
                 )
             }
 
             CardGap(8)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(0.6f to tr("很慢", "Very slow"), 1.0f to tr("标准", "Normal"), 1.6f to tr("偏快", "Fast"))
-                    .forEach { (v, label) ->
-                        TinyChip(label) {
+                listOf(
+                    0.6f to tr("很慢", "Very slow"),
+                    1.0f to tr("标准", "Normal"),
+                    2.0f to tr("偏快", "Fast"),
+                    4.0f to tr("很快", "Very fast"),
+                    8.0f to tr("极快", "Extreme")
+                ).forEach { (v, label) ->
+                    TinyChip(label) {
+                        if (sMode == "fixed") {
                             sFixed = v
-                            if (sMode == "fixed") {
-                                AppPrefs.updateSpeed(sMode, sMin, sMax, v)
-                            } else {
-                                // 随机档下点快捷值：围绕这个值给一个 ±0.2 的区间
-                                sMin = snap((v - 0.2f).coerceAtLeast(AppPrefs.MIN_SPEED))
-                                sMax = snap((v + 0.2f).coerceAtMost(AppPrefs.MAX_SPEED))
-                                AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed)
-                            }
+                            AppPrefs.updateSpeed(sMode, sMin, sMax, v)
+                        } else {
+                            // 随机档下点快捷值：围绕这个值给一个上下各两档的区间
+                            val i = idxOf(v)
+                            sMin = stepAt(i - 2)
+                            sMax = stepAt(i + 2)
+                            sFixed = v
+                            AppPrefs.updateSpeed(sMode, sMin, sMax, sFixed)
                         }
                     }
+                }
             }
             CardGap(8)
             CardHint(
@@ -694,11 +755,39 @@ private fun speedSliderColors() = SliderDefaults.colors(
     inactiveTrackColor = BrandBlue.copy(alpha = 0.16f)
 )
 
+/** 按档位走的滑杆：位置是档位下标，回调给的是倍率 */
+@Composable
+private fun SpeedSlider(
+    value: Float,
+    lo: Float,
+    hi: Float,
+    onValue: (Float) -> Unit,
+    onDone: () -> Unit
+) {
+    val loIdx = AppPrefs.SPEED_STEPS.indexOfFirst { it >= lo }.coerceAtLeast(0)
+    val hiIdx = AppPrefs.SPEED_STEPS.indexOfLast { it <= hi }.let {
+        if (it < 0) AppPrefs.SPEED_STEPS.lastIndex else it
+    }
+    val curIdx = AppPrefs.SPEED_STEPS.indices.minByOrNull {
+        kotlin.math.abs(AppPrefs.SPEED_STEPS[it] - value)
+    } ?: loIdx
+    Slider(
+        value = curIdx.coerceIn(loIdx, hiIdx).toFloat(),
+        onValueChange = { onValue(AppPrefs.SPEED_STEPS[it.toInt().coerceIn(loIdx, hiIdx)]) },
+        onValueChangeFinished = onDone,
+        valueRange = loIdx.toFloat()..hiIdx.toFloat(),
+        steps = (hiIdx - loIdx - 1).coerceAtLeast(0),
+        colors = speedSliderColors()
+    )
+}
+
 /** 随机档的一根滑杆：左边名字、右边当前倍率，下面一条轨道 */
 @Composable
 private fun SpeedRow(
     label: String,
     value: Float,
+    loBound: Float = AppPrefs.MIN_SPEED,
+    hiBound: Float = AppPrefs.MAX_SPEED,
     onValue: (Float) -> Unit,
     onDone: () -> Unit
 ) {
@@ -711,20 +800,14 @@ private fun SpeedRow(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                String.format(java.util.Locale.US, "%.1f×", value),
+                if (value >= 10f) String.format(java.util.Locale.US, "%.0f×", value)
+                else String.format(java.util.Locale.US, "%.1f×", value),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 color = BrandBlue
             )
         }
-        Slider(
-            value = value,
-            onValueChange = onValue,
-            onValueChangeFinished = onDone,
-            valueRange = AppPrefs.MIN_SPEED..AppPrefs.MAX_SPEED,
-            steps = 14,
-            colors = speedSliderColors()
-        )
+        SpeedSlider(value = value, lo = loBound, hi = hiBound, onValue = onValue, onDone = onDone)
     }
 }
 
@@ -763,12 +846,18 @@ private fun SourceChip(
 }
 
 @Composable
-private fun StepModeChip(label: String, on: Boolean, onClick: () -> Unit) {
+private fun StepModeChip(
+    label: String,
+    on: Boolean,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
     Box(
         Modifier
             .clip(RoundedCornerShape(999.dp))
             .background(if (on) BrandBlue.copy(alpha = 0.10f) else Color.Transparent)
             .border(1.dp, if (on) BrandBlue.copy(alpha = 0.45f) else cardStroke(), RoundedCornerShape(999.dp))
+            // 不能选也照样接点击：点了弹提示，告诉用户去「轨迹」页录
             .clickable { onClick() }
             .padding(horizontal = 9.dp, vertical = 4.dp)
     ) {
@@ -776,7 +865,11 @@ private fun StepModeChip(label: String, on: Boolean, onClick: () -> Unit) {
             label,
             fontSize = 10.5.sp,
             fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,
-            color = if (on) BrandBlue else MaterialTheme.colorScheme.onSurfaceVariant
+            color = when {
+                !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.42f)
+                on -> BrandBlue
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
         )
     }
 }

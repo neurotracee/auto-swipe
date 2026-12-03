@@ -376,11 +376,12 @@ class SwipeAccessibilityService : AccessibilityService() {
     /**
      * 把基础时长按用户设的速度倍率缩放：1.0 原速，0.5 慢一倍，2.0 快一倍。
      * 随机档时每一下都重新抽一次，节奏才有变化。
-     * 结果夹在 150–2200ms，太快系统会当成甩动，太慢像手指卡住。
+     * 结果夹在 60–2400ms：太快会被系统当成甩动或直接丢弃，太慢像手指卡住。
+     * 60ms 是给 15× 留的下限，再快没有意义。
      */
     private fun speedAdjusted(ms: Long): Long {
         val speed = AppPrefs.currentSpeed().coerceIn(AppPrefs.MIN_SPEED, AppPrefs.MAX_SPEED)
-        return (ms / speed).toLong().coerceIn(150L, 2200L)
+        return (ms / speed).toLong().coerceIn(60L, 2400L)
     }
 
     /** 系统默认轨迹：按方向生成一条「像手指」的线，再按速度切三段 */    private fun buildDefaultPlan(w: Float, h: Float, dir: String): Plan {

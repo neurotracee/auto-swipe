@@ -18,7 +18,7 @@ val keystoreProps = Properties().apply {
 // 映射：主*1000000 + 次*10000 + 修订*100 + 补丁，再乘 1000 加内部构建号。
 // 例：1.1.7.0 第 1 次构建 → 1010700001。
 val appVersionName = "1.1.7.0"
-val appBuildNo = 3
+val appBuildNo = 4
 val appVersionCode = appVersionName
     .split(".")
     .map { it.trim().toInt() }

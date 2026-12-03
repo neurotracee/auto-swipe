@@ -439,7 +439,16 @@ object AppPrefs {
     const val MAX_LIMIT_SEC = 24 * 3600
     const val MAX_LIMIT_SWIPES = 9999
     const val MIN_SPEED = 0.5f
-    const val MAX_SPEED = 2.0f
+    const val MAX_SPEED = 15f
+
+    /**
+     * 滑杆只在这些档位之间跳：低速段密（0.5–2.0 每 0.2 一档），高速段稀（3–15）。
+     * 线性 0.5–15 的滑杆会把常用区挤成一小段，所以改成离散档位。
+     */
+    val SPEED_STEPS = floatArrayOf(
+        0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f, 1.2f, 1.4f, 1.6f, 1.8f, 2.0f,
+        2.5f, 3.0f, 4.0f, 5.0f, 6.0f, 8.0f, 10.0f, 12.0f, 15.0f
+    )
 
     /** 1/2/3/4 → up/down/left/right */
     fun dirOfDigit(c: Char): String = when (c) {
