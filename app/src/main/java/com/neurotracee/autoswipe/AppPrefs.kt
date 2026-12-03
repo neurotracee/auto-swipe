@@ -232,17 +232,22 @@ object AppPrefs {
     }
 
     fun updateLang(v: String) {
+        val before = lang
         lang = if (v == "en") "en" else "zh"
         sp?.edit()?.putString("lang", lang)?.apply()
+        LogBook.ev("设置", "切换界面语言", "旧=$before 新=$lang", LogBook.Outcome.OK, "已保存并即时生效")
     }
 
     fun updatePauseOnScreenOff(v: Boolean) {
+        val before = pauseOnScreenOff
         pauseOnScreenOff = v
         sp?.edit()?.putBoolean("pauseOnScreenOff", v)?.apply()
+        LogBook.ev("设置", "息屏暂停", "旧=" + yn(before) + " 新=" + yn(v), LogBook.Outcome.OK, "已保存")
     }
 
     /** 一次写全节奏设置：超出范围的秒数在这里统一夹住，界面不用各自校验一遍 */
     fun updateGap(mode: String, minSec: Int, maxSec: Int, fixedSec: Int) {
+        val before = gapSummaryLog()
         gapMode = if (mode == "fixed") "fixed" else "random"
         gapMinSec = minSec.coerceIn(MIN_GAP_SEC, MAX_GAP_SEC)
         gapMaxSec = maxSec.coerceIn(gapMinSec, MAX_GAP_SEC)
@@ -253,6 +258,7 @@ object AppPrefs {
             ?.putInt("gapMaxSec", gapMaxSec)
             ?.putInt("gapFixedSec", gapFixedSec)
             ?.apply()
+        LogBook.ev("设置", "调整每页停留", "旧=$before 新=" + gapSummaryLog(), LogBook.Outcome.OK, "已保存")
     }
 
     /** 首次引导选完就置位：之后启动不再弹，只有设置里能改 */
@@ -309,12 +315,16 @@ object AppPrefs {
 
     /** 滑动方向：短视频场景向上最自然，其余三种用于阅读器、横向列表等 */
     fun updateDirection(v: String) {
+        val before = direction
         direction = if (v in DIRECTIONS) v else "up"
         sp?.edit()?.putString("direction", direction)?.apply()
+        LogBook.ev("设置", "切换滑动方向", "旧=" + PathCodec.dirLabelZh(before) + " 新=" +
+            PathCodec.dirLabelZh(direction), LogBook.Outcome.OK, "已保存")
     }
 
     /** 滑动速度：固定 / 随机 + 两个端点，一次写全，越界在这里夹住 */
     fun updateSpeed(mode: String, min: Float, max: Float, fixed: Float) {
+        val before = speedSummary()
         speedMode = if (mode == "random") "random" else "fixed"
         speedFixed = (if (fixed.isFinite()) fixed else 1f).coerceIn(MIN_SPEED, MAX_SPEED)
         speedMin = (if (min.isFinite()) min else 0.9f).coerceIn(MIN_SPEED, MAX_SPEED)
@@ -325,7 +335,24 @@ object AppPrefs {
             ?.putFloat("speedMax", speedMax)
             ?.putFloat("speedFixed", speedFixed)
             ?.apply()
+        LogBook.ev("设置", "调整滑动速度", "旧=$before 新=" + speedSummary(), LogBook.Outcome.OK, "已保存")
     }
+
+    /** 速度的一句话摘要，日志和界面提示共用 */
+    fun speedSummary(): String = if (speedMode == "random")
+        "随机 " + fmtSpeed(speedMin) + "–" + fmtSpeed(speedMax)
+    else "固定 " + fmtSpeed(speedFixed)
+
+    private fun fmtSpeed(v: Float): String =
+        if (v >= 10f) String.format(java.util.Locale.US, "%.0f×", v)
+        else String.format(java.util.Locale.US, "%.1f×", v)
+
+    /** 节奏的一句话摘要（日志用，不做翻译） */
+    fun gapSummaryLog(): String = if (gapMode == "fixed")
+        "固定 " + gapFixedSec + "s"
+    else "随机 " + gapMinSec + "–" + gapMaxSec + "s"
+
+    private fun yn(b: Boolean): String = if (b) "开" else "关"
 
     /** 这一下按哪个倍率走：固定就直接给，随机在区间里抽一个 */
     fun currentSpeed(): Float =
@@ -336,16 +363,21 @@ object AppPrefs {
         } else speedFixed
 
     /** 限时 + 限次：0 都表示不限 */
-    fun updateLimits(sec: Int, swipes: Int) {        limitSec = sec.coerceIn(0, MAX_LIMIT_SEC)
+    fun updateLimits(sec: Int, swipes: Int) {
+        val before = "限时=" + limitSec + "s 限次=" + limitSwipes
+        limitSec = sec.coerceIn(0, MAX_LIMIT_SEC)
         limitSwipes = swipes.coerceIn(0, MAX_LIMIT_SWIPES)
         sp?.edit()
             ?.putInt("limitSec", limitSec)
             ?.putInt("limitSwipes", limitSwipes)
             ?.apply()
+        LogBook.ev("设置", "调整限时限次", "旧=$before 新=限时" + limitSec + "s 限次" + limitSwipes,
+            LogBook.Outcome.OK, "已保存")
     }
 
     /** 保存录制轨迹（已序列化的字符串，空串表示没有） */
     fun updateRecordedPaths(v: String) {
+        val beforeCount = PathCodec.decode(recordedPaths).size
         recordedPaths = v
         if (v.isBlank()) {
             useRecorded = false
@@ -356,6 +388,10 @@ object AppPrefs {
             ?.putBoolean("useRecorded", useRecorded)
             ?.putString("pathSource", pathSource)
             ?.apply()
+        val after = PathCodec.decode(v)
+        LogBook.ev("轨迹", "保存录制轨迹", "旧=" + beforeCount + " 条 新=" + after.size + " 条",
+            LogBook.Outcome.OK,
+            after.joinToString("；") { PathCodec.dirLabelZh(it.dir) + "(" + it.pts.size + "点)" }.ifBlank { "清空" })
     }
 
     fun updateUseRecorded(v: Boolean) {
@@ -368,6 +404,7 @@ object AppPrefs {
      * 条件不满足时退回 `auto`，不让界面出现“选了但没用”的状态。
      */
     fun updatePathSource(v: String) {
+        val before = pathSource
         pathSource = when {
             v == "manual" && recordedPaths.isNotBlank() -> "manual"
             v == "sequence" && seqDigits.isNotBlank() -> "sequence"
@@ -378,10 +415,26 @@ object AppPrefs {
             ?.putString("pathSource", pathSource)
             ?.putBoolean("useRecorded", useRecorded)
             ?.apply()
+        val note = when {
+            v == "manual" && recordedPaths.isBlank() -> "没有录制轨迹，已退回系统默认"
+            v == "sequence" && seqDigits.isBlank() -> "还没配顺序，已退回系统默认"
+            else -> "已保存"
+        }
+        LogBook.ev("轨迹", "切换轨迹来源", "旧=" + srcLabel(before) + " 新=" + srcLabel(pathSource) +
+            "（请求=" + srcLabel(v) + "）",
+            if (note.startsWith("已")) LogBook.Outcome.OK else LogBook.Outcome.CANCEL, note)
+    }
+
+    fun srcLabel(s: String): String = when (s) {
+        "manual" -> "我录的"
+        "sequence" -> "自定义顺序"
+        else -> "系统默认"
     }
 
     /** 自定义顺序：`digits` 只留 1–4，`modes` 与它等长，缺的补 `a`（系统默认） */
     fun updateSequence(digits: String, modes: String, on: Boolean) {
+        val before = "顺序=" + seqDigits.ifBlank { "无" } + " 方式=" + seqModes.ifBlank { "无" } +
+            " 开关=" + yn(seqOn)
         val d = digits.filter { it in '1'..'4' }.take(8)
         seqDigits = d
         seqModes = buildString {
@@ -396,11 +449,18 @@ object AppPrefs {
             ?.putString("seqModes", seqModes)
             ?.putBoolean("seqOn", seqOn)
             ?.apply()
+        val seqText = d.mapIndexed { i, c ->
+            PathCodec.dirLabelZh(dirOfDigit(c)) + (if (seqModes.getOrNull(i) == 'm') "·手动" else "·默认")
+        }.joinToString(" → ").ifBlank { "清空" }
+        LogBook.ev("轨迹", "配置自定义顺序", "旧=$before 新=顺序=" + d.ifBlank { "无" } +
+            " 开关=" + yn(seqOn) + " 明细=" + seqText, LogBook.Outcome.OK, "已保存")
     }
 
     fun updatePathJitter(v: Boolean) {
+        val before = pathJitter
         pathJitter = v
         sp?.edit()?.putBoolean("pathJitter", v)?.apply()
+        LogBook.ev("轨迹", "随机抖动", "旧=" + yn(before) + " 新=" + yn(v), LogBook.Outcome.OK, "已保存")
     }
 
     /** 录制白板的宽高比，回放时按它等比放大，别把曲线拧歪 */

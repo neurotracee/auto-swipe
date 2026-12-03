@@ -106,6 +106,10 @@ class SwipeAccessibilityService : AccessibilityService() {
         instance = this
         AppState.serviceEnabled = true
         registerScreenOff()
+        val dm = resources.displayMetrics
+        LogBook.ev("无障碍", "服务连接", "屏幕=" + dm.widthPixels + "×" + dm.heightPixels +
+            " dpi=" + dm.densityDpi, LogBook.Outcome.OK, "已注册息屏监听，状态置为已开启",
+            context = "上次小球开关=" + AppPrefs.ballVisible)
         // 小球由独立的 BallService 托管：上次开着就恢复，这里只负责把它拉起来
         if (AppPrefs.ballVisible) BallService.start(this)
     }
@@ -115,15 +119,21 @@ class SwipeAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
-        stop()
+        LogBook.ev("无障碍", "服务被系统中断", outcome = LogBook.Outcome.INCOMPLETE,
+            result = "收到 onInterrupt，正在停止循环")
+        stop("系统中断")
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        LogBook.ev("无障碍", "服务断开", outcome = LogBook.Outcome.INCOMPLETE,
+            result = "系统解绑服务，循环与小球状态归零", context = "onUnbind")
         cleanup()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
+        LogBook.ev("无障碍", "服务销毁", outcome = LogBook.Outcome.INCOMPLETE,
+            result = "onDestroy，清理监听与状态")
         cleanup()
         super.onDestroy()
     }
@@ -168,11 +178,15 @@ class SwipeAccessibilityService : AccessibilityService() {
 
     /** 点悬浮球的唯一分支：跑着就停，停着就跑 */
     fun toggleLoop() {
-        if (loop) stop() else start()
+        if (loop) stop("悬浮球点击切换") else start()
     }
 
     fun start(): Boolean {
-        if (loop) return true
+        if (loop) {
+            LogBook.ev("翻页", "重复开启", outcome = LogBook.Outcome.CANCEL,
+                result = "已在运行，本次不做处理", context = "count=$count")
+            return true
+        }
         loop = true
         count = 0
         // 自定义顺序从头走，不接着上一轮的进度
@@ -189,19 +203,31 @@ class SwipeAccessibilityService : AccessibilityService() {
         AppState.limitLeftSeconds = if (runLimitSec > 0) runLimitSec else -1
         AppState.swipesLeft = if (runLimitSwipes > 0) runLimitSwipes else -1
 
+        LogBook.ev(
+            "翻页", "进入循环",
+            "来源=" + AppPrefs.pathSource + " 方向=" + AppPrefs.direction +
+                " 速度=" + AppPrefs.speedSummary() + " 节奏=" + AppPrefs.gapSummaryLog() +
+                " 限时=" + runLimitSec + "s 限次=" + runLimitSwipes,
+            LogBook.Outcome.OK, "已排入首拍，1.5 秒后执行"
+        )
+
         nextAt = SystemClock.uptimeMillis() + FIRST_DELAY_MS
         handler.post(ticker)
         handler.postDelayed(swiper, FIRST_DELAY_MS)
         return true
     }
 
-    fun stop() {
+    fun stop(reason: String = "未注明") {
         if (!loop) {
             AppState.running = false
             AppState.leftSeconds = 0
             AppState.limitLeftSeconds = -1
             AppState.swipesLeft = -1
             BallService.instance?.setRunning(false)
+            if (reason != "未注明") {
+                LogBook.ev("翻页", "停止循环", "原因=" + reason, LogBook.Outcome.CANCEL,
+                    "本就没在跑，仅同步状态", context = "count=$count")
+            }
             return
         }
         loop = false
@@ -212,6 +238,9 @@ class SwipeAccessibilityService : AccessibilityService() {
         AppState.limitLeftSeconds = -1
         AppState.swipesLeft = -1
         BallService.instance?.setRunning(false)
+        val elapsed = (SystemClock.uptimeMillis() - runStartAt) / 1000
+        LogBook.ev("翻页", "停止循环", "原因=" + reason, LogBook.Outcome.OK,
+            "共滑 $count 页，运行 ${elapsed}s")
     }
 
     /** 每 0.5 秒刷新一次「下次还有几秒」，只为界面好看，不参与调度 */
@@ -253,6 +282,10 @@ class SwipeAccessibilityService : AccessibilityService() {
                 count++
                 AppState.swipeCount = count
                 if (runLimitSwipes > 0) AppState.swipesLeft = (runLimitSwipes - count).coerceAtLeast(0)
+            } else {
+                LogBook.ev("翻页", "本次滑动未成功", "第 " + (count + 1) + " 次",
+                    LogBook.Outcome.ERROR, "dispatchGesture 未受理，稍后按节奏重试",
+                    context = "来源=" + AppPrefs.pathSource)
             }
             val gap = randomGap()
             AppState.lastGapSeconds = (gap / 1000).toInt()
@@ -262,7 +295,7 @@ class SwipeAccessibilityService : AccessibilityService() {
     }
 
     private fun stopWithReason(zh: String, en: String) {
-        stop()
+        stop("限额触发：" + zh)
         toast(if (AppPrefs.lang == "en") en else zh)
     }
 
@@ -300,21 +333,35 @@ class SwipeAccessibilityService : AccessibilityService() {
     private fun swipeOnce(): Boolean {
         if (!isEnabled(this)) {
             // 用户在系统里把开关关掉了，循环没有意义
-            stop()
+            LogBook.ev("翻页", "滑动被拦下", outcome = LogBook.Outcome.DENY,
+                result = "系统里无障碍开关已关，循环自动停止", context = "isEnabled=false")
+            stop("无障碍被关闭")
             return false
         }
         val (w, h) = screenSize()
-        if (w <= 0f || h <= 0f) return false
+        if (w <= 0f || h <= 0f) {
+            LogBook.ev("翻页", "滑动被跳过", "屏幕=" + w + "×" + h, LogBook.Outcome.ERROR,
+                "取不到有效屏幕尺寸")
+            return false
+        }
         // 上一次手势还没走完：这一拍安静跳过，避免两条轨迹叠在一起
-        if (plan != null) return false
+        if (plan != null) {
+            LogBook.ev("翻页", "滑动被跳过", outcome = LogBook.Outcome.INCOMPLETE,
+                result = "上一拍手势还没走完，避免两条轨迹叠加", context = "第 " + (count + 1) + " 次")
+            return false
+        }
 
         val p = buildPlan(w, h)
         plan = p
         segIndex = 0
         if (!dispatchSegment(0)) {
             plan = null
+            LogBook.ev("翻页", "手势派发失败", lastPlanDesc, LogBook.Outcome.ERROR,
+                "dispatchGesture 返回 false，本拍放弃", context = "第 " + (count + 1) + " 次")
             return false
         }
+        LogBook.ev("翻页", "执行滑动", lastPlanDesc + " 时长=" + p.totalMs + "ms",
+            LogBook.Outcome.OK, "第 " + (count + 1) + " 次，手势已派发")
         // 兜底：万一某一拍的回调没回来，别让手指一直按在屏幕上
         handler.postDelayed(watchdog, p.totalMs + 900L)
         return true
@@ -360,18 +407,29 @@ class SwipeAccessibilityService : AccessibilityService() {
             seqStep++
             val dir = AppPrefs.dirOfDigit(digits[idx])
             val manual = AppPrefs.seqModes.getOrNull(idx) == 'm'
-            if (manual) recordedFor(dir)?.let { return buildRecordedPlan(w, h, it) }
+            val rec = if (manual) recordedFor(dir) else null
+            lastPlanDesc = "来源=自定义顺序 第" + (idx + 1) + "/" + digits.length + "步 方向=" +
+                PathCodec.dirLabelZh(dir) + " 轨迹=" + (if (rec != null) "我录的" else "系统默认") +
+                (if (manual && rec == null) "（该方向没录制，已回退）" else "")
+            if (rec != null) return buildRecordedPlan(w, h, rec)
             return buildDefaultPlan(w, h, dir)
         }
 
         if (source == "manual") {
             val dir = AppPrefs.direction
-            recordedFor(dir)?.let { return buildRecordedPlan(w, h, it) }
+            val rec = recordedFor(dir)
+            lastPlanDesc = "来源=我录的 方向=" + PathCodec.dirLabelZh(dir) + " 轨迹=" +
+                (if (rec != null) "我录的" else "系统默认（该方向没录制，已回退）")
+            if (rec != null) return buildRecordedPlan(w, h, rec)
             return buildDefaultPlan(w, h, dir)
         }
 
+        lastPlanDesc = "来源=系统默认 方向=" + PathCodec.dirLabelZh(AppPrefs.direction)
         return buildDefaultPlan(w, h, AppPrefs.direction)
     }
+
+    /** 这一拍用了什么来源/方向/轨迹，写日志和排查都用它 */
+    private var lastPlanDesc = ""
 
     /**
      * 把基础时长按用户设的速度倍率缩放：1.0 原速，0.5 慢一倍，2.0 快一倍。
@@ -541,11 +599,20 @@ class SwipeAccessibilityService : AccessibilityService() {
             }
 
             override fun onCancelled(gestureDescription: GestureDescription?) {
-                if (i == segIndex) abortGesture()
+                if (i == segIndex) {
+                    LogBook.ev("翻页", "手势被系统取消", lastPlanDesc + " 段=" + (i + 1) + "/" + p.segs.size,
+                        LogBook.Outcome.ERROR, "onCancelled 回调，正在抬指收尾")
+                    abortGesture()
+                }
             }
         }
 
-        return runCatching { dispatchGesture(gesture, cb, handler) }.getOrDefault(false)
+        return runCatching { dispatchGesture(gesture, cb, handler) }.getOrDefault(false).also { ok ->
+            if (!ok) {
+                LogBook.ev("翻页", "派发段落失败", "段=" + (i + 1) + "/" + p.segs.size + " 时长=" + seg.ms + "ms",
+                    LogBook.Outcome.ERROR, "dispatchGesture 抛异常或返回 false")
+            }
+        }
     }
 
     private fun finishGesture() {
@@ -558,6 +625,9 @@ class SwipeAccessibilityService : AccessibilityService() {
     /** 中断时把手指抬起来：从上一段派生一个 1px 的收尾笔画，不会留下按住的指针，也不会变成一次点击 */
     private fun abortGesture() {
         val p = plan ?: return
+        LogBook.ev("翻页", "手势异常中断", lastPlanDesc + " 段=" + (segIndex + 1) + "/" + p.segs.size,
+            LogBook.Outcome.ERROR, "回调超时或派发失败，抬指收尾",
+            error = "watchdog/abort")
         val idx = (segIndex - 1).coerceAtLeast(0)
         val seg = p.segs.getOrNull(idx)
         val prev = lastStroke

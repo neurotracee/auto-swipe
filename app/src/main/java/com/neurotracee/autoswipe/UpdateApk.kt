@@ -153,9 +153,13 @@ object UpdateApk {
         onProgress: (Long, Long) -> Unit
     ): File {
         if (!Updater.allowedDownload(url)) {
+            LogBook.ev("更新", "下载被拒", "地址=" + url, LogBook.Outcome.DENY,
+                "地址不在白名单内，直接中止")
             throw IOException(tr("下载地址不在允许的范围内", "Download URL is not an allowed address"))
         }
 
+        LogBook.ev("更新", "开始下载安装包", "版本=" + version + " 地址=" + url,
+            LogBook.Outcome.INCOMPLETE, "已发起请求")
         clean(ctx)
         val part = File(dir(ctx), "download.part")
         part.delete()
@@ -225,6 +229,8 @@ object UpdateApk {
             part.copyTo(target, overwrite = true)
             part.delete()
         }
+        LogBook.ev("更新", "安装包下载完成", "版本=" + version + " 大小=" + target.length() + "B",
+            LogBook.Outcome.OK, "已校验包名与版本，可直接安装")
         return target
     }
 
@@ -245,10 +251,16 @@ object UpdateApk {
 
     /** 拉起系统安装界面；没权限时只返回 NeedPermission，让界面去引导 */
     fun install(ctx: Context, apk: File): Outcome {
-        if (!canInstall(ctx)) return Outcome.NeedPermission
+        if (!canInstall(ctx)) {
+            LogBook.ev("更新", "安装被拒", "文件=" + apk.name, LogBook.Outcome.DENY,
+                "未授予「安装未知应用」，需引导用户去开")
+            return Outcome.NeedPermission
+        }
         val uri: Uri = try {
             FileProvider.getUriForFile(ctx, AUTHORITY, apk)
         } catch (e: Exception) {
+            LogBook.ev("更新", "安装失败", "文件=" + apk.name, LogBook.Outcome.ERROR,
+                "FileProvider 取 URI 失败", error = LogBook.brief(e))
             return Outcome.Failed(tr("没法把安装包交给系统（${e.javaClass.simpleName}）", "Could not hand the APK to the system (${e.javaClass.simpleName})"))
         }
         val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -258,8 +270,12 @@ object UpdateApk {
         }
         return try {
             ctx.startActivity(intent)
+            LogBook.ev("更新", "拉起系统安装界面", "文件=" + apk.name + " 大小=" + apk.length() + "B",
+                LogBook.Outcome.OK, "已交给系统安装器，后续由用户确认")
             Outcome.Started
         } catch (e: Exception) {
+            LogBook.ev("更新", "拉起安装界面失败", "文件=" + apk.name, LogBook.Outcome.ERROR,
+                "startActivity 抛异常", error = LogBook.brief(e))
             Outcome.Failed(tr("没能打开安装界面（${e.javaClass.simpleName}）", "Could not open the installer (${e.javaClass.simpleName})"))
         }
     }

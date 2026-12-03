@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.neurotracee.autoswipe.AppPrefs
+import com.neurotracee.autoswipe.LogBook
 import com.neurotracee.autoswipe.PathCodec
 
 // ============================================================ 主界面底部常用入口
@@ -799,18 +800,26 @@ fun RecordPanel(
 
     fun undo() {
         if (paths.isEmpty()) return
-        redo = redo + listOf(paths.last())
+        val gone = paths.last()
+        redo = redo + listOf(gone)
         paths = paths.dropLast(1)
         selected = (paths.size - 1).coerceAtLeast(0)
         persist()
+        LogBook.ev("录制", "删除最后一条轨迹",
+            "方向=" + PathCodec.dirLabelZh(gone.dir) + " 点数=" + gone.pts.size,
+            LogBook.Outcome.CANCEL, "已从列表移除，可点「恢复」找回", context = "剩余=" + paths.size + " 条")
     }
 
     fun restore() {
         if (redo.isEmpty()) return
-        paths = (paths + listOf(redo.last())).take(maxPaths)
+        val back = redo.last()
+        paths = (paths + listOf(back)).take(maxPaths)
         redo = redo.dropLast(1)
         selected = paths.lastIndex
         persist()
+        LogBook.ev("录制", "恢复一条轨迹",
+            "方向=" + PathCodec.dirLabelZh(back.dir) + " 点数=" + back.pts.size,
+            LogBook.Outcome.OK, "已恢复到列表末尾", context = "共=" + paths.size + " 条")
     }
 
     // 点「开始录制」后弹一块几乎整屏的白板，滑完松手即存；这里只录，不会真的滑屏幕
@@ -819,6 +828,9 @@ fun RecordPanel(
             count = paths.size,
             maxPaths = maxPaths,
             onCancel = {
+                LogBook.ev("录制", "取消录制", "已录点=" + live.size,
+                    LogBook.Outcome.CANCEL, "白板关闭，本次不保存", context = "替换位置=" +
+                        (if (replaceIndex in paths.indices) (replaceIndex + 1).toString() else "新增"))
                 live = emptyList()
                 showRecorder = false
                 recording = false
@@ -831,6 +843,17 @@ fun RecordPanel(
                 val detected = PathCodec.inferDir(pts)
                 val rec = PathCodec.Rec(detected, pts)
                 if (idx in paths.indices) replaceAt(idx, rec) else commit(rec)
+                val mismatched = detected != AppPrefs.direction
+                LogBook.ev(
+                    "录制", if (idx in before.indices) "重录并覆盖" else "保存新轨迹",
+                    "识别方向=" + PathCodec.dirLabelZh(detected) +
+                        " 当前所选=" + PathCodec.dirLabelZh(AppPrefs.direction) +
+                        " 点数=" + pts.size + " 时长=" + PathCodec.durationMs(pts) + "ms",
+                    LogBook.Outcome.OK,
+                    if (mismatched) "已按实际方向归类，并弹 3 秒提示（可撤销）" else "已按当前方向保存",
+                    context = "列表共 " + paths.size + " 条" +
+                        (if (idx in before.indices) "，覆盖第 " + (idx + 1) + " 条" else "")
+                )
                 live = emptyList()
                 showRecorder = false
                 recording = false
@@ -890,6 +913,10 @@ fun RecordPanel(
                     modifier = Modifier
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                         .clickable {
+                            LogBook.ev("录制", "撤销自动归类",
+                                "方向=" + PathCodec.dirLabelZh(nd),
+                                LogBook.Outcome.CANCEL, "已回滚这次新增/覆盖，列表恢复为保存前",
+                                context = "通过 3 秒提示条点「撤销」")
                             noticeUndo?.invoke()
                             noticeDir = null
                             noticeUndo = null
@@ -1236,6 +1263,9 @@ fun RecordPanel(
                             enabled = !recording && paths.size < maxPaths,
                             modifier = Modifier.weight(1f),
                             onClick = {
+                                LogBook.ev("录制", "打开录制白板", "已录=" + paths.size + "/" + maxPaths +
+                                    " 当前方向=" + PathCodec.dirLabelZh(AppPrefs.direction),
+                                    LogBook.Outcome.OK, "白板已打开，等待手势")
                                 live = emptyList()
                                 recording = true
                                 showRecorder = true
@@ -1257,6 +1287,9 @@ fun RecordPanel(
                             // 重录放在左边：悬浮球默认贴右边缘，放最右会被球压住点不动
                             GhostButton(tr("重录", "Re-record"), enabled = !recording, onClick = {
                                 // 不先删旧的：新的一条录完才顶替，取消就还是原来那条
+                                LogBook.ev("录制", "重录指定轨迹", "第 " + (selected + 1) + " 条 方向=" +
+                                    PathCodec.dirLabelZh(paths[selected].dir),
+                                    LogBook.Outcome.INCOMPLETE, "已打开白板，保存后才顶替")
                                 replaceIndex = selected
                                 live = emptyList()
                                 recording = true
@@ -1331,6 +1364,11 @@ fun RecordPanel(
                             persist()
                             AppPrefs.updateUseRecorded(useRec)
                             recording = false
+                            LogBook.ev("录制", "保存并收尾",
+                                "轨迹数=" + paths.size + " 用录制=" + useRec +
+                                    " 抖动=" + jitter + " 预览比例=" +
+                                    String.format(java.util.Locale.US, "%.2f", AppPrefs.pathAspect),
+                                LogBook.Outcome.OK, "已落盘，退出应用也不会丢")
                             tip(
                                 tr(
                                     "已保存 " + paths.size + " 条轨迹，关掉应用也不会丢",

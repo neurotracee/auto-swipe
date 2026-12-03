@@ -17,8 +17,8 @@ val keystoreProps = Properties().apply {
 // 这样安装包仍显示 1.1.7.0，系统层面却能正常覆盖安装、不会判成降级。
 // 映射：主*1000000 + 次*10000 + 修订*100 + 补丁，再乘 1000 加内部构建号。
 // 例：1.1.7.0 第 1 次构建 → 1010700001。
-val appVersionName = "1.1.7.0"
-val appBuildNo = 4
+val appVersionName = "1.1.8.0"
+val appBuildNo = 1
 val appVersionCode = appVersionName
     .split(".")
     .map { it.trim().toInt() }

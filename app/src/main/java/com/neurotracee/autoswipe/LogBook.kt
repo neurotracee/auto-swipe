@@ -51,6 +51,10 @@ object LogBook {
     var lastCrashTitle: String = ""
         private set
 
+    /** 本次进程的短会话号：同一次开应用里的日志能串起来，反馈时也好对 */
+    val sessionTag: String
+        get() = "S" + (sessionStart / 1000 % 100000)
+
     fun init(context: Context) {
         app = context.applicationContext
         sessionStart = System.currentTimeMillis()
@@ -58,7 +62,10 @@ object LogBook {
         val ctx = app!!
         io.execute {
             prune(ctx)
-            write(ctx, "I", "App", "启动 " + summary(ctx))
+            write(ctx, "I", "App", "启动 " + summary(ctx) + " · 会话 " + sessionTag)
+            write(ctx, "I", "App", "界面语言=" + AppPrefs.lang + " 主题=" + AppPrefs.themeMode +
+                " 无障碍=" + (SwipeAccessibilityService.isEnabled(ctx)) +
+                " 悬浮窗=" + (SwipeAccessibilityService.canOverlay(ctx)))
             val crash = lastCrashAt
             if (crash > 0) {
                 write(ctx, "W", "App", "上次崩溃于 " + stamp.format(Date(crash)) + "：" + lastCrashTitle + "（堆栈见当日日志 E/Crash）")
@@ -71,6 +78,59 @@ object LogBook {
     fun warn(tag: String, msg: String) = write(app, "W", tag, msg)
 
     fun error(tag: String, msg: String) = write(app, "E", tag, msg)
+
+    // ------------------------------------------------------------ 结构化事件
+
+    /**
+     * 每次操作的结果状态。字段固定，界面按它上色，排查时先看这一列。
+     */
+    enum class Outcome(val zh: String, val en: String) {
+        OK("正常", "OK"),
+        ERROR("异常", "Error"),
+        CANCEL("取消", "Cancelled"),
+        DENY("拒绝", "Denied"),
+        TIMEOUT("超时", "Timeout"),
+        INCOMPLETE("未完成", "Incomplete")
+    }
+
+    /**
+     * 写一条结构化事件。一行里带齐：模块、动作、关键参数、结果、状态、异常、上下文。
+     *
+     * 例：
+     * `2026-12-03 14:02:11.318 I/Perm    权限/无障碍 申请 | 参数: 入口=首页权限卡 |
+     *  结果: 已跳到系统设置 | 状态: 未完成 | 上下文: 之前=未开启`
+     */
+    fun ev(
+        module: String,
+        action: String,
+        params: String = "",
+        outcome: Outcome = Outcome.OK,
+        result: String = "",
+        error: String = "",
+        context: String = "",
+        tag: String = module
+    ) {
+        val sb = StringBuilder()
+        sb.append(action)
+        if (params.isNotBlank()) sb.append(" | 参数: ").append(params)
+        if (result.isNotBlank()) sb.append(" | 结果: ").append(result)
+        sb.append(" | 状态: ").append(outcome.zh)
+        if (error.isNotBlank()) sb.append(" | 异常: ").append(error)
+        if (context.isNotBlank()) sb.append(" | 上下文: ").append(context)
+        val level = when (outcome) {
+            Outcome.OK -> "I"
+            Outcome.ERROR -> "E"
+            Outcome.CANCEL, Outcome.DENY, Outcome.TIMEOUT, Outcome.INCOMPLETE -> "W"
+        }
+        write(app, level, tag, sb.toString())
+    }
+
+    /** 把异常压成一行：类型 + 消息 + 第一帧位置，够定位又不刷屏 */
+    fun brief(t: Throwable): String {
+        val frame = t.stackTrace.firstOrNull()
+            ?.let { " @ " + (it.fileName ?: "?") + ":" + it.lineNumber } ?: ""
+        return t.javaClass.simpleName + ": " + (t.message ?: "无消息") + frame
+    }
 
     // ------------------------------------------------------------ 崩溃
 

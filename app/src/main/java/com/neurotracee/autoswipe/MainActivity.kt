@@ -111,8 +111,25 @@ private fun AppRoot() {
     DisposableEffect(lifecycle) {
         val obs = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
+                val accBefore = accessibilityOn
+                val ovBefore = overlayOn
                 accessibilityOn = SwipeAccessibilityService.isEnabled(ctx)
                 overlayOn = SwipeAccessibilityService.canOverlay(ctx)
+                // 从系统设置回来：权限状态一变就落一条，方便排查「授权了但没生效」
+                if (accBefore != accessibilityOn) {
+                    LogBook.ev("权限", "无障碍服务状态变化",
+                        "旧=" + if (accBefore) "已开启" else "未开启",
+                        if (accessibilityOn) LogBook.Outcome.OK else LogBook.Outcome.DENY,
+                        "当前=" + if (accessibilityOn) "已开启" else "未开启",
+                        context = "来源=ON_RESUME 回读系统设置")
+                }
+                if (ovBefore != overlayOn) {
+                    LogBook.ev("权限", "悬浮窗权限状态变化",
+                        "旧=" + if (ovBefore) "已允许" else "未允许",
+                        if (overlayOn) LogBook.Outcome.OK else LogBook.Outcome.DENY,
+                        "当前=" + if (overlayOn) "已允许" else "未允许",
+                        context = "来源=ON_RESUME 回读系统设置")
+                }
                 AppState.serviceEnabled = accessibilityOn
                 if (!accessibilityOn) {
                     // 开关被关掉了：服务已经断开，界面上的小球状态一并归零
@@ -136,17 +153,27 @@ private fun AppRoot() {
     fun toast(text: String) = Toast.makeText(ctx, text, Toast.LENGTH_SHORT).show()
 
     fun openAccessibility() {
+        LogBook.ev(
+            "权限", "申请无障碍服务", "入口=首页/设置", LogBook.Outcome.INCOMPLETE,
+            "已跳转系统无障碍设置", context = "当前=" + (if (accessibilityOn) "已开启" else "未开启")
+        )
         try {
             ctx.startActivity(
                 Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         } catch (e: Exception) {
+            LogBook.ev("权限", "申请无障碍服务", outcome = LogBook.Outcome.ERROR,
+                result = "跳转失败，已提示手动开启", error = LogBook.brief(e))
             toast(tr("请到系统设置 → 无障碍 中手动开启「自动滑屏器」", "Please enable “AutoSwipe” in Settings → Accessibility"))
         }
     }
 
     fun openOverlay() {
+        LogBook.ev(
+            "权限", "申请悬浮窗权限", "入口=首页/设置", LogBook.Outcome.INCOMPLETE,
+            "已跳转悬浮窗设置", context = "当前=" + (if (overlayOn) "已允许" else "未允许")
+        )
         try {
             ctx.startActivity(
                 Intent(
@@ -155,27 +182,37 @@ private fun AppRoot() {
                 ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         } catch (e: Exception) {
+            LogBook.ev("权限", "申请悬浮窗权限", outcome = LogBook.Outcome.ERROR,
+                result = "跳转失败，已提示手动允许", error = LogBook.brief(e))
             toast(tr("请到系统设置 → 应用 → 特殊权限 → 悬浮窗 中允许本应用", "Please allow this app under Settings → Apps → Special access → Display over other apps"))
         }
     }
 
     fun toggleBall() {
         if (AppState.ballVisible) {
-            LogBook.log("Ball", "隐藏小球")
-            BallService.stop(ctx)
+            val ok = BallService.stop(ctx)
             AppPrefs.markBallVisible(false)
+            AppState.ballVisible = false
+            LogBook.ev("悬浮球", "隐藏小球", "来源=用户点击", LogBook.Outcome.OK,
+                if (ok) "已隐藏" else "服务未在运行，状态已同步为隐藏")
             toast(tr("小球已隐藏", "Floating ball hidden"))
             return
         }
         if (!SwipeAccessibilityService.canOverlay(ctx)) {
+            LogBook.ev("悬浮球", "显示小球", "来源=用户点击", LogBook.Outcome.DENY,
+                "悬浮窗权限未授予，已跳转申请", context = "AppState.ballVisible=false")
             toast(tr("请先授予悬浮窗权限", "Overlay permission is required"))
             openOverlay()
             return
         }
-        LogBook.log("Ball", "显示小球")
         if (BallService.start(ctx)) {
+            AppState.ballVisible = true
+            AppPrefs.markBallVisible(true)
+            LogBook.ev("悬浮球", "显示小球", "来源=用户点击", LogBook.Outcome.OK, "已显示，等待用户点 ▶")
             toast(tr("小球已显示：点 ▶ 开始，再点 ⏸ 暂停", "Ball shown: tap ▶ to start, ❚❚ to stop"))
         } else {
+            LogBook.ev("悬浮球", "显示小球", "来源=用户点击", LogBook.Outcome.ERROR,
+                "启动悬浮球服务失败", error = "startService 返回 null/异常")
             toast(tr("没能显示小球，请检查悬浮窗权限", "Could not show the ball; check the overlay permission"))
             openOverlay()
         }
@@ -184,12 +221,20 @@ private fun AppRoot() {
     fun startAuto() {
         val svc = SwipeAccessibilityService.instance
         if (!SwipeAccessibilityService.isEnabled(ctx) || svc == null) {
+            LogBook.ev("翻页", "开启自动滑屏", "来源=首页按钮", LogBook.Outcome.DENY,
+                "无障碍服务未连接，已跳转设置并提示",
+                context = "isEnabled=" + SwipeAccessibilityService.isEnabled(ctx) + " instance=" + (svc != null))
             toast(tr("请先开启无障碍服务", "Enable the accessibility service first"))
             openAccessibility()
             return
         }
-        LogBook.log("Swipe", "开始自动滑屏")
-        svc.start()
+        val snap = "方向=" + AppPrefs.direction + " 来源=" + AppPrefs.pathSource +
+            " 顺序=" + AppPrefs.seqDigits.ifBlank { "无" } + " 速度=" + AppPrefs.speedSummary() +
+            " 节奏=" + gapSummary() + " 限时=" + AppPrefs.limitSec + "s 限次=" + AppPrefs.limitSwipes
+        val ok = svc.start()
+        LogBook.ev("翻页", "开启自动滑屏", snap,
+            if (ok) LogBook.Outcome.OK else LogBook.Outcome.ERROR,
+            if (ok) "已开始，首次延迟 1.5s" else "start() 返回 false，未进入循环")
         toast(
             tr(
                 "已开始：第一次约 1.5 秒后上滑，之后" + gapSummary(),
@@ -199,8 +244,17 @@ private fun AppRoot() {
     }
 
     fun stopAuto() {
-        LogBook.log("Swipe", "暂停自动滑屏，已滑 " + AppState.swipeCount + " 页")
-        SwipeAccessibilityService.instance?.stop()
+        val svc = SwipeAccessibilityService.instance
+        val before = AppState.swipeCount
+        if (svc == null) {
+            LogBook.ev("翻页", "暂停自动滑屏", "来源=用户点击", LogBook.Outcome.ERROR,
+                "服务实例为空，无法暂停", context = "已滑=$before 页")
+            toast(tr("已暂停", "Paused"))
+            return
+        }
+        svc.stop("用户点击暂停")
+        LogBook.ev("翻页", "暂停自动滑屏", "来源=用户点击", LogBook.Outcome.OK,
+            "已停止，本次共滑 $before 页")
         toast(tr("已暂停", "Paused"))
     }
 
@@ -212,7 +266,13 @@ private fun AppRoot() {
             AppTopBar(onSettings = { tab = Tab.Settings })
         },
         bottomBar = {
-            BottomBar(current = tab, onSelect = { tab = it })
+            BottomBar(current = tab, onSelect = {
+                if (it != tab) {
+                    LogBook.ev("导航", "切换标签", "旧=" + tab.labelZh + " 新=" + it.labelZh,
+                        LogBook.Outcome.OK, "已切到「" + it.labelZh + "」页")
+                }
+                tab = it
+            })
         }
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
@@ -245,15 +305,21 @@ private fun AppRoot() {
                 onStop = { stopAuto() },
                 onOpenSite = {
                     val url = com.neurotracee.autoswipe.ui.siteUrl()
-                    if (!com.neurotracee.autoswipe.ui.openUrlInBrowser(ctx, url)) {
+                    val ok = com.neurotracee.autoswipe.ui.openUrlInBrowser(ctx, url)
+                    LogBook.ev("外链", "打开官网", "地址=" + url,
+                        if (ok) LogBook.Outcome.OK else LogBook.Outcome.ERROR,
+                        if (ok) "已交给浏览器" else "没有可用的浏览器，已提示手动访问")
+                    if (!ok) {
                         toast(tr("没能打开浏览器，请手动访问官网：$url", "Could not open a browser; visit the site manually: $url"))
                     }
                 },
                 onOpenRepo = {
-                    if (!com.neurotracee.autoswipe.ui.openUrlInBrowser(
-                            ctx, "https://github.com/neurotracee/auto-swipe"
-                        )
-                    ) {
+                    val url = "https://github.com/neurotracee/auto-swipe"
+                    val ok = com.neurotracee.autoswipe.ui.openUrlInBrowser(ctx, url)
+                    LogBook.ev("外链", "打开 GitHub 仓库", "地址=" + url,
+                        if (ok) LogBook.Outcome.OK else LogBook.Outcome.ERROR,
+                        if (ok) "已交给浏览器" else "没有可用的浏览器")
+                    if (!ok) {
                         toast(tr("没能打开浏览器，请手动访问仓库地址", "Could not open a browser; visit the repository manually"))
                     }
                 },
@@ -265,10 +331,12 @@ private fun AppRoot() {
                     AppState.crashNotice = false
                 },
                 onOpenGitee = {
-                    if (!com.neurotracee.autoswipe.ui.openUrlInBrowser(
-                            ctx, "https://gitee.com/bio234/auto-swipe"
-                        )
-                    ) {
+                    val url = "https://gitee.com/bio234/auto-swipe"
+                    val ok = com.neurotracee.autoswipe.ui.openUrlInBrowser(ctx, url)
+                    LogBook.ev("外链", "打开 Gitee 仓库", "地址=" + url,
+                        if (ok) LogBook.Outcome.OK else LogBook.Outcome.ERROR,
+                        if (ok) "已交给浏览器" else "没有可用的浏览器")
+                    if (!ok) {
                         toast(tr("没能打开浏览器，请手动访问仓库地址", "Could not open a browser; visit the repository manually"))
                     }
                 },
@@ -307,14 +375,21 @@ private fun AppRoot() {
                 AppPrefs.markAgreed(AppPrefs.AGREEMENT_VERSION)
                 // 合并页里已经包含风险告知，这一版就不再单独弹第二次
                 AppPrefs.markRiskAck(AppVersion.name)
+                LogBook.ev("协议", "同意合并协议", "版本=" + AppPrefs.AGREEMENT_VERSION,
+                    LogBook.Outcome.OK, "已记录同意，风险告知同步确认")
                 showRisk = false
                 showAgree = false
             },
-            onQuit = { (ctx as? android.app.Activity)?.finishAffinity() }
+            onQuit = {
+                LogBook.ev("协议", "拒绝并退出", "版本=" + AppPrefs.AGREEMENT_VERSION,
+                    LogBook.Outcome.DENY, "用户选择退出应用")
+                (ctx as? android.app.Activity)?.finishAffinity()
+            }
         )
         showRisk -> RiskDialog(
             onAccept = {
                 AppPrefs.markRiskAck(AppVersion.name)
+                LogBook.ev("协议", "确认风险告知", "版本=" + AppVersion.name, LogBook.Outcome.OK, "已记录")
                 showRisk = false
             }
         )
@@ -322,10 +397,17 @@ private fun AppRoot() {
             onFinish = { remember, muted ->
                 AppPrefs.updateRememberChoice(remember)
                 AppPrefs.markTourDone(AppVersion.name, muted)
+                LogBook.ev("引导", "完成新功能引导",
+                    "记住选择=" + remember + " 不再询问=" + muted, LogBook.Outcome.OK, "已记录")
                 showTour = false
             }
         )
-        showGap -> GapDialog(firstRun = gapFirstRun, onDone = { showGap = false })
+        showGap -> GapDialog(firstRun = gapFirstRun, onDone = {
+            LogBook.ev("引导", "完成节奏设置",
+                "首次=" + gapFirstRun + " 节奏=" + AppPrefs.gapSummaryLog(),
+                LogBook.Outcome.OK, "已保存并关闭")
+            showGap = false
+        })
     }
 
     if (showDirection) {

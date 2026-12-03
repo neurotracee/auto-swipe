@@ -141,12 +141,16 @@ object Updater {
         var noAsset: Channel? = null
         val channels = order(resolve(source))
         val wanted = channels.first()
+        LogBook.ev("更新", "检查更新", "当前=" + current + " 源=" + source +
+            " 顺序=" + channels.joinToString(">") { it.label }, LogBook.Outcome.INCOMPLETE, "已发起请求")
 
         for (ch in channels) {
             val text = try {
                 fetch(ch.api)
             } catch (e: Exception) {
                 errors.add(ch.label + ": " + (e.message ?: e.javaClass.simpleName))
+                LogBook.ev("更新", "拉取发布列表失败", "通道=" + ch.label,
+                    LogBook.Outcome.ERROR, "换下一个源", error = LogBook.brief(e))
                 continue
             }
             val got = try {
@@ -163,13 +167,20 @@ object Updater {
             return got.copy(
                 channel = ch.label,
                 fallbackFrom = if (ch.label == wanted.label) "" else wanted.label
-            )
+            ).also {
+                LogBook.ev("更新", "检查更新完成", "通道=" + it.channel,
+                    LogBook.Outcome.OK, "latest=" + it.latest + " 有更新=" + it.hasUpdate)
+            }
         }
 
         val detail = errors.joinToString(" | ")
         if (noAsset != null) {
+            LogBook.ev("更新", "检查更新完成", "通道=" + noAsset.label,
+                LogBook.Outcome.INCOMPLETE, "没有安卓安装包，给出发布页兜底")
             return Result(ok = false, current = current, url = noAsset.page, detail = detail)
         }
+        LogBook.ev("更新", "检查更新失败", "已试=" + channels.size + " 个源",
+            LogBook.Outcome.ERROR, "所有通道都不可用", error = detail.take(300))
         return Result(
             ok = false,
             current = current,
