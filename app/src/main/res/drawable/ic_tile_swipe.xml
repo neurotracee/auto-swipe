@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知栏磁贴图标：一个向上的箭头 + 下方两点，和悬浮球的「滑」是一个意思 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3.2 L17.4,9.1 A1.1,1.1 0 0 1 15.8,10.6 L12.9,7.5 L12.9,14.6 A0.9,0.9 0 0 1 11.1,14.6 L11.1,7.5 L8.2,10.6 A1.1,1.1 0 0 1 6.6,9.1 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7.2,17.2 m-1.3,0 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M16.8,17.2 m-1.3,0 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0" />
+</vector>

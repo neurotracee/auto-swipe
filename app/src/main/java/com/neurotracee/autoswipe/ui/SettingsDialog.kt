@@ -238,6 +238,9 @@ private fun RootPage(
     var autoCheck by remember { mutableStateOf(AppPrefs.autoCheck) }
     var source by remember { mutableStateOf(AppPrefs.updateSource) }
     var pauseOff by remember { mutableStateOf(AppPrefs.pauseOnScreenOff) }
+    var volumeStop by remember { mutableStateOf(AppPrefs.volumeKeyStop) }
+    var autoCollapse by remember { mutableStateOf(AppPrefs.ballAutoCollapse) }
+    var collapseSec by remember { mutableStateOf(AppPrefs.ballCollapseSec) }
     val ballVisible = AppState.ballVisible
 
     Column(
@@ -316,6 +319,52 @@ private fun RootPage(
                 checked = ballVisible,
                 onChecked = { onToggleBall() }
             )
+            ThinLine()
+            ToggleRow(
+                title = tr("跑起来自动收回小球", "Shrink the ball while running"),
+                desc = tr(
+                    "开始滑之后静置一会儿就缩成小圆点，几乎不挡画面；点一下弹回大球。",
+                    "Once swiping starts, the ball shrinks to a dot after a while and pops back on tap."
+                ),
+                checked = autoCollapse,
+                onChecked = {
+                    autoCollapse = it
+                    AppPrefs.updateBallCollapse(it, collapseSec)
+                }
+            )
+            if (autoCollapse) {
+                Spacer(Modifier.height(10.dp))
+                Segmented(
+                    options = listOf(
+                        tr("系统默认", "Default"),
+                        "5 s",
+                        "10 s",
+                        "30 s"
+                    ),
+                    selected = when (collapseSec) {
+                        5 -> 1
+                        10 -> 2
+                        30 -> 3
+                        else -> 0
+                    },
+                    onSelect = {
+                        collapseSec = when (it) {
+                            1 -> 5
+                            2 -> 10
+                            3 -> 30
+                            else -> 0
+                        }
+                        AppPrefs.updateBallCollapse(autoCollapse, collapseSec)
+                    }
+                )
+                Spacer(Modifier.height(10.dp))
+                CardHint(
+                    tr(
+                        "系统默认是 ${AppPrefs.DEFAULT_COLLAPSE_SEC} 秒。缩成点后点一下先弹回大球，不会误触开关。",
+                        "Default is ${AppPrefs.DEFAULT_COLLAPSE_SEC}s. Tapping the dot only restores the big ball."
+                    )
+                )
+            }
         }
 
         CardGap(10)
@@ -323,7 +372,20 @@ private fun RootPage(
             CardEyebrow(tr("运行状态", "While running"))
             Spacer(Modifier.height(10.dp))
             ToggleRow(
-                title = tr("息屏时自动暂停", "Pause when the screen turns off"),
+                title = tr("音量键强制停止", "Stop with the volume key"),
+                desc = tr(
+                    "跑着的时候按一下音量加或音量减，立刻停；没在跑的时候音量键照常调节。",
+                    "Press volume up or down while swiping to stop at once. Normal volume control when idle."
+                ),
+                checked = volumeStop,
+                onChecked = {
+                    volumeStop = it
+                    AppPrefs.updateVolumeKeyStop(it)
+                }
+            )
+            ThinLine()
+            ToggleRow(
+                title = tr("息屏自动停止", "Stop when the screen turns off"),
                 desc = tr(
                     "黑屏时滑也没意义，还会白耗电。关掉后息屏也继续按节奏滑。",
                     "Swiping with the screen off is pointless and drains battery. Turn off to keep going."

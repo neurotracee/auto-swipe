@@ -13,6 +13,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.DisplayMetrics
+import android.view.KeyEvent
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
@@ -116,6 +117,28 @@ class SwipeAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         // 不需要任何屏幕内容：这里刻意什么都不做
+    }
+
+    /**
+     * 音量键强制停止：跑着的时候按一下音量加或音量减，立刻停。
+     * 只认「按下」这一下，抬起不管；没在跑的时候完全放行，音量调节照常。
+     * 需要无障碍配置里声明 canRequestFilterKeyEvents + flagRequestFilterKeyEvents，
+     * 否则系统根本不会把这些按键送到这里。
+     */
+    override fun onKeyEvent(event: KeyEvent?): Boolean {
+        val e = event ?: return false
+        if (!AppPrefs.volumeKeyStop) return false
+        val isVolume = e.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+            e.keyCode == KeyEvent.KEYCODE_VOLUME_UP
+        if (!isVolume || e.action != KeyEvent.ACTION_DOWN) return false
+        if (!loop) return false
+        LogBook.ev("翻页", "音量键停止", "按键=" + if (e.keyCode == KeyEvent.KEYCODE_VOLUME_UP) "音量+" else "音量-",
+            LogBook.Outcome.OK, "已拦下这一次按键，循环停止")
+        stopWithReason(
+            com.neurotracee.autoswipe.ui.tr("已按音量键停止", "Stopped by volume key"),
+            "Stopped by volume key"
+        )
+        return true
     }
 
     override fun onInterrupt() {

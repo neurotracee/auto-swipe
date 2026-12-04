@@ -45,6 +45,24 @@ object AppPrefs {
     var pauseOnScreenOff by mutableStateOf(true)
         private set
 
+    /** 音量键强制停止：默认开。无障碍服务里拦音量键，按一下就把循环停掉 */
+    var volumeKeyStop by mutableStateOf(true)
+        private set
+
+    /**
+     * 运行中自动把小球收回成一个小圆点：默认开。
+     * 开着时，跑起来后静置一段时间就缩成点，点一下再弹回大球。
+     */
+    var ballAutoCollapse by mutableStateOf(true)
+        private set
+
+    /**
+     * 收起的等待秒数。0 表示「系统默认」（[DEFAULT_COLLAPSE_SEC]），
+     * 其余为用户自选的固定秒数，范围 [MIN_COLLAPSE_SEC, MAX_COLLAPSE_SEC]。
+     */
+    var ballCollapseSec by mutableStateOf(0)
+        private set
+
     /**
      * 滑动节奏：random = 在区间里随机；fixed = 固定秒数。
      * 首次启动会让用户自己选一次，之后可以在设置里随时改。
@@ -188,6 +206,9 @@ object AppPrefs {
         ballY = p.getInt("ballY", -1)
         autoCheck = p.getBoolean("autoCheck", true)
         pauseOnScreenOff = p.getBoolean("pauseOnScreenOff", true)
+        volumeKeyStop = p.getBoolean("volumeKeyStop", true)
+        ballAutoCollapse = p.getBoolean("ballAutoCollapse", true)
+        ballCollapseSec = p.getInt("ballCollapseSec", 0).coerceIn(0, MAX_COLLAPSE_SEC)
         gapMode = if (p.getString("gapMode", "random") == "fixed") "fixed" else "random"
         gapMinSec = p.getInt("gapMinSec", 2).coerceIn(MIN_GAP_SEC, MAX_GAP_SEC)
         gapMaxSec = p.getInt("gapMaxSec", 30).coerceIn(gapMinSec, MAX_GAP_SEC)
@@ -244,6 +265,51 @@ object AppPrefs {
         sp?.edit()?.putBoolean("pauseOnScreenOff", v)?.apply()
         LogBook.ev("设置", "息屏暂停", "旧=" + yn(before) + " 新=" + yn(v), LogBook.Outcome.OK, "已保存")
     }
+
+    fun updateVolumeKeyStop(v: Boolean) {
+        val before = volumeKeyStop
+        volumeKeyStop = v
+        sp?.edit()?.putBoolean("volumeKeyStop", v)?.apply()
+        LogBook.ev("设置", "音量键停止", "旧=" + yn(before) + " 新=" + yn(v), LogBook.Outcome.OK, "已保存")
+    }
+
+    /** 自动收回：开关与秒数一次写全，0 秒 = 走系统默认 */
+    fun updateBallCollapse(on: Boolean, sec: Int) {
+        val before = collapseSummaryLog()
+        ballAutoCollapse = on
+        ballCollapseSec = if (sec <= 0) 0 else sec.coerceIn(MIN_COLLAPSE_SEC, MAX_COLLAPSE_SEC)
+        sp?.edit()
+            ?.putBoolean("ballAutoCollapse", ballAutoCollapse)
+            ?.putInt("ballCollapseSec", ballCollapseSec)
+            ?.apply()
+        LogBook.ev("设置", "小球自动收回", "旧=$before 新=" + collapseSummaryLog(), LogBook.Outcome.OK, "已保存")
+    }
+
+    /** 实际生效的收起等待毫秒数：选了固定值就用它，否则系统默认 */
+    fun collapseDelayMs(): Long {
+        val sec = if (ballCollapseSec <= 0) DEFAULT_COLLAPSE_SEC else ballCollapseSec
+        return sec * 1000L
+    }
+
+    fun collapseSummaryLog(): String =
+        "开关=" + yn(ballAutoCollapse) + " 等待=" + ballCollapseSummary()
+
+    fun collapseSummary(): String = if (ballCollapseSec <= 0) {
+        com.neurotracee.autoswipe.ui.tr(
+            "系统默认（${DEFAULT_COLLAPSE_SEC} 秒）",
+            "System default (${DEFAULT_COLLAPSE_SEC}s)"
+        )
+    } else {
+        com.neurotracee.autoswipe.ui.tr("${ballCollapseSec} 秒", "${ballCollapseSec}s")
+    }
+
+    private fun ballCollapseSummary(): String =
+        if (ballCollapseSec <= 0) "系统默认 ${DEFAULT_COLLAPSE_SEC}s" else "${ballCollapseSec}s"
+
+    /** 系统默认的收起等待：8 秒。短到不挡视频，长到来得及再点一下 */
+    const val DEFAULT_COLLAPSE_SEC = 8
+    const val MIN_COLLAPSE_SEC = 3
+    const val MAX_COLLAPSE_SEC = 120
 
     /** 一次写全节奏设置：超出范围的秒数在这里统一夹住，界面不用各自校验一遍 */
     fun updateGap(mode: String, minSec: Int, maxSec: Int, fixedSec: Int) {

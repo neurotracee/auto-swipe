@@ -17,6 +17,9 @@ import android.view.View
  *   · 暂停 / 待开始 → 白色右三角（▶，意思是「点我开始」）
  *   · 正在自动滑屏器 → 两道白色竖杠（⏸，意思是「点我停下」）
  *
+ * frac 1 = 大球，0 = 小圆点：缩小时图标整体淡出，最后只留一点白芯，
+ * 免得 32dp 里塞一个糊成一团的三角形。整颗球不做任何挤压变形，缩就是变小。
+ *
  * 配色只表达状态，不闪、不呼吸、不弹广告，尽量不打扰正在看的视频。
  */
 class BallView(ctx: Context) : View(ctx) {
@@ -28,6 +31,7 @@ class BallView(ctx: Context) : View(ctx) {
     }
     private var running = false
     private var pressed = false
+    private var frac = 1f
 
     fun setRunning(v: Boolean) {
         if (running == v) return
@@ -41,13 +45,20 @@ class BallView(ctx: Context) : View(ctx) {
         invalidate()
     }
 
+    fun setShape(f: Float) {
+        val c = f.coerceIn(0f, 1f)
+        if (frac == c) return
+        frac = c
+        invalidate()
+    }
+
     override fun onDraw(canvas: Canvas) {
         val d = resources.displayMetrics.density
         val cx = width / 2f
         val cy = height / 2f
         // 按下时整体缩一点点，给一点触感反馈
-        val scale = if (pressed) 0.94f else 1f
-        val r = (minOf(width, height) / 2f - 2f * d) * scale
+        val pressScale = if (pressed) 0.94f else 1f
+        val r = (minOf(width, height) / 2f - 1.5f * d) * pressScale
 
         // ---- 圆底：运行中偏蓝紫，暂停偏石板灰 ----
         val colors = if (running) {
@@ -69,33 +80,44 @@ class BallView(ctx: Context) : View(ctx) {
         paint.color = 0x33FFFFFF
         canvas.drawCircle(cx, cy, r - 0.7f * d, paint)
 
-        // ---- 图标 ----
-        icon.style = Paint.Style.FILL
-        icon.color = Color.WHITE
-        if (running) {
-            val barW = 0.15f * r
-            val barH = 0.62f * r
-            val gap = 0.10f * r
-            val left = cx - gap / 2f - barW
-            val top = cy - barH / 2f
-            val rad = 0.06f * r
-            canvas.drawRoundRect(RectF(left, top, left + barW, top + barH), rad, rad, icon)
-            canvas.drawRoundRect(
-                RectF(cx + gap / 2f, top, cx + gap / 2f + barW, top + barH),
-                rad, rad, icon
-            )
-        } else {
-            // 右三角，水平方向做了一点视觉居中（三角形重心偏左）
-            val triW = 0.46f * r
-            val triH = 0.60f * r
-            val left = cx - triW / 2f + 0.06f * r
-            val path = Path().apply {
-                moveTo(left, cy - triH / 2f)
-                lineTo(left, cy + triH / 2f)
-                lineTo(left + triW, cy)
-                close()
+        // ---- 图标：越小越淡，缩到点的时候只剩一个白芯 ----
+        val iconAlpha = ((frac - 0.55f) / 0.45f).coerceIn(0f, 1f)
+        if (iconAlpha > 0.02f) {
+            icon.style = Paint.Style.FILL
+            icon.color = Color.WHITE
+            icon.alpha = (iconAlpha * 255).toInt()
+            val k = 0.55f + 0.45f * iconAlpha
+            if (running) {
+                val barW = 0.15f * r * k
+                val barH = 0.62f * r * k
+                val gap = 0.10f * r * k
+                val left = cx - gap / 2f - barW
+                val top = cy - barH / 2f
+                val rad = 0.06f * r
+                canvas.drawRoundRect(RectF(left, top, left + barW, top + barH), rad, rad, icon)
+                canvas.drawRoundRect(
+                    RectF(cx + gap / 2f, top, cx + gap / 2f + barW, top + barH),
+                    rad, rad, icon
+                )
+            } else {
+                // 右三角，水平方向做了一点视觉居中（三角形重心偏左）
+                val triW = 0.46f * r * k
+                val triH = 0.60f * r * k
+                val left = cx - triW / 2f + 0.06f * r
+                val path = Path().apply {
+                    moveTo(left, cy - triH / 2f)
+                    lineTo(left, cy + triH / 2f)
+                    lineTo(left + triW, cy)
+                    close()
+                }
+                canvas.drawPath(path, icon)
             }
-            canvas.drawPath(path, icon)
+        } else {
+            // 小圆点状态：中间留一颗白芯，比纯色块更容易被看见
+            icon.style = Paint.Style.FILL
+            icon.color = Color.WHITE
+            icon.alpha = 210
+            canvas.drawCircle(cx, cy, r * 0.30f, icon)
         }
     }
 }

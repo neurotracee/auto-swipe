@@ -96,6 +96,16 @@ class BallService : Service() {
         ball?.setRunning(v)
     }
 
+    /** 设置里改了「自动收回」开关或秒数：照着新值重新排一次收起计时 */
+    fun refreshAutoCollapse() {
+        ball?.refreshAutoCollapse()
+    }
+
+    /** 立刻缩成小点（设置里点「现在就试一次」用不到，留给以后） */
+    fun collapseNow() {
+        ball?.collapse()
+    }
+
     /** 点球：无障碍在就切换播放/暂停；不在就明确告诉用户缺哪一步 */
     private fun onBallTap() {
         val svc = SwipeAccessibilityService.instance
