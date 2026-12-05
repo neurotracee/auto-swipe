@@ -157,6 +157,26 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
 .shotcard.feature img{border-bottom:0;display:block}
 .shotcard.tall img{max-height:520px;object-fit:cover;object-position:top}
 
+/* 真实截图陈列：一屏一张、自带前置标题，不加白底卡片、不拼图 */
+.shotrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;
+  gap:clamp(22px,3.2vw,46px);margin-top:6px}
+.shot{flex:0 1 auto;min-width:0;max-width:100%;margin:0;display:flex;flex-direction:column;
+  align-items:center;gap:15px}
+.shot .cap{text-align:center;max-width:23ch}
+.shot .cap h3{margin:0 0 7px;font-size:clamp(18px,1.7vw,23px);font-weight:800;letter-spacing:-.025em;color:var(--ink)}
+.shot .cap p{margin:0;font-size:13.5px;line-height:1.62;color:var(--ink3)}
+.shot img{height:clamp(360px,56vh,540px);width:auto;max-width:100%;display:block;
+  border-radius:26px;border:1px solid rgba(20,32,58,.12);
+  box-shadow:0 30px 56px -38px rgba(16,26,46,.55)}
+/* 轨迹录制：截图与要点左右并排，键盘/笔记本比例下不用滚动也能看全 */
+.pathrow{display:grid;grid-template-columns:minmax(0,296px) minmax(0,1fr);
+  gap:clamp(26px,3.6vw,48px);align-items:start;margin-top:6px}
+.pathshot{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.pathshot img{height:clamp(360px,54vh,510px);width:auto;max-width:100%;display:block;
+  border-radius:26px;border:1px solid rgba(20,32,58,.12);box-shadow:0 30px 56px -38px rgba(16,26,46,.55)}
+.pathshot figcaption{font-size:13px;line-height:1.6;color:var(--ink3);text-align:center;max-width:25ch}
+.pathshot figcaption b{color:var(--ink);font-weight:700}
+
 /* pace demo */
 .pace{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;margin-top:8px;
   display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:start}
@@ -508,6 +528,14 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
   .steps{grid-template-columns:1fr 1fr;gap:12px}
   .oss{grid-template-columns:1fr 1fr;gap:12px}
   .shots.two,.shots.side,.bounds,.priv-cards,.mgrid,.dl-in,.support,.foot-in{grid-template-columns:1fr}
+  .pathrow{grid-template-columns:1fr;gap:22px}
+  .pathshot img{height:min(56vh,480px)}
+  .shot img{height:min(58vh,470px);border-radius:clamp(18px,3vw,24px)}
+  .pathshot img{border-radius:clamp(18px,3vw,24px)}
+  .shot{gap:12px}
+  .shot .cap h3{font-size:clamp(17px,3vw,32px)}
+  .shot .cap p{font-size:clamp(12.5px,2.3vw,26px)}
+  .pathshot figcaption{font-size:clamp(12.5px,2.3vw,26px)}
   .pace{grid-template-columns:1fr;gap:18px;padding:20px 18px}
   .readout{position:static}
   .gesture{grid-template-columns:1fr;gap:14px}
@@ -591,10 +619,12 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
 .poster-copy .meta span+span::before{color:#b9bcd6}
 .poster-art{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;
   gap:clamp(8px,1.5vw,20px);padding:4px 0 8px;min-width:0}
-/* 两台手机：等宽、等高、不倾斜、底边对齐 */
-.poster-art .ph{height:auto;width:auto;max-width:100%;filter:drop-shadow(0 24px 38px rgba(22,23,64,.28))}
+/* 两台手机：直接用真机截图，靠圆角与描边表现屏幕，不再套装饰外壳 */
+.poster-art .ph{height:auto;width:47%;max-width:100%;border-radius:22px;
+  border:1px solid rgba(22,23,64,.16);
+  box-shadow:0 30px 52px -30px rgba(22,23,64,.5),inset 0 0 0 1px rgba(255,255,255,.6)}
 .poster-art .ph-a,
-.poster-art .ph-b{width:47%;flex:0 0 auto}
+.poster-art .ph-b{flex:0 0 auto}
 .poster-stamp{position:static;display:inline-flex;align-items:center;gap:9px;margin-top:16px;
   background:#15172b;color:#f5f6fc;border:1px solid #33365a;border-radius:10px;padding:8px 12px;
   box-shadow:3px 3px 0 rgba(124,58,237,.85)}
