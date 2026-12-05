@@ -619,12 +619,10 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
 .poster-copy .meta span+span::before{color:#b9bcd6}
 .poster-art{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;
   gap:clamp(8px,1.5vw,20px);padding:4px 0 8px;min-width:0}
-/* 两台手机：直接用真机截图，靠圆角与描边表现屏幕，不再套装饰外壳 */
-.poster-art .ph{height:auto;width:47%;max-width:100%;border-radius:22px;
-  border:1px solid rgba(22,23,64,.16);
-  box-shadow:0 30px 52px -30px rgba(22,23,64,.5),inset 0 0 0 1px rgba(255,255,255,.6)}
+/* 两台手机：等宽、等高、不倾斜、底边对齐；外壳已在图片里 */
+.poster-art .ph{height:auto;width:auto;max-width:100%;filter:drop-shadow(0 24px 38px rgba(22,23,64,.28))}
 .poster-art .ph-a,
-.poster-art .ph-b{flex:0 0 auto}
+.poster-art .ph-b{width:47%;flex:0 0 auto}
 .poster-stamp{position:static;display:inline-flex;align-items:center;gap:9px;margin-top:16px;
   background:#15172b;color:#f5f6fc;border:1px solid #33365a;border-radius:10px;padding:8px 12px;
   box-shadow:3px 3px 0 rgba(124,58,237,.85)}
