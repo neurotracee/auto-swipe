@@ -20,7 +20,9 @@ GH_REPO = "neurotracee/auto-swipe"
 GITEE_REPO = "bio234/auto-swipe"
 GITEE_TOKEN = "042484ad19ac2aa2cf511a95cc178c1b"
 GH_README = "https://github.com/neurotracee/auto-swipe/blob/main/README.md"
+IMG_GH = "https://raw.githubusercontent.com/neurotracee/auto-swipe/main/docs/img"
 GITEE_README = "https://gitee.com/bio234/auto-swipe/blob/main/README.md"
+IMG_GITEE = "https://gitee.com/bio234/auto-swipe/raw/main/docs/img"
 
 ctx = ssl.create_default_context()
 ctx.check_hostname = False
@@ -123,7 +125,7 @@ def main():
     # ---- GitHub ----
     tok = gh_token()
     hdr = {"Authorization": f"token {tok}"}
-    body = tpl.replace("{{README}}", GH_README)
+    body = tpl.replace("{{README}}", GH_README).replace("{{IMG}}", IMG_GH)
     rels = req(f"https://api.github.com/repos/{GH_REPO}/releases?per_page=100", headers=hdr)
     rel = next((r for r in rels if r["tag_name"] == tag), None)
     if rel:
@@ -139,7 +141,7 @@ def main():
     gh_upload(rel["id"], apk, tok)
 
     # ---- Gitee ----
-    gbody = tpl.replace("{{README}}", GITEE_README)
+    gbody = tpl.replace("{{README}}", GITEE_README).replace("{{IMG}}", IMG_GITEE)
     grels = req(f"https://gitee.com/api/v5/repos/{GITEE_REPO}/releases"
                 f"?access_token={GITEE_TOKEN}&per_page=100&sort=created_at&direction=desc")
     grel = next((r for r in grels if r["tag_name"] == tag), None)

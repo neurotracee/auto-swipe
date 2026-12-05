@@ -17,7 +17,9 @@ GH_REPO = "neurotracee/auto-swipe"
 GITEE_REPO = "bio234/auto-swipe"
 GITEE_TOKEN = "042484ad19ac2aa2cf511a95cc178c1b"
 GH_README = "https://github.com/neurotracee/auto-swipe/blob/main/README.md"
+IMG_GH = "https://raw.githubusercontent.com/neurotracee/auto-swipe/main/docs/img"
 GITEE_README = "https://gitee.com/bio234/auto-swipe/blob/main/README.md"
+IMG_GITEE = "https://gitee.com/bio234/auto-swipe/raw/main/docs/img"
 
 ctx = ssl.create_default_context()
 ctx.check_hostname = False
@@ -92,8 +94,8 @@ def main():
         with io.open(path, encoding="utf-8") as f:
             body = f.read().strip() + "\n"
         print(f"== {ver} ({len(body)} 字符)")
-        patch_github(ver, body.replace("{{README}}", GH_README))
-        patch_gitee(ver, body.replace("{{README}}", GITEE_README), f"AutoSwipe {ver}")
+        patch_github(ver, body.replace("{{README}}", GH_README).replace("{{IMG}}", IMG_GH))
+        patch_gitee(ver, body.replace("{{README}}", GITEE_README).replace("{{IMG}}", IMG_GITEE), f"AutoSwipe {ver}")
     return 0
 
 
