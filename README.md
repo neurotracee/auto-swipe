@@ -67,7 +67,7 @@
   <img src="docs/img/ball-collapse.gif" width="54%" alt="开始滑屏后悬浮球原地缩成小圆点，点一下原地长回大球">
 </p>
 
-<p align="center"><sub>跑起来静置几秒，小球原地缩成小圆点；点一下原地长回来。<br>这是按应用真实参数画的示意动画（大球 58dp → 小点 32dp、220 毫秒减速曲线、锚点固定在原中心），<br>只为看清「不位移、不晃动、不回弹」这件事，界面内容为示意画面，不是真机截图。</sub></p>
+<p align="center"><sub>点一下开始：球心散开一圈水波、图标由 ▶ 转 ⏸，随后球在原地缩成小圆点；点一下再原地长回来。<br>这是按应用真实参数画的示意动画（大球 58dp → 小点 32dp、220 毫秒减速曲线、锚点固定在原中心），<br>只为看清「不位移、不晃动、不回弹」，不是真机截图。</sub></p>
 
 <br>
 <h3 align="center">底部四个菜单：首页 / 滑动 / 轨迹 / 设置</h3>
@@ -525,10 +525,10 @@ were not altered.</sub></p>
   <img src="docs/img/ball-collapse.gif" width="54%" alt="After swiping starts, the ball shrinks in place into a small dot and grows back on a tap">
 </p>
 
-<p align="center"><sub>A few seconds into a run, the ball shrinks in place into a small dot; one tap grows it
-back where it was. This is a diagram drawn from the app's real parameters (58dp ball → 32dp dot, a 220 ms
-deceleration curve, anchored at the original centre) so that “no drift, no wobble, no bounce” is easy to see.
-The screen content is illustrative, not a device capture.</sub></p>
+<p align="center"><sub>Tap to start: a ripple spreads from the ball, the icon turns from ▶ to ⏸, and the ball shrinks in
+place into a small dot; tap again to grow it back where it was. This is a diagram drawn from the app's real
+parameters (58dp ball → 32dp dot, a 220 ms deceleration curve, anchored at the original centre) so that
+“no drift, no wobble, no bounce” is easy to see. Not a device capture.</sub></p>
 
 <br>
 <h3 align="center">Four bottom tabs: Home / Swipe / Path / Settings</h3>

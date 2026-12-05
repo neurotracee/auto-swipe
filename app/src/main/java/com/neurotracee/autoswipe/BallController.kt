@@ -51,6 +51,7 @@ class BallController(
     private var frac = 1f
     private var anim: ValueAnimator? = null
     private var running = false
+    private var ripple: RippleView? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private val collapseTask = Runnable { if (running) collapse() }
@@ -93,19 +94,54 @@ class BallController(
     fun hide() {
         cancelAutoCollapse()
         anim?.cancel()
+        ripple?.let {
+            it.stop()
+            runCatching { wm.removeView(it) }
+            ripple = null
+        }
         if (params == null) return
         runCatching { wm.removeView(view) }
         params = null
     }
 
     fun setRunning(v: Boolean) {
+        val was = running
         running = v
         view.setRunning(v)
+        // 从「没跑」切到「跑起来」的这一刻，从球心散一圈水波，和演示动画一致
+        if (v && !was) showRipple()
         if (v) scheduleAutoCollapse() else {
             cancelAutoCollapse()
             // 停下来就把球弹回大球，用户一眼能看到「已停」
             if (collapsed) expand()
         }
+    }
+
+    /** 在球心位置叠一个小窗口画水波纹，动画结束自动摘除，不挡触摸 */
+    private fun showRipple() {
+        val p = params ?: return
+        val cx = p.x + p.width / 2
+        val cy = p.y + p.height / 2
+        val size = (120 * density).toInt()
+        val lp = WindowManager.LayoutParams(
+            size, size,
+            overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = cx - size / 2
+            y = cy - size / 2
+        }
+        val rv = RippleView(ctx).also { ripple = it }
+        rv.onFinished = {
+            rv.stop()
+            if (ripple === rv) ripple = null
+            runCatching { wm.removeView(rv) }
+        }
+        if (runCatching { wm.addView(rv, lp) }.isSuccess) rv.start() else ripple = null
     }
 
     /** 设置里改了开关或秒数，下一次调度就按新值走 */
