@@ -63,11 +63,6 @@
 
 <p align="center"><sub>截图取自 OPPO Find X6 Pro（Android 16，1440×3168），系统字号调大过一档，因此一屏能装的内容比默认字号少；<br>不同机型、字号与深色模式下换行位置可能略有差别，具体以应用在你的手机上实际显示为准。外壳是后期套的装饰性边框，屏幕内的像素未做改动。</sub></p>
 
-<p align="center">
-  <img src="docs/img/ball-collapse.gif" width="54%" alt="开始滑屏后悬浮球原地缩成小圆点，点一下原地长回大球">
-</p>
-
-<p align="center"><sub>点一下开始：球心散开一圈水波、图标由 ▶ 转 ⏸，随后球在原地缩成小圆点；点一下再原地长回来。<br>这是按应用真实参数画的示意动画（大球 58dp → 小点 32dp、220 毫秒减速曲线、锚点固定在原中心），<br>只为看清「不位移、不晃动、不回弹」，不是真机截图。</sub></p>
 
 <br>
 <h3 align="center">底部四个菜单：首页 / 滑动 / 轨迹 / 设置</h3>
@@ -219,6 +214,12 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
   上一次的间隔是真实取值，不是显示一个固定区间的字样糊弄人。
 - **兼容边界**：部分应用对无障碍手势有限制（尤其带安全键盘、支付页面、部分游戏和部分短视频极速版），
   滑不动是目标应用的限制，不是本应用故障。遇到这类界面建议直接手动。
+
+<p align="center">
+  <img src="docs/img/ball-collapse.png" width="31%" alt="点一下开始后，悬浮球原地缩成小圆点，再点一下原地长回大球">
+</p>
+
+<p align="center"><sub>小球的样子：点一下开始，球心散开一圈水波、▶ 变 ⏸，随后在原地缩成小圆点；点一下原地长回来。<br>按应用真实参数绘制的示意动画（58dp → 32dp、220 毫秒减速曲线、锚点固定在原中心），透明底、非真机截图。</sub></p>
 
 <p align="center">
   <img src="docs/img/gesture-loop.gif" width="200" alt="一次上滑的 S 形轨迹示意动画">
@@ -521,15 +522,6 @@ differ slightly on other devices, font sizes and dark mode; what the app actuall
 is the reference. The phone body is a decorative frame added afterwards; the pixels inside the screen
 were not altered.</sub></p>
 
-<p align="center">
-  <img src="docs/img/ball-collapse.gif" width="54%" alt="After swiping starts, the ball shrinks in place into a small dot and grows back on a tap">
-</p>
-
-<p align="center"><sub>Tap to start: a ripple spreads from the ball, the icon turns from ▶ to ⏸, and the ball shrinks in
-place into a small dot; tap again to grow it back where it was. This is a diagram drawn from the app's real
-parameters (58dp ball → 32dp dot, a 220 ms deceleration curve, anchored at the original centre) so that
-“no drift, no wobble, no bounce” is easy to see. Not a device capture.</sub></p>
-
 <br>
 <h3 align="center">Four bottom tabs: Home / Swipe / Path / Settings</h3>
 <p align="center">Icon over label, the selected tab turns blue, the content area switches with it.</p>
@@ -670,6 +662,14 @@ No storage, location, camera, microphone, contacts or installed-apps permissions
   (configurable) / turn the accessibility switch off (loop and ball are both torn down).
 - **Compatibility:** some apps restrict accessibility gestures (secure keyboards, payment pages,
   some games and "lite" builds). If a screen will not move, that is the target app's limitation.
+
+<p align="center">
+  <img src="docs/img/ball-collapse.png" width="31%" alt="Tap to start, the ball shrinks in place into a small dot, tap again to grow it back">
+</p>
+
+<p align="center"><sub>The ball, up close: tap to start, a ripple spreads from it, ▶ turns into ⏸, and it shrinks in place
+into a small dot; tap again and it grows back where it was. Drawn from the app's real parameters
+(58dp → 32dp, 220 ms deceleration curve, anchored at the original centre). Transparent, not a device capture.</sub></p>
 
 <p align="center">
   <img src="docs/img/gesture-loop.gif" width="200" alt="Illustration of one upward swipe with a slight S-curve">
