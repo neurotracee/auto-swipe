@@ -36,8 +36,10 @@ def gradle_version():
 
 
 def code_of(v):
+    """四段版本 → versionCode。第四段是构建号，直接加在末尾（1000 起）。
+    公式与 app/build.gradle.kts 保持一致：(主*1000000+次*10000+修订*100)*1000+第四段。"""
     a, b, c, d = [int(x) for x in v.split(".")]
-    return a * 1000000 + b * 10000 + c * 100 + d
+    return (a * 1000000 + b * 10000 + c * 100) * 1000 + d
 
 
 def aapt2():

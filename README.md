@@ -63,6 +63,12 @@
 
 <p align="center"><sub>截图取自 OPPO Find X6 Pro（Android 16，1440×3168），系统字号调大过一档，因此一屏能装的内容比默认字号少；<br>不同机型、字号与深色模式下换行位置可能略有差别，具体以应用在你的手机上实际显示为准。外壳是后期套的装饰性边框，屏幕内的像素未做改动。</sub></p>
 
+<p align="center">
+  <img src="docs/img/ball-collapse.gif" width="54%" alt="开始滑屏后悬浮球原地缩成小圆点，点一下原地长回大球">
+</p>
+
+<p align="center"><sub>跑起来静置几秒，小球原地缩成小圆点；点一下原地长回来。<br>这是按应用真实参数画的示意动画（大球 58dp → 小点 32dp、220 毫秒减速曲线、锚点固定在原中心），<br>只为看清「不位移、不晃动、不回弹」这件事，界面内容为示意画面，不是真机截图。</sub></p>
+
 <br>
 <h3 align="center">底部四个菜单：首页 / 滑动 / 轨迹 / 设置</h3>
 <p align="center">图标配文字，选中项整块变蓝，内容区随 tab 切换。</p>
@@ -501,7 +507,8 @@ simulate taps, and uploads nothing.
 - **Set the pace** — the gap between swipes in seconds / minutes / hours, random range or fixed, 1 s to 1 day.
 - **Limits** — run duration and swipe count stop on their own, checked before each swipe.
 - **Record your own swipe** — tap Start and a near-full-screen board opens; draw at your normal distance and speed, lift to save, and playback follows that tempo.
-- **Stop anywhere** — floating ball, notification or the home button; hiding the ball also stops a running loop.
+- **Gets out of the way** — a few seconds after swiping starts, the ball shrinks in place into a small dot; one tap grows it back, so it neither covers the screen nor gets lost.
+- **Stop anywhere** — floating ball, Quick Settings tile, volume key, screen off or the home button; hiding the ball also stops a running loop.
 - **Fully offline** — no network, no uploads, no screen reading, no taps: just one swipe gesture.
 
 ### Screenshots
@@ -513,6 +520,15 @@ raised one step, so a little less content fits per screen than at the default si
 differ slightly on other devices, font sizes and dark mode; what the app actually shows on your phone
 is the reference. The phone body is a decorative frame added afterwards; the pixels inside the screen
 were not altered.</sub></p>
+
+<p align="center">
+  <img src="docs/img/ball-collapse.gif" width="54%" alt="After swiping starts, the ball shrinks in place into a small dot and grows back on a tap">
+</p>
+
+<p align="center"><sub>A few seconds into a run, the ball shrinks in place into a small dot; one tap grows it
+back where it was. This is a diagram drawn from the app's real parameters (58dp ball → 32dp dot, a 220 ms
+deceleration curve, anchored at the original centre) so that “no drift, no wobble, no bounce” is easy to see.
+The screen content is illustrative, not a device capture.</sub></p>
 
 <br>
 <h3 align="center">Four bottom tabs: Home / Swipe / Path / Settings</h3>
@@ -646,8 +662,12 @@ No storage, location, camera, microphone, contacts or installed-apps permissions
   so it appears even before accessibility is enabled. 58 dp, pure Canvas drawing, ▶ / ❚❚ states,
   draggable, position remembered. Tapping it without accessibility shows "one more step" and
   opens the accessibility settings.
-- **Stopping:** tap the ball again / pause in the app / screen off (configurable) / turn the
-  accessibility switch off (loop and ball are both torn down).
+- **Shrinks while running:** a few seconds after swiping starts the ball animates down to a 32 dp dot,
+  anchored at its own centre (the window is resized frame by frame, so it does not drift, wobble or
+  bounce). One tap grows it back in place and only restores the ball — it never toggles the loop by
+  accident. Stopping the loop restores the big ball automatically.
+- **Stopping:** tap the ball again / Quick Settings tile / volume key / pause in the app / screen off
+  (configurable) / turn the accessibility switch off (loop and ball are both torn down).
 - **Compatibility:** some apps restrict accessibility gestures (secure keyboards, payment pages,
   some games and "lite" builds). If a screen will not move, that is the target app's limitation.
 
@@ -670,7 +690,7 @@ switches with the tab:
 | **Home** | Status card, start / pause, show or hide the floating ball, accessibility and overlay rows, footer |
 | **Swipe** | Direction (four choices, “Up” marked recommended), pace (random range or fixed, seconds / minutes / hours), run duration (minutes / hours + presets), swipe count (20 / 50 / 100 / 200), the human-like note |
 | **Path** | Three steps: pick a direction → floating demo window (matches that direction, replayable) → dedicated recording screen (live trail, N/5 saved, prev / next / re-record / undo / redo, “Add random jitter” and “Use recorded paths” toggles) |
-| **Settings** | Language, appearance, floating ball, pause on screen off, pace entry, update mode and source, version, about, logs |
+| **Settings** | Language, appearance, floating ball (incl. shrink-while-running delay), volume-key stop, stop on screen off, pace entry, update mode and source, version, about, logs |
 
 Direction, duration and count save the moment you tap a chip or flip a switch, and the next swipe uses
 the new value.
@@ -687,7 +707,7 @@ the new value.
 
 - Dwell per page — the gap between swipes, typed in seconds / minutes / hours, random range or fixed, 1 s to 1 day.
 - Limits — a run duration (minutes / hours) and a maximum swipe count; whichever hits first stops the loop with a toast, and the count is checked before each swipe so 100 means exactly 100. Either can be switched off.
-- One tap on the floating ball starts or stops; the notification and the home button stop it too, and hiding the ball also stops a running loop.
+- One tap on the floating ball starts or stops; the Quick Settings tile, the volume key and the home button stop it too, and hiding the ball also stops a running loop.
 
 **Record your own swipe**
 
@@ -713,7 +733,10 @@ them are stored locally in `SharedPreferences`.
 | **Language** | 中文 / English. Switching re-renders the home screen, settings, About page, update dialogs and toasts — no restart. Defaults to the system language once, then remembers your choice |
 | **Appearance** | System / Light / Dark, with status- and navigation-bar icons flipping accordingly |
 | **Floating ball** | Show / hide. Hiding also stops a running loop, so it never keeps swiping behind your back |
-| **Pause when the screen turns off** | On by default; turn it off to keep swiping with the screen off (costs battery) |
+| **Floating ball → Shrink while running** | On by default. Choose Default (8 s) / 5 s / 10 s / 30 s; the ball shrinks in place into a dot and grows back on a tap. Turn it off to keep the full-size ball |
+| **Stopping → Volume key** | On by default. Press volume up or down while swiping to stop; idle, the keys work normally |
+| **Stopping → When the screen turns off** | On by default; turn it off to keep swiping with the screen off (costs battery) |
+| **Quick Settings tile** | Tap to start or stop from the panel; the icon follows the running state, and without accessibility it shows a notice and opens the app |
 | **Swipe pace** | Random range (your own min / max, drawn again each time) or a fixed interval, 1–86400 s (up to 1 day); asked once on first launch, editable here afterwards |
 | **Update check** | Auto (on launch) / Manual — the updater reads this preference directly |
 | **Update source** | Gitee (mainland China) / GitHub (elsewhere), single choice with a blue highlight; if the chosen source fails, the other is tried and the dialog says so |
