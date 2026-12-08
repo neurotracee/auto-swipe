@@ -616,10 +616,10 @@ private fun AboutPage() {
             Spacer(Modifier.height(9.dp))
             CardHint(
                 tr(
-                    "无障碍服务：只用来画一条向上的滑动路径，不读屏幕、不点按钮。\n" +
+                    "无障碍服务：只用来画一条向上的滑动路径，不读屏幕、不点按钮。开启方式有三条：系统设置里手动开、手机装 Shizuku 一键开、电脑 ADB 开，三条写的是同一个系统开关。\n" +
                         "悬浮窗：只为把小球画在别的应用上面，不截屏、不录屏。\n" +
                         "网络：只在检查更新时读公开版本号；安装包只从 Gitee / GitHub 的官方发布地址下载。",
-                    "Accessibility: only draws an upward swipe path; it never reads the screen or taps buttons.\n" +
+                    "Accessibility: only draws an upward swipe path; it never reads the screen or taps buttons. Three ways to turn it on — manually in Settings, one tap with Shizuku, or ADB from a computer; all three flip the same system switch.\n" +
                         "Overlay: only draws the ball above other apps; no screenshots, no screen recording.\n" +
                         "Network: reads a public version number during update checks only; downloads come only from " +
                         "official Gitee / GitHub release URLs."

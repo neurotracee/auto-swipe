@@ -89,6 +89,8 @@ private fun AppRoot() {
     var showSettings by remember { mutableStateOf(false) }
     var showUpdate by remember { mutableStateOf(false) }
     var showLogs by remember { mutableStateOf(false) }
+    // 「开启无障碍」三通道面板：手动 / Shizuku / ADB
+    var showPerm by remember { mutableStateOf(false) }
     // 首次启动的节奏引导：装完第一次打开时问一遍，选过就再也不弹
     var showGap by remember { mutableStateOf(!AppPrefs.gapChosen) }
     var gapFirstRun by remember { mutableStateOf(!AppPrefs.gapChosen) }
@@ -298,7 +300,7 @@ private fun AppRoot() {
                 Tab.Home -> HomeScreen(
                 accessibilityOn = accessibilityOn,
                 overlayOn = overlayOn,
-                onOpenAccessibility = { openAccessibility() },
+                onOpenAccessibility = { showPerm = true },
                 onOpenOverlay = { openOverlay() },
                 onToggleBall = { toggleBall() },
                 onStart = { startAuto() },
@@ -365,6 +367,25 @@ private fun AppRoot() {
                 showSettings = false
                 showGap = true
             }
+        )
+    }
+
+    if (showPerm) {
+        com.neurotracee.autoswipe.ui.PermSheet(
+            accessibilityOn = accessibilityOn,
+            onClose = { showPerm = false },
+            onOpenSystemSettings = { openAccessibility() },
+            onAskRefresh = {
+                // 三条通道写完后都回到这里：只重读系统设置，不碰别的东西
+                val before = accessibilityOn
+                accessibilityOn = SwipeAccessibilityService.isEnabled(ctx)
+                AppState.serviceEnabled = accessibilityOn
+                if (!before && accessibilityOn) {
+                    LogBook.ev("权限", "无障碍已通过外部通道开启", "来源=面板刷新",
+                        LogBook.Outcome.OK, "读到系统开关已打开")
+                }
+            },
+            onToast = { toast(it) }
         )
     }
 
