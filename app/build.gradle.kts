@@ -18,7 +18,7 @@ val keystoreProps = Properties().apply {
 // 第四段从 1000 起递增，所以 1.1.8.1000 < 1.1.8.1032 < 1.1.9.1000，单调不会判降级。
 // 例：1.1.8.1032 → 1010801032。1.x / 2.0 都稳在 Android 上限 2100000000 以内，
 // 真到 2.1 再换一次映射（那时 2.1 已经离得很远）。
-val appVersionName = "1.1.8.1032"
+val appVersionName = "1.1.8.1033"
 val appVersionCode = appVersionName
     .split(".")
     .map { it.trim().toInt() }
