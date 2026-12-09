@@ -3,11 +3,16 @@
 不画背景、不画机身、不加投影，放哪儿都不会出现一块黑底：
   · 大球 58dp、小点 32dp，锚点钉在原中心（不位移）
   · 收起 220ms、展开 200ms，只用减速曲线（不过冲、不挤压）
-  · 起手先显示暂停态的 ▶，一点即切到运行态的 ⏸（颜色与图标交叉淡入），
-    同时从球心散一圈水波，再缩成小点——和 APP 里的表现一致
 
-输出：docs/img/ball-collapse.gif（README 与 Release 共用）
-GIF 只有 1 位透明，边缘用硬遮罩避免半透明像素在浅色底上出现灰边。
+顺序必须和 APP 一模一样，一步都不能颠倒：
+  1. 待机：大球 + 灰色 ▶（「开始」）
+  2. 点它：水波散开，图标切成蓝色 ⏸（「暂停/继续应用内」），颜色由灰转蓝
+  3. 保持运行态 0.7s 后才开始缩——**缩小一定发生在 ⏸ 出现之后**，
+     早一帧都会看成「先缩小、再冒出暂停键」
+  4. 原地缩成小点，点小点再长回大球（仍是运行态 ⏸）
+  5. 最后点一次才停：颜色回到灰、图标回到 ▶，接着循环
+
+输出：docs/img/ball-collapse.png（README 与 Release 共用）
 """
 import os
 
@@ -25,15 +30,14 @@ R_BIG = 72.0           # 58dp
 R_DOT = 39.4           # 32dp
 R_RIPPLE = 168.0
 
-T_START = 0.30
+T_TAP1 = 0.80          # 待机态停留够久，看得清「▶ 开始」
 D_COLOR = 0.14
-T_SHRINK = 0.34
+T_SHRINK = 1.60        # 必须晚于 T_TAP1 + D_COLOR：先变 ⏸，再缩
 D_SHRINK = 0.22
-T_DOT_TAP = 2.10
-T_EXPAND = 2.12
+T_DOT_TAP = 2.75
 D_EXPAND = 0.20
-T_STOP = 3.40
-D_END = 5.00
+T_STOP = 3.85
+D_END = 5.30
 
 C_PAUSE_A = (91, 107, 128)
 C_PAUSE_B = (57, 66, 79)
@@ -88,11 +92,11 @@ def frame_at(t):
     img = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    # ---- 状态：run_t 0 = 暂停，1 = 运行 ----
-    if t < T_START:
+    # ---- 状态：run_t 0 = 待机（▶），1 = 运行（⏸）----
+    if t < T_TAP1:
         run_t = 0.0
-    elif t < T_START + D_COLOR:
-        run_t = (t - T_START) / D_COLOR
+    elif t < T_TAP1 + D_COLOR:
+        run_t = (t - T_TAP1) / D_COLOR
     elif t < T_STOP:
         run_t = 1.0
     elif t < T_STOP + D_COLOR:
@@ -100,7 +104,8 @@ def frame_at(t):
     else:
         run_t = 0.0
 
-    # ---- 半径进度 ----
+    # ---- 半径进度：缩放在 ⏸ 出现之后才开始，展开从点小点那一刻开始 ----
+    T_EXPAND = T_DOT_TAP + 0.02
     if t < T_SHRINK:
         f = 1.0
     elif t < T_SHRINK + D_SHRINK:
@@ -146,7 +151,7 @@ def frame_at(t):
                    (CX + r * 0.30) * S, (CY + r * 0.30) * S], fill=(255, 255, 255, 225))
 
     # ---- 水波 ----
-    for t0 in (T_START, T_DOT_TAP, T_STOP):
+    for t0 in (T_TAP1, T_DOT_TAP, T_STOP):
         rt = (t - t0) / 0.46
         if 0 <= rt <= 1:
             rad = lerp(r, R_RIPPLE, ease_out(rt))

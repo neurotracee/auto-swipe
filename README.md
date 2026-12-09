@@ -126,7 +126,7 @@
 
 本项目**允许商用，也允许二次开发**，且不收取任何费用；但**需要先申请、并获得作者批准**，
 申请方式见 [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md)。
-（作者在每次发布后的短期内会保持高频维护，申请通常在短时间内就有回应。）
+（本项目刚公开发布的这段时间里，还会持续维护、更新，申请和回复通常都比较快。）
 
 但下面**三条是硬要求**，属于 [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md) 中
 依据 AGPL-3.0 第 7 条 (b) 项声明的附加条款，删掉任何一条都不合规：
@@ -218,10 +218,10 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
   滑不动是目标应用的限制，不是本应用故障。遇到这类界面建议直接手动。
 
 <p align="center">
-  <img src="docs/img/ball-collapse.png" width="31%" alt="点一下开始后，悬浮球原地缩成小圆点，再点一下原地长回大球">
+  <img src="docs/img/ball-collapse.png" width="31%" alt="点一下 ▶ 开始，图标变成蓝色 ⏸ 后悬浮球原地缩成小圆点；点小点原地长回，再点一下才停、回到 ▶">
 </p>
 
-<p align="center"><sub>小球的样子：点一下开始，球心散开一圈水波、▶ 变 ⏸，随后在原地缩成小圆点；点一下原地长回来。<br>按应用真实参数绘制的示意动画（58dp → 32dp、220 毫秒减速曲线、锚点固定在原中心），透明底、非真机截图。</sub></p>
+<p align="center"><sub>小球的样子：点一下 ▶ 开始，图标转成蓝色 ⏸、球心散开一圈水波，停一会儿原地缩成小圆点；点小点原地长回来（仍在运行），再点一下才停、变回灰色 ▶。<br>按应用真实参数绘制的示意动画（58dp → 32dp、220 毫秒减速曲线、锚点固定在原中心），透明底、非真机截图。</sub></p>
 
 <p align="center">
   <img src="docs/img/gesture-loop.gif" width="200" alt="一次上滑的 S 形轨迹示意动画">
@@ -461,7 +461,7 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 - **反馈**：[GitHub Issues](https://github.com/neurotracee/auto-swipe/issues) 或 [Gitee Issues](https://gitee.com/bio234/auto-swipe/issues)。两者都会看，Gitee 更快。
 - **Pull Request**：欢迎。请一个 PR 只做一件事，描述里写清楚「改了什么、怎么验证的、影响哪些页面」；改界面请附前后截图。
 - **代码风格**：界面文案中英同步，术语首次出现带中文释义；不引入联网、上传、读屏等新权限。
-- **节奏**：个人业余时间维护；每次发布后的短期内会高频维护、尽快回应，随项目成熟频率逐步降低；能修的问题会修，不保证时间。
+- **节奏**：个人业余时间维护；本项目刚公开发布的这段时间里，还会持续维护、更新，回复也比较快，随项目成熟频率逐步降低；能修的问题会修，不保证时间。
 - **时间以哪为准**：本仓库所有时间——Release 正文里的发布时间、Issue 与提交记录的时间说明、文档里提到的时间点——一律按**北京时间（UTC+8）**写；版本里显示的是本机时间，不受此影响。
 
 ---
@@ -592,8 +592,8 @@ were not altered.</sub></p>
 ### Attribution — read this before you fork or ship it
 
 Commercial use **is** allowed, with no fee, but **an application and the author's approval are
-required** (see [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md)). The author keeps a fast turnaround in
-the period right after each release.
+required** (see [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md)). While the project is still in the period right after its first public
+release, maintenance, updates and replies stay quick.
 
 Three requirements are **hard**, declared under AGPL-3.0 Section 7(b) in
 [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md):
@@ -668,11 +668,12 @@ No storage, location, camera, microphone, contacts or installed-apps permissions
   some games and "lite" builds). If a screen will not move, that is the target app's limitation.
 
 <p align="center">
-  <img src="docs/img/ball-collapse.png" width="31%" alt="Tap to start, the ball shrinks in place into a small dot, tap again to grow it back">
+  <img src="docs/img/ball-collapse.png" width="31%" alt="Tap ▶ to start; the icon turns into a blue ⏸ and the ball shrinks in place into a dot; tap the dot to grow it back, tap once more to stop and return to ▶">
 </p>
 
-<p align="center"><sub>The ball, up close: tap to start, a ripple spreads from it, ▶ turns into ⏸, and it shrinks in place
-into a small dot; tap again and it grows back where it was. Drawn from the app's real parameters
+<p align="center"><sub>The ball, up close: tap ▶ to start — the icon turns into a blue ⏸ and a ripple spreads out; a moment
+later it shrinks in place into a small dot. Tap the dot and it grows back where it was, still running;
+tap once more to stop and the icon returns to the grey ▶. Drawn from the app's real parameters
 (58dp → 32dp, 220 ms deceleration curve, anchored at the original centre). Transparent, not a device capture.</sub></p>
 
 <p align="center">
@@ -905,8 +906,8 @@ really want to, scan this in WeChat; any amount:
   which screens are affected. UI changes should include before/after screenshots.
 - **Code conventions:** Chinese and English copy stay in sync, terms get a short Chinese gloss on
   first use, and no new network, upload or screen-reading permission is introduced.
-- **Cadence:** spare time; maintenance and replies are fastest in the period right after each
-  release and ease off as the project matures. Fixable issues get fixed, no timeline promised.
+- **Cadence:** spare time; while the project is still in the period right after its first public
+  release it keeps getting maintained and updated, and replies come quickly; the cadence eases off as the project matures. Fixable issues get fixed, no timeline promised.
 - **Which clock:** every time in this repository — the publish time in each release body, time
   references in issues and commits, any time mentioned in the docs — is written in
   **Beijing time (UTC+8)**. Timestamps shown inside the app come from your own device clock.

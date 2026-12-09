@@ -68,7 +68,7 @@ https://gitee.com/bio234/auto-swipe      （国内镜像，两处写任一处或
   必须向这些使用者提供**完整对应源代码**的获取方式；
 - AGPL-3.0 第 6 条：分发 apk 时，必须一并提供可编译出该 apk 的源代码。
 
-想闭源商用？那需要向本项目的作者申请豁免并取得批准（作者在每次发布后的短期内维护频率很高，
+想闭源商用？那需要向本项目的作者申请豁免并取得批准（本项目刚公开发布的这段时间里，维护和更新都比较频繁，
 申请通常很快就有回应）。
 
 ---
@@ -78,7 +78,7 @@ https://gitee.com/bio234/auto-swipe      （国内镜像，两处写任一处或
 **需要做的事：**
 
 - ✅ 对外分发修改版、上架应用商店、或商业使用之前：**需要先发邮件向作者申请，并等作者批准**。
-  作者在每次发布后的短期内会保持高频维护，申请通常很快就有回应。
+  本项目刚公开发布的这段时间里，还会持续维护、更新，申请和回复通常都很快。
 
 **不需要做的事：**
 
@@ -105,7 +105,7 @@ https://gitee.com/bio234/auto-swipe      （国内镜像，两处写任一处或
 
 写这条不是为了找谁的麻烦，就是为了**留个名**。
 
-作者在每次发布后的短期内会保持很高频的维护与回应，之后随项目成熟逐步降低频率；
+本项目刚公开发布的这段时间里，还在持续维护、更新，回应也快；之后随项目成熟逐步降低频率；
 也不会去追着谁打官司——没那个功夫。
 
 所以这条款的实际意义是：
@@ -137,7 +137,7 @@ under **Section 7(b)** of that license:
    **not** licensed (AGPL-3.0 Section 7(e)). Rename your fork.
 5. Commercial use and redistribution of modified versions **are** permitted, with no fee, but
    **require an application to the author and the author's approval**; the author responds quickly
-   in the period right after each release. If you run a modified version as a network
+   in the period right after its first public release. If you run a modified version as a network
    service, AGPL-3.0 Section 13 requires you to offer the complete corresponding
    source code to its users.
 
