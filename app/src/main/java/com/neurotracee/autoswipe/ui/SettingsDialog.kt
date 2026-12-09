@@ -589,9 +589,10 @@ private fun AboutPage() {
             Spacer(Modifier.height(7.dp))
             CardHint(
                 tr(
-                    "允许商用与二次开发，但必须保留上面的署名、在程序里标注原项目地址；改过的版本要注明「非原作者发布」。" +
+                    "允许商用与二次开发，但对外分发或商用前需要先向作者申请并取得批准；同时必须保留上面的署名、在程序里标注原项目地址；改过的版本要注明「非原作者发布」。" +
                         "另附 AGPL-3.0 第 7 条 (b) 项附加条款，详见仓库里的 ADDITIONAL-TERMS.md。",
-                    "Commercial use and forks are allowed, but the credits above must stay, the original project URL " +
+                    "Commercial use and forks are allowed, but redistributing or shipping a build requires " +
+                        "an application to the author and the author's approval. The credits above must stay, the original project URL " +
                         "must be visible in the app, and modified builds must say they are modified. Additional terms " +
                         "under AGPL-3.0 §7(b) are in ADDITIONAL-TERMS.md."
                 )

@@ -118,13 +118,15 @@
 - **来源说明**：检查更新模块（双通道、四段版本号、发布正文解析、应用内下载安装）改编自
   本人另一个项目 [PDF 隐私打码工具](https://github.com/neurotracee/pdf-privacy-masker)，
   同一作者、同一套 AGPL 授权，不是抄来的第三方代码。
-- **维护方式**：个人业余时间维护，代码全部公开，欢迎任何人 fork 自行改进，不必询问。
+- **维护方式**：个人业余时间维护，代码全部公开，欢迎 fork 自行改进；但对外分发或商用前
+  请先看下一节（署名要求，以及需要申请、需要作者批准）。
   具体节奏与反馈渠道见文末「[维护节奏与反馈](#维护节奏与反馈)」。
 
 ## 关于署名（二次开发或商用前请先看这一段）
 
-本项目**允许商用，也允许二次开发**，不需要付钱、不需要申请、不需要等作者批准
-（作者大约一两个月查看一次项目，回复可能很慢）。
+本项目**允许商用，也允许二次开发**，且不收取任何费用；但**需要先申请、并获得作者批准**，
+申请方式见 [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md)。
+（作者在每次发布后的短期内会保持高频维护，申请通常在短时间内就有回应。）
 
 但下面**三条是硬要求**，属于 [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md) 中
 依据 AGPL-3.0 第 7 条 (b) 项声明的附加条款，删掉任何一条都不合规：
@@ -459,7 +461,7 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 - **反馈**：[GitHub Issues](https://github.com/neurotracee/auto-swipe/issues) 或 [Gitee Issues](https://gitee.com/bio234/auto-swipe/issues)。两者都会看，Gitee 更快。
 - **Pull Request**：欢迎。请一个 PR 只做一件事，描述里写清楚「改了什么、怎么验证的、影响哪些页面」；改界面请附前后截图。
 - **代码风格**：界面文案中英同步，术语首次出现带中文释义；不引入联网、上传、读屏等新权限。
-- **节奏**：个人业余时间维护，大约一两个月看一两次；能修的问题会修，不保证时间。
+- **节奏**：个人业余时间维护；每次发布后的短期内会高频维护、尽快回应，随项目成熟频率逐步降低；能修的问题会修，不保证时间。
 - **时间以哪为准**：本仓库所有时间——Release 正文里的发布时间、Issue 与提交记录的时间说明、文档里提到的时间点——一律按**北京时间（UTC+8）**写；版本里显示的是本机时间，不受此影响。
 
 ---
@@ -583,13 +585,15 @@ were not altered.</sub></p>
   parsing, in-app download and install) is adapted from the author's other project,
   [PDF Privacy Masker](https://github.com/neurotracee/pdf-privacy-masker) — same author, same
   license, not third-party code.
-- **Maintenance:** spare-time project, all code public, forks welcome without asking. See
-  [Contributing](#contributing).
+- **Maintenance:** spare-time project, all code public, forks welcome — but read the next section
+  before you redistribute or ship it (attribution, plus an application and the author's approval).
+  See [Contributing](#contributing).
 
 ### Attribution — read this before you fork or ship it
 
-Commercial use **is** allowed: no fee, no application, no approval needed (the author checks the
-project roughly once every month or two, so replies can be slow).
+Commercial use **is** allowed, with no fee, but **an application and the author's approval are
+required** (see [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md)). The author keeps a fast turnaround in
+the period right after each release.
 
 Three requirements are **hard**, declared under AGPL-3.0 Section 7(b) in
 [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md):
@@ -901,8 +905,8 @@ really want to, scan this in WeChat; any amount:
   which screens are affected. UI changes should include before/after screenshots.
 - **Code conventions:** Chinese and English copy stay in sync, terms get a short Chinese gloss on
   first use, and no new network, upload or screen-reading permission is introduced.
-- **Cadence:** spare time, checked roughly once every month or two; fixable issues get fixed,
-  timelines are not promised.
+- **Cadence:** spare time; maintenance and replies are fastest in the period right after each
+  release and ease off as the project matures. Fixable issues get fixed, no timeline promised.
 - **Which clock:** every time in this repository — the publish time in each release body, time
   references in issues and commits, any time mentioned in the docs — is written in
   **Beijing time (UTC+8)**. Timestamps shown inside the app come from your own device clock.

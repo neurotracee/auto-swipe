@@ -68,16 +68,23 @@ https://gitee.com/bio234/auto-swipe      （国内镜像，两处写任一处或
   必须向这些使用者提供**完整对应源代码**的获取方式；
 - AGPL-3.0 第 6 条：分发 apk 时，必须一并提供可编译出该 apk 的源代码。
 
-想闭源商用？那需要向本项目的作者取得豁免（作者维护频率很低，
-一两个月才看一次，大概率不会回应，请不要指望）。
+想闭源商用？那需要向本项目的作者申请豁免并取得批准（作者在每次发布后的短期内维护频率很高，
+申请通常很快就有回应）。
 
 ---
 
-## 四、不需要做的事
+## 四、需要做与不需要做的事
+
+**需要做的事：**
+
+- ✅ 对外分发修改版、上架应用商店、或商业使用之前：**需要先发邮件向作者申请，并等作者批准**。
+  作者在每次发布后的短期内会保持高频维护，申请通常很快就有回应。
+
+**不需要做的事：**
 
 - ❌ 不需要付钱给作者
-- ❌ 不需要发邮件、不需要等作者批准、不需要在 issue 里报备
-- ❌ 自己改着自己用、不发给别人，**不需要公开任何东西**（AGPL 只在"分发"和"提供网络服务"时才生效）
+- ❌ 自己改着自己用、不发给别人、不做成网络服务，**不需要申请，也不需要公开任何东西**
+  （AGPL 只在"分发"和"提供网络服务"时才生效）
 - ❌ 不需要保留作者的界面、功能——改得面目全非也行，只要署名和地址还在
 
 ---
@@ -98,11 +105,12 @@ https://gitee.com/bio234/auto-swipe      （国内镜像，两处写任一处或
 
 写这条不是为了找谁的麻烦，就是为了**留个名**。
 
-作者平时没有充足的时间和精力，大约一两个月才上来看一两次，也不会去追着谁打官司——没那个功夫。
+作者在每次发布后的短期内会保持很高频的维护与回应，之后随项目成熟逐步降低频率；
+也不会去追着谁打官司——没那个功夫。
 
 所以这条款的实际意义是：
 
-- 给**守规矩的人**一个明确依据：照着做，你不用问任何人，也不用担心哪天被找上门；
+- 给**守规矩的人**一个明确依据：照着做（申请、署名、标注地址），就是合规的，不必担心哪天被找上门；
 - 给**想抹掉来源的人**一个明确态度：这件事是明确不被允许的，不是"没人管所以随便"。
 
 法律上真正兜底的是 AGPL-3.0 本身的 copyleft 效力和著作权法，这条附加条款是在它
@@ -127,7 +135,9 @@ under **Section 7(b)** of that license:
    imply endorsement by the original author.
 4. The name "自动翻页" / "AutoSwipe" and the application icon are
    **not** licensed (AGPL-3.0 Section 7(e)). Rename your fork.
-5. Commercial use **is** permitted. If you run a modified version as a network
+5. Commercial use and redistribution of modified versions **are** permitted, with no fee, but
+   **require an application to the author and the author's approval**; the author responds quickly
+   in the period right after each release. If you run a modified version as a network
    service, AGPL-3.0 Section 13 requires you to offer the complete corresponding
    source code to its users.
 
