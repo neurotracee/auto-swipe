@@ -107,118 +107,6 @@
         "@type": "Answer",
         "text": "这是侧载（不走应用商店）的常规提示：安装包不是从商店下的，系统会先警告一次，点「仍然安装」即可。Android 14 起还要在「应用信息 → 右上角菜单 → 允许受限设置」里放行，否则无障碍和悬浮窗开关会是灰的。如果提示里出现「信息将被第三方收集」，那是系统给所有侧载应用的模板文案——本项目没有任何第三方 SDK，也没有账号体系，收不到也传不出东西。"
       }
-    },
-    {
-      "@type": "Question",
-      "name": "悬浮窗权限开了，小球还是看不到？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "常见于小米 / 红米、华为 / 荣耀、OPPO / vivo 等系统：除了“悬浮窗”，还要允许「后台弹出界面」「显示在其他应用上层」，并在电池设置里把本应用设为“不限制”。如果刚隐藏过小球，回应用首页再点一次「显示小球」。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "需要 root、装框架或者连电脑吗？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "都不需要。装完打开两个系统开关就能用，不刷机、不装 Xposed、不用 adb，卸载也干净。Android 8.0（API 26）及以上的机型就能跑，几百块的旧手机也行——它只在设定的间隔到点时下发一次手势，其余时间不占 CPU、不吃内存。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "能做几种滑法？为什么不做自动点赞、评论或刷金币？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "方向有四个：上滑、下滑、左滑（右→左）、右滑（左→右），在「滑动」页选，推荐项会标出来；还能录自己的轨迹，或按 1/2/3/4 排一串自定义顺序。但它始终只申请“画一条滑动手势”这一项能力，没有点击、读取屏幕或模拟输入。刻意不做“全自动”，是为了把权限和风险都压到最低；也不建议拿它挂机做任务，任何自动化操作都可能被平台判定异常。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "和自动点击器、按键脚本有什么不一样？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "那类工具走的是「录制坐标 + 模拟点击」，往往要 root、要无障碍全权限，或者干脆能被应用检测出来。这个只做一件事：调用系统标准手势接口，按你选的方向画一条滑动，不读屏幕内容、不点固定坐标、不录点击脚本，所以权限只有无障碍和悬浮窗两项。它也会录轨迹，但录的是一根手指的滑动形状，不是屏幕坐标上的点击序列。代价是它只会滑，不会点赞、不会自动回复、不会点广告——本来也没打算做成那样。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "滑不动，或者只翻了一页就停？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "先看两处：一是「滑动」页的总时长和最多页数，到点或到数会正常停止并提示；二是节奏有没有被改得太短或太长，间隔由你自己定，不是写死的。都排除后，多半是目标应用限制了无障碍手势，或它的列表不在一个可滚动容器里，这不是本应用能绕过的。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "会不会偷偷联网、上传我看了什么？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "不会。没有统计 SDK，没有崩溃上报。联网只有检查更新这一个入口，且只发一个读版本号的请求；下载也要你点确认。日志只写在本机。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "会不会被平台判定为异常、封号？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "它下发的是系统标准无障碍手势，不注入触摸、不修改任何应用，但这不等于平台一定认不出来。任何自动化操作都有被判定异常的风险，所以不建议挂机刷金币、刷时长、做任务。当普通工具用。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "耗电吗？能挂一整夜吗？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "只在你点开始之后才跑手势。「息屏时自动暂停」默认开着，所以挂不了整夜——这是故意的。你也可以在设置里关掉它，但会更费电，自己权衡。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "iOS 或电脑上能用吗？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "不能。这两种系统的辅助功能接口不对第三方开放手势模拟，本项目只做安卓，最低 Android 8.0（API 26），目标 API 34。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "可以商用、二次开发吗？是什么协议？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "可以，商用和改代码都不用付钱、不用申请、不用等回复（作者大概一两个月才看一次仓库）。协议是 AGPL-3.0-or-later，另加第 7 条 (b) 声明的三条硬要求：① 保留「指导作者：项目创作时为初中生」「由 豆包工作任务 × DeepSeek-V4.1-Flash 开发」两句署名；② 在程序里用户看得见的地方（关于页或页脚）标注原项目地址；③ 改过的版本必须注明「基于原项目修改，非原作者发布」。另外分发 apk 要一并提供完整源码；程序名「自动滑屏器」和图标不在授权范围内，fork 请改名换图标。全文见 附加条款。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "怎么回到旧版本？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "应用内「立即更新」永远装最新版，不提供降级。在旧版说明页点「保存安装包」和「保存日志」，然后自己卸载本应用、再装回保存的包。注意卸载会把设置和日志一起清掉，所以先存日志。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "录了轨迹，为什么还在按默认的滑？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "先看「滑动」页的轨迹来源有没有切到「我录的」或「自定义顺序」——只录不切，仍然走系统默认。其次看方向：某个方向还没录过时，「手动」不会让你点并会说明原因；录完自动识别出的方向和当前所选不一致时，会提示 3 秒，可以点「撤销归类」。最后确认录制时是不是在整屏白板上真的划了一下，白板只录不滑，松手才存。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "怎么让它只跑 30 分钟，或者只滑 100 页？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "都在「滑动」页：总时长填分钟或小时，最多页数直接填数字，两项各自独立，任何一项先到就停并提示。限次是先判断再滑，到最后一次就停，不会多滑一页。不需要限制时，把那一项关掉就是不限。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "日志里的「取消 / 拒绝 / 超时」是什么意思？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "状态固定六种：正常照常执行；异常出了错；取消被中途叫停（比如你点了停、息屏暂停）；拒绝权限没给或系统不接受；超时等回应超时；未完成开始了但没走完。看日志先扫状态列，再看同一行的参数和结果。日志只在本机，可复制、导出 TXT 或删除。"
-      }
     }
   ]
 }
@@ -227,9 +115,6 @@
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
-
-<!-- 内容说明：本页由 AI 生成，文案按语言在 build.py 里注入，不参与翻译抽取 -->
-<div class="ai-note" data-skip-i18n><div class="wrap">本页由 AI 生成，部分内容由 AI 辅助整理，并经项目作者按实际功能逐条核对后发布；界面截图、版本与功能信息仅供参考，具体以实际页面、正式说明与实际使用结果为准。</div></div>
 
 <!-- ===== 顶部导航 ===== -->
 <header class="nav">
@@ -247,8 +132,9 @@
       <a href="#pace">滑动节奏</a>
       <a href="#gesture">怎么滑的</a>
       <a href="#privacy">权限隐私</a>
+      <a href="limits.html">功能边界</a>
       <a href="#license">开源署名</a>
-      <a href="#faq">常见问题</a>
+      <a href="faq.html">常见问题</a>
     </nav>
     <div class="nav-act">
       <a class="btn sm langbtn" href="en/" hreflang="en" title="English version">EN</a>
@@ -263,6 +149,7 @@
     <section class="hero-solo">
       <div class="poster">
         <div class="poster-copy">
+          <p class="hero-answer">AutoSwipe（自动滑屏器）是一款免 root 的安卓自动滑屏工具，按你选的方向和节奏，用系统无障碍手势替你滑动。</p>
           <span class="eyebrow"><span class="dot"></span>开源 AGPL-3.0 · 无广告 · 全程本机运行</span>
           <h1>刷视频，<br><span class="ul"><span class="grad">不用动手。</span></span></h1>
           <p class="lead">自动滑屏器 <b>AutoSwipe</b> 用系统无障碍手势，按<b>你选的方向</b>和<b>你定的节奏</b>替你滑一屏：上、下、左、右四选一，间隔从 1 秒到 1 天，还能<b>录下自己的滑法</b>按原样回放。屏幕上一个小球，<b>点一下开始，再点一下停</b>。做饭、吃饭、洗漱时把手机支在一旁，视频自己往下走。</p>
@@ -423,7 +310,7 @@
       <div class="sec-head">
         <span class="kicker">FOUR DIRECTIONS</span>
         <h2>上下左右，方向你来定</h2>
-        <p>从 1.1.5.0 起，「滑动」页第一项就是方向。短视频和信息流选<b>上滑</b>（界面里标了「推荐」），翻漫画选<b>下滑</b>，横向卡片和部分阅读器用<b>左滑 / 右滑</b>。换方向不用重新录轨迹，录过的会按方向自动归类。</p>
+        <p>「滑动」页第一项就是方向。短视频和信息流选<b>上滑</b>（界面里标了「推荐」），翻漫画选<b>下滑</b>，横向卡片和部分阅读器用<b>左滑 / 右滑</b>。换方向不用重新录轨迹，录过的会按方向自动归类。</p>
       </div>
       <div class="mgrid">
         <div class="mcard">
@@ -654,33 +541,7 @@
       <div class="sec-head">
         <span class="kicker">SCOPE</span>
         <h2>它做什么，不做什么</h2>
-        <p>先说清楚不做什么，比夸它能做什么更有用。</p>
-      </div>
-      <div class="bounds">
-        <div class="bcard">
-          <h3><i></i>它做这些</h3>
-          <ul>
-            <li>按你选的方向（上 / 下 / 左 / 右）和节奏，反复下发一次滑动手势</li>
-            <li>限时与限次：总时长、最多滑多少页，到点自停</li>
-            <li>录下自己的滑法，或按 1/2/3/4 排一串自定义顺序</li>
-            <li>提供一个可拖动的悬浮球，点一下开始、再点一下停，位置会被记住</li>
-            <li>首页实时显示：已翻 N 页 · 下次约 X 秒 · 上次间隔 Y 秒</li>
-            <li>息屏自动暂停（默认开，可关）</li>
-            <li>中文 / English 应用内切换，不用重启</li>
-            <li>操作级本机日志、崩溃记录、反馈模板一键复制</li>
-          </ul>
-        </div>
-        <div class="bcard warn">
-          <h3><i></i>它不做这些</h3>
-          <ul>
-            <li>不模拟点击按钮、不填表、不抢购</li>
-            <li>不识别屏幕文字，也不根据内容做判断</li>
-            <li>没有 iOS 版、没有电脑版</li>
-            <li>没有「到点自动开始」的定时启动，也没有多设备云端控制</li>
-            <li>不注入触摸事件、不修改任何应用</li>
-            <li>不承诺「绝对不会被平台判定异常」——任何自动化都有这个风险</li>
-          </ul>
-        </div>
+        <p>只滑动，不点击、不读屏、不上传。完整的功能边界、目标应用限制和平台风险，见 <a href="limits.html">功能边界说明</a>。</p>
       </div>
       <div class="callout">
         <b>一句实话：</b>部分应用会限制无障碍手势（安全键盘、支付页面、部分游戏、部分短视频极速版）。这类界面滑不动是目标应用的限制，不是本应用故障，建议直接手动。也请不要拿它挂机刷金币、刷时长。
@@ -748,7 +609,7 @@
       <div class="sec-head">
         <span class="kicker">UPDATES</span>
         <h2>更新怎么装，旧版怎么回</h2>
-        <p>v1.1.2.2 把这件事说清楚了：少一个会骗人的按钮，比多一个功能重要。</p>
+        <p>这个取舍很明确：少一个会骗人的按钮，比多一个功能重要。</p>
       </div>
       <div class="mgrid">
         <div class="mcard">
@@ -860,7 +721,7 @@
         </div>
       </div>
       <p class="sec-note">来源说明：检查更新模块（双通道、四段版本号、发布正文解析、应用内下载安装）改编自同一作者的另一个项目 <a href="https://github.com/neurotracee/pdf-privacy-masker" target="_blank" rel="noopener" style="color:var(--accent-d)">PDF 隐私打码工具</a>，同一套 AGPL 授权，不是第三方代码。</p>
-      <p class="sec-note" data-skip-i18n style="margin-top:10px">同源说明：这一页的文字由 AI 起草、由作者逐条核对事实与验收结论后定稿，截图取自真机；若某处描述与程序实际表现不一致，以程序为准。</p>
+      <p class="sec-note" data-skip-i18n style="margin-top:10px">内容经作者按实际功能逐条核对；截图取自真机，版本与功能信息以发布说明和安装后的实际界面为准。</p>
     </section>
   </div>
 
@@ -870,27 +731,14 @@
       <div class="sec-head">
         <span class="kicker">COMMON QUESTIONS</span>
         <h2>常见问题（FAQ）</h2>
-        <p>安装、权限、使用中最容易卡住的几件事，先看这里。</p>
+        <p>先看最常见的三个问题；完整 17 组问答（权限、轨迹、限制、协议、日志）已移到独立页面。</p>
       </div>
       <div class="faq">
         <details open><summary>小球点了没反应？</summary><p>先看首页状态。无障碍没开时点球会跳到无障碍设置，这是预期行为；开了之后，点播放会变成暂停。悬浮窗负责让小球显示出来，无障碍负责真正滑动——两个都要开。只开悬浮窗时能看到球，但点了不会滑。</p></details>
         <details><summary>无障碍或悬浮窗开关是灰的，点不动？</summary><p>Android 13 及以上的侧载保护，两个权限都可能被锁。到「应用信息 → 右上角菜单 → 允许受限设置」，再回来分别开启无障碍和悬浮窗。部分品牌还需要额外允许「后台弹出界面」或关闭电池优化。</p></details>
         <details><summary>安装时提示「未知来源」或「应用存在风险」，要不要紧？</summary><p>这是侧载（不走应用商店）的常规提示：安装包不是从商店下的，系统会先警告一次，点「仍然安装」即可。Android 14 起还要在「应用信息 → 右上角菜单 → 允许受限设置」里放行，否则无障碍和悬浮窗开关会是灰的。如果提示里出现「信息将被第三方收集」，那是系统给所有侧载应用的模板文案——本项目没有任何第三方 SDK，也没有账号体系，收不到也传不出东西。</p></details>
-        <details><summary>悬浮窗权限开了，小球还是看不到？</summary><p>常见于小米 / 红米、华为 / 荣耀、OPPO / vivo 等系统：除了“悬浮窗”，还要允许「后台弹出界面」「显示在其他应用上层」，并在电池设置里把本应用设为“不限制”。如果刚隐藏过小球，回应用首页再点一次「显示小球」。</p></details>
-        <details><summary>需要 root、装框架或者连电脑吗？</summary><p>都不需要。装完打开两个系统开关就能用，不刷机、不装 Xposed、不用 adb，卸载也干净。Android 8.0（API 26）及以上的机型就能跑，几百块的旧手机也行——它只在设定的间隔到点时下发一次手势，其余时间不占 CPU、不吃内存。</p></details>
-        <details><summary>能做几种滑法？为什么不做自动点赞、评论或刷金币？</summary><p>方向有四个：上滑、下滑、左滑（右→左）、右滑（左→右），在「滑动」页选，推荐项会标出来；还能录自己的轨迹，或按 1/2/3/4 排一串自定义顺序。但它始终只申请“画一条滑动手势”这一项能力，没有点击、读取屏幕或模拟输入。刻意不做“全自动”，是为了把权限和风险都压到最低；也不建议拿它挂机做任务，任何自动化操作都可能被平台判定异常。</p></details>
-        <details><summary>和自动点击器、按键脚本有什么不一样？</summary><p>那类工具走的是「录制坐标 + 模拟点击」，往往要 root、要无障碍全权限，或者干脆能被应用检测出来。这个只做一件事：调用系统标准手势接口，按你选的方向画一条滑动，不读屏幕内容、不点固定坐标、不录点击脚本，所以权限只有无障碍和悬浮窗两项。它也会录轨迹，但录的是<b>一根手指的滑动形状</b>，不是屏幕坐标上的点击序列。代价是它只会滑，不会点赞、不会自动回复、不会点广告——本来也没打算做成那样。</p></details>
-        <details><summary>滑不动，或者只翻了一页就停？</summary><p>先看两处：一是「滑动」页的总时长和最多页数，到点或到数会正常停止并提示；二是节奏有没有被改得太短或太长，间隔由你自己定，不是写死的。都排除后，多半是目标应用限制了无障碍手势，或它的列表不在一个可滚动容器里，这不是本应用能绕过的。</p></details>
-        <details><summary>会不会偷偷联网、上传我看了什么？</summary><p>不会。没有统计 SDK，没有崩溃上报。联网只有检查更新这一个入口，且只发一个读版本号的请求；下载也要你点确认。日志只写在本机。</p></details>
-        <details><summary>会不会被平台判定为异常、封号？</summary><p>它下发的是系统标准无障碍手势，不注入触摸、不修改任何应用，但这不等于平台一定认不出来。任何自动化操作都有被判定异常的风险，所以不建议挂机刷金币、刷时长、做任务。当普通工具用。</p></details>
-        <details><summary>耗电吗？能挂一整夜吗？</summary><p>只在你点开始之后才跑手势。「息屏时自动暂停」默认开着，所以挂不了整夜——这是故意的。你也可以在设置里关掉它，但会更费电，自己权衡。</p></details>
-        <details><summary>iOS 或电脑上能用吗？</summary><p>不能。这两种系统的辅助功能接口不对第三方开放手势模拟，本项目只做安卓，最低 Android 8.0（API 26），目标 API 34。</p></details>
-        <details><summary>可以商用、二次开发吗？是什么协议？</summary><p>可以，商用和改代码都不用付钱、不用申请、不用等回复（作者大概一两个月才看一次仓库）。协议是 <b>AGPL-3.0-or-later</b>，另加第 7 条 (b) 声明的三条硬要求：① 保留「指导作者：项目创作时为初中生」「由 豆包工作任务 × DeepSeek-V4.1-Flash 开发」两句署名；② 在程序里用户看得见的地方（关于页或页脚）标注原项目地址；③ 改过的版本必须注明「基于原项目修改，非原作者发布」。另外分发 apk 要一并提供完整源码；程序名「自动滑屏器」和图标不在授权范围内，fork 请改名换图标。全文见 <a href="https://github.com/neurotracee/auto-swipe/blob/main/ADDITIONAL-TERMS.md" target="_blank" rel="noopener">附加条款</a>。</p></details>
-        <details><summary>怎么回到旧版本？</summary><p>应用内「立即更新」永远装最新版，不提供降级。在旧版说明页点「保存安装包」和「保存日志」，然后自己卸载本应用、再装回保存的包。注意卸载会把设置和日志一起清掉，所以先存日志。</p></details>
-        <details><summary>录了轨迹，为什么还在按默认的滑？</summary><p>先看「滑动」页的轨迹来源有没有切到「我录的」或「自定义顺序」——只录不切，仍然走系统默认。其次看方向：某个方向还没录过时，「手动」不会让你点并会说明原因；录完自动识别出的方向和当前所选不一致时，会提示 3 秒，可以点「撤销归类」。最后确认录制时是不是在整屏白板上真的划了一下，白板只录不滑，松手才存。</p></details>
-        <details><summary>怎么让它只跑 30 分钟，或者只滑 100 页？</summary><p>都在「滑动」页：总时长填分钟或小时，最多页数直接填数字，两项各自独立，任何一项先到就停并提示。限次是<b>先判断再滑</b>，到最后一次就停，不会多滑一页。不需要限制时，把那一项关掉就是不限。</p></details>
-        <details><summary>日志里的「取消 / 拒绝 / 超时」是什么意思？</summary><p>状态固定六种：<b>正常</b>照常执行；<b>异常</b>出了错；<b>取消</b>被中途叫停（比如你点了停、息屏暂停）；<b>拒绝</b>权限没给或系统不接受；<b>超时</b>等回应超时；<b>未完成</b>开始了但没走完。看日志先扫状态列，再看同一行的参数和结果。日志只在本机，可复制、导出 TXT 或删除。</p></details>
       </div>
+      <p class="sec-note"><a href="faq.html">查看全部 17 组问答 →</a></p>
     </section>
   </div>
 
@@ -935,6 +783,7 @@
       <p><b>开发：</b>豆包工作任务 × DeepSeek-V4.1-Flash，在指导作者的指令与反复验收下实现。</p>
       <p style="margin-top:12px">个人业余时间维护，代码全部公开，欢迎 fork 自行改进，不必询问。</p>
       <ul class="foot-links">
+        <li><a href="faq.html">常见问题（17 组）</a> · <a href="limits.html">功能边界</a> · <a href="en/">English</a></li>
         <li><a href="https://github.com/neurotracee/auto-swipe/blob/main/README.md" target="_blank" rel="noopener">README</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/ADDITIONAL-TERMS.md" target="_blank" rel="noopener">附加条款</a></li>
         <li><a href="https://gitee.com/bio234/auto-swipe/issues" target="_blank" rel="noopener">Gitee Issues（更快）</a> · <a href="https://github.com/neurotracee/auto-swipe/issues" target="_blank" rel="noopener">GitHub Issues</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">参与贡献</a></li>
         <li><a href="https://github.com/neurotracee/auto-swipe/blob/main/llms.txt" target="_blank" rel="noopener">llms.txt（给 AI 的简报）</a></li>
@@ -960,7 +809,7 @@
       <p class="lic" style="margin-top:10px">包名 <span class="mono">com.neurotracee.autoswipe</span><br>本页内容依据项目 README 与最新发布说明整理。</p>
     </div>
   </div>
-  <div class="foot-note" data-skip-i18n><b>内容说明</b> — 本页由 AI 生成，文案与结构部分由 AI 辅助整理，素材、事实与功能边界由项目作者提供并逐条审校，不是无人看管的大批量自动生成内容。即便如此，页面仍可能滞后于当前版本：版本号、安装包体积、界面文案、功能细节，请以下载页的发布说明和安装后的实际界面为准。截图与演示用于说明效果，在你的设备上可能略有差异；发现描述有出入，欢迎在仓库提 issue 指正。</div>
+  <div class="foot-note" data-skip-i18n><b>内容说明</b> — 内容经作者按实际功能逐条核对，截图取自真机。页面可能滞后于当前版本：版本号、安装包体积、界面文案与功能细节，请以发布页和安装后的实际界面为准；发现描述有出入，欢迎在仓库提 issue 指正。</div>
   <div class="foot-bot">
     <span>本页是项目主页，下载与源码都在上面的仓库里。</span>
     <span>全程本机运行 · 不读屏 · 不上传 · 无广告</span>

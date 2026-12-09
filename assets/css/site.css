@@ -612,6 +612,7 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
   background:radial-gradient(680px 460px at 90% 2%,rgba(59,130,246,.22),transparent 68%),
              radial-gradient(560px 440px at 66% 98%,rgba(124,58,237,.18),transparent 72%)}
 .poster-copy{position:relative;z-index:2;max-width:none;text-align:left;min-width:0}
+.hero-answer{margin:0 0 14px;color:#33365a;font-size:clamp(13px,1.2vw,17px);line-height:1.65;font-weight:650}
 .poster-copy .lead{color:#4b4e6b;max-width:43ch}
 .poster-copy .lead b{color:#1b1d38}
 .poster-copy .meta{color:#71748f}

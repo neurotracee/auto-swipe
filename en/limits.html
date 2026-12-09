@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scope & Limits · AutoSwipe</title>
+<meta name="description" content="AutoSwipe only draws swipe gestures: no taps, no screen reading, no uploads. See what it does, what it refuses to do, and where apps or platforms can block it.">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="author" content="neurotracee">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scope & Limits · AutoSwipe">
+<meta property="og:description" content="AutoSwipe only draws swipe gestures: no taps, no screen reading, no uploads. See what it does, what it refuses to do, and where apps or platforms can block it.">
+<meta property="og:url" content="https://neurotracee.github.io/auto-swipe/en/limits.html">
+<meta property="og:site_name" content="AutoSwipe">
+<meta property="og:locale" content="en_US">
+<link rel="canonical" href="https://neurotracee.github.io/auto-swipe/en/limits.html">
+<link rel="alternate" hreflang="zh-CN" href="https://neurotracee.github.io/auto-swipe/limits.html">
+<link rel="alternate" hreflang="en" href="https://neurotracee.github.io/auto-swipe/en/limits.html">
+<link rel="alternate" hreflang="x-default" href="https://neurotracee.github.io/auto-swipe/limits.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='4' x2='102' y2='104' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%233B82F6'/%3E%3Cstop offset='.48' stop-color='%234F46E5'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='108' height='108' rx='24' fill='url(%23g)'/%3E%3Cg stroke='%23fff' fill='none' stroke-linecap='round'%3E%3Cpath d='M54 74 L54 38' stroke-width='8'/%3E%3Cpath d='M41 51 L54 37.5 L67 51' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M44 82 L64 82' stroke-width='3.6' opacity='.75'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAD5UlEQVR42q2XS28cRRDHf9U947XjONmHYxNAPBZF8Aly4RsgJC58As6cc4VgZCkCBQQKH4ETROF5BIkTJ7gTBSmAUBAEb+xdx/Fud3Hoec/s7mzESqudne6pX3V19b9q5OV3jpXkI17Bh1/xgFfEhevyWGWe0+x60Txx5TFRiObBxWtiuI3Rpnnk165uQ5TcgdJgNnkJfMm8PDL1eSncIET/l9HHgQsQtTbqqIytPq8KNwrRfHgxFxYYrSTrKvAkAvUHswRaZjRxrslGFR6ARbiECDTCC8cKr80AR7KqsAVt4IbkmWIEqBy7mg54GuCKBWanwbnYglajos1wg+ROACbz1DXsa3b0CmfeKZHAw4mnuyV0twwnY8WSLMDNX3kVLioYcVpRqIawu1xwYgPjB54XhxGfXB9w48MBl4YR4wee2CQ2AKOS7XMRborwEIH58OBcvq+xBPjwGcv+Wz36fUO/b9jb6zF8NmJy6IlsCs/3uQiXAjzca4K7sm7jlQgYH3qef9pyba9Ht2vwHryH/sDy7rUBF5+wnIyVyMyHm3TlSh6BUh406LZVODn2PLlj2b/aY3tgATAmfAF2di3717fZvhBxeqJY0wyXwkkQJE/CuiDlW+FnymZH2H+7y+6OxXv4+ssJzoFz8M2tCbMZXHwq4up7fc5sGNRJYb/L22KSyBglJGG96pWjoDNlzcL5c2G5H30w4oubE6wFa+GrzybceH8EQK9vWYsFHOXsn5MT0bKCkibf4YHjypX77AwMP3z3kMuXO2klp9c3fPv5hMP7jn//9oxHnvWOgF8Ml1QJa+rlyiKkXunEwm+/Trn7i7K5EYxnHwebZ4SffzzFCvPh6TZQK8dNhaeshnhlPRbsGhwfaWI6aWYAnHD2rKCO1vCsGNULjzbKr2qgmRI+LzJZ/rSBZzngaFF4CtIqghD+q6btXG6cWtGRsvRmTgRHozbwVE5TXbeorkUgSRjiOBWVcCdPssXwSjmuwF25eUzhfir4aSR3b8O9P4IDv98GnUb4qWJFy3K7AC6AvPL6XzqvDa92MTih25NHzw2jo0cTlf4FiyiM/vGsb4j+ecdtHR1oxxakeBHcFDuiXPub4VZUT6dWLr0Uj95489yd0YGL1aFiQMTI+Z5MP/346IWfvne7axszRUWK0luDpx3Sq6/d07b9m0HACSiIF4wEw3gwIljAGi0nX1H3K3CTH8MW8NSgSU6EKRgzNBadZfDwYrIKvFHbZSG81AXVOqSCFLeDl894W3j+TCUhNdWBFeHmMeCp7SI8RECbw2qqzeO8c6zLK151PLUHEC3q2ZfB6y8bq8EB/gNV7wvsdYh3NQAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='4' x2='102' y2='104' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%233B82F6'/%3E%3Cstop offset='.48' stop-color='%234F46E5'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='108' height='108' fill='url(%23g)'/%3E%3Cg stroke='%23fff' fill='none' stroke-linecap='round'%3E%3Cpath d='M54 74 L54 38' stroke-width='8'/%3E%3Cpath d='M41 51 L54 37.5 L67 51' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M44 82 L64 82' stroke-width='3.6' opacity='.75'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
+<link rel="preload" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/files/noto-sans-sc-118-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/files/noto-sans-sc-113-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/400.css">
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/500.css">
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/700.css">
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/900.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>.doc-nav{max-width:960px;margin:22px auto 0;padding:0 22px;display:flex;gap:16px;align-items:center;justify-content:space-between;color:var(--ink3);font-size:14px}
+.doc-nav a{color:var(--ink2);text-decoration:none;font-weight:650}
+.doc-nav a:hover{color:var(--brand)}
+.doc{max-width:960px;margin:0 auto;padding:26px 22px 64px}
+.doc .sec-head{margin-bottom:26px}
+.doc .sec-note{margin-top:22px}
+.doc-note{max-width:960px;margin:0 auto 64px;padding:0 22px;color:var(--ink3);font-size:13px;line-height:1.7}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "inLanguage": "en",
+  "name": "Scope & Limits · AutoSwipe",
+  "description": "AutoSwipe only draws swipe gestures: no taps, no screen reading, no uploads. See what it does, what it refuses to do, and where apps or platforms can block it.",
+  "url": "https://neurotracee.github.io/auto-swipe/en/limits.html"
+}
+</script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<nav class="doc-nav"><a href="https://neurotracee.github.io/auto-swipe/en/">AutoSwipe · 自动滑屏器</a><a href="https://neurotracee.github.io/auto-swipe/limits.html">中文</a></nav>
+<main class="doc"><section class="sec"><div class="sec-head">
+<span class="kicker">SCOPE & LIMITS</span><h1>What it does — and what it does not</h1><p>Saying what it refuses to do is more useful than listing what it can do.</p>
+</div><div class="bounds">
+<div class="bcard"><h3><i></i>It does these</h3><ul><li>Repeatedly draws one swipe gesture in your chosen direction (up / down / left / right) at your chosen pace</li>
+<li>Run-time and page limits: it stops when the timer or page count is reached</li>
+<li>Lets you record your own path or arrange a custom order such as 1/2/3/4</li>
+<li>Provides a draggable floating ball: tap to start, tap again to stop; its position is remembered</li>
+<li>Shows live status on the home screen: pages done, next interval, last interval</li>
+<li>Pauses automatically when the screen turns off (on by default, can be turned off)</li>
+<li>Switches between Chinese and English inside the app without a restart</li>
+<li>Keeps action-level local logs, crash records and a one-tap feedback template</li></ul></div>
+<div class="bcard warn"><h3><i></i>It does not do these</h3><ul><li>No button taps, no form filling, no shopping-bot behaviour</li>
+<li>No screen-text recognition and no content-based decisions</li>
+<li>No iOS version and no desktop version</li>
+<li>No scheduled auto-start and no multi-device cloud control</li>
+<li>No touch-event injection and no modification of other apps</li>
+<li>No promise that a platform will never flag automation — that risk always exists</li></ul></div>
+</div><div class="callout"><b>Straight talk:</b> some apps restrict accessibility gestures (secure keyboards, payment screens, some games and some lite video apps). If a screen will not move, that is the target app limiting the gesture, not a fault in AutoSwipe — swipe it by hand instead. Please do not use it to farm coins or watch-time.</div>
+<p class="sec-note"><a href="https://neurotracee.github.io/auto-swipe/en/">← Back to home</a> · <a href="https://neurotracee.github.io/auto-swipe/en/faq.html">FAQ (17 questions)</a></p>
+</section></main>
+<div class="doc-note">The content was checked line by line by the author against the actual app; screenshots come from a real device, and the release notes and installed app prevail for version and feature details.</div>
+</body>
+</html>
