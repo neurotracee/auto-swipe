@@ -41,16 +41,84 @@
 <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/900.css">
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AutoSwipe",
-"alternateName":"自动滑屏器","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 8.0+",
-"softwareVersion": "1.1.8.0","screenshot":"https://neurotracee.github.io/auto-swipe/assets/web/shot-home-en.webp","inLanguage":"en","isAccessibleForFree":true,"license":"https://www.gnu.org/licenses/agpl-3.0.html",
-"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
-"downloadUrl":"https://github.com/neurotracee/auto-swipe/releases/latest",
-"description":"AutoSwipe (自动滑屏器) is an open-source Android utility that swipes a screen for you — up, down, left or right — at the pace you choose, using the system accessibility gesture. You can record your own swipe path, set a total run time or a maximum page count. No root, no scripts, three permissions, fully offline.",
-"featureList":["No root, no scripts — accessibility plus overlay, nothing else","Four directions: up, down, left (right-to-left), right (left-to-right)","Pace from 1 second to 1 day, fixed or a random range (default 2–30 s)","Time and page limits that stop on the last swipe without overshooting","Record your own path on a full-screen board; replay at the recorded speed","Custom sequences such as 134 = up → left → right, per step","Human-like path: drift, S-bend, three-leg speed; five speed presets or a custom multiplier (up to 15×)","Only three permissions; no screen reading, nothing uploaded","Floating ball start/stop, pause when the screen turns off","Action-level local logs: seven fields, six statuses, kept 365 days","Chinese / English switch without restart"],"url":"https://neurotracee.github.io/auto-swipe/en/","author":{"@type":"Person","name":"neurotracee","url":"https://github.com/neurotracee"},"sameAs":["https://github.com/neurotracee/auto-swipe","https://gitee.com/bio234/auto-swipe"]}
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AutoSwipe",
+  "alternateName": "自动滑屏器",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Android 8.0+",
+  "softwareVersion": "1.1.8.0",
+  "screenshot": "https://neurotracee.github.io/auto-swipe/assets/web/shot-home-en.webp",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "downloadUrl": "https://github.com/neurotracee/auto-swipe/releases/latest",
+  "description": "AutoSwipe (自动滑屏器) is an open-source Android utility that swipes a screen for you — up, down, left or right — at the pace you choose, using the system accessibility gesture. You can record your own swipe path, set a total run time or a maximum page count. No root, no scripts, three permissions, fully offline.",
+  "featureList": [
+    "No root, no scripts — accessibility plus overlay, nothing else",
+    "Four directions: up, down, left (right-to-left), right (left-to-right)",
+    "Pace from 1 second to 1 day, fixed or a random range (default 2–30 s)",
+    "Time and page limits that stop on the last swipe without overshooting",
+    "Record your own path on a full-screen board; replay at the recorded speed",
+    "Custom sequences such as 134 = up → left → right, per step",
+    "Human-like path: drift, S-bend, three-leg speed; five speed presets or a custom multiplier (up to 15×)",
+    "Only three permissions; no screen reading, nothing uploaded",
+    "Floating ball start/stop, pause when the screen turns off",
+    "Action-level local logs: seven fields, six statuses, kept 365 days",
+    "Chinese / English switch without restart"
+  ],
+  "url": "https://neurotracee.github.io/auto-swipe/en/",
+  "author": {
+    "@type": "Person",
+    "name": "neurotracee",
+    "url": "https://github.com/neurotracee"
+  },
+  "sameAs": [
+    "https://github.com/neurotracee/auto-swipe",
+    "https://gitee.com/bio234/auto-swipe"
+  ],
+  "dateModified": "2026-12-09T21:33:47+08:00"
+}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Tapped the ball and nothing happened?","acceptedAnswer":{"@type":"Answer","text":"Check the home screen first. With accessibility off, tapping the ball jumps to the accessibility settings — that is intended. With it on, tapping play turns into pause. The overlay makes the ball appear, accessibility does the actual swiping, and you need both: with overlay only you can see the ball but it will not swipe."}}, {"@type":"Question","name":"The accessibility or overlay switch is greyed out and won't budge?","acceptedAnswer":{"@type":"Answer","text":"That is Android 13+ sideload protection, and both permissions can be locked. Go to App info → ⋮ → Allow restricted settings, then come back and enable accessibility and overlay separately. Some vendors also need \"display pop-up windows while running in the background\" or the battery optimisation turned off."}}, {"@type":"Question","name":"Install warns about \"unknown sources\" or \"this app may be harmful\"?","acceptedAnswer":{"@type":"Answer","text":"That is a normal sideload prompt: the APK did not come from an app store, so the system warns once — tap \"Install anyway\". On Android 14+ you also need to allow restricted settings (App info → ⋮) or the accessibility and overlay switches stay grey. If the dialog mentions \"information may be collected by third parties\", that is boilerplate the system shows for every sideloaded app — this project has no third-party SDK and no account system, so there is nothing to collect and nowhere to send it."}}]}
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "en",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Tapped the ball and nothing happened?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Check the home screen first. With accessibility off, tapping the ball jumps to the accessibility settings — that is intended. With it on, tapping play turns into pause. The overlay makes the ball appear, accessibility does the actual swiping, and you need both: with overlay only you can see the ball but it will not swipe."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "The accessibility or overlay switch is greyed out and won't budge?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "That is Android 13+ sideload protection, and both permissions can be locked. Go to App info → ⋮ → Allow restricted settings, then come back and enable accessibility and overlay separately. Some vendors also need \"display pop-up windows while running in the background\" or the battery optimisation turned off."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Install warns about \"unknown sources\" or \"this app may be harmful\"?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "That is a normal sideload prompt: the APK did not come from an app store, so the system warns once — tap \"Install anyway\". On Android 14+ you also need to allow restricted settings (App info → ⋮) or the accessibility and overlay switches stay grey. If the dialog mentions \"information may be collected by third parties\", that is boilerplate the system shows for every sideloaded app — this project has no third-party SDK and no account system, so there is nothing to collect and nowhere to send it."
+      }
+    }
+  ],
+  "dateModified": "2026-12-09T21:33:47+08:00"
+}
 </script>
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
@@ -74,7 +142,7 @@
 <a href="#privacy">Permissions</a>
 <a href="limits.html">Limits</a>
 <a href="#license">License</a>
-<a href="faq.html">FAQ</a>
+<a href="#faq">FAQ</a>
 </nav>
 <div class="nav-act">
 <a class="btn sm langbtn" href="../" hreflang="zh-CN" title="中文版">中文</a>
@@ -570,7 +638,7 @@
 <div class="sec-head">
 <span class="kicker">OPEN SOURCE</span>
 <h2>Commercial use is allowed, forking is allowed — three hard rules</h2>
-<p>The licence is <b>GNU AGPL-3.0-or-later</b> plus ADDITIONAL-TERMS. No payment, no application, no waiting for the author's approval. But the three rules below are declared under AGPL-3.0 Section 7(b), and dropping any one of them breaks compliance.</p>
+<p>The licence is <b>GNU AGPL-3.0-or-later</b> plus ADDITIONAL-TERMS. No payment, but commercial use and modifications require an application and the author's approval. The three rules below are declared under AGPL-3.0 Section 7(b), and dropping any one of them breaks compliance.</p>
 </div>
 <div class="terms">
 <div class="term">
@@ -616,7 +684,7 @@
 <div class="mcard">
 <span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg></span>
 <h3>Maintenance pace: the honest version</h3>
-<p>Maintained in personal spare time, with a look roughly every month or two; fixable issues get fixed, <b>but no timeline is promised</b>. All code is public, and anyone is welcome to fork and improve it without asking. Feedback goes to GitHub / Gitee Issues — both are read, Gitee is faster.</p>
+<p>Maintained in personal spare time, with maintenance likely fairly frequent in the early stage; fixable issues get fixed, <b>but no timeline is promised</b>. All code is public, and forks are welcome after application and the author's approval. Feedback goes to GitHub / Gitee Issues — both are read, Gitee is faster.</p>
 </div>
 </div>
 <p class="sec-note">Source note: the update module (two mirrors, four-part versions, release-body parsing, in-app download and install) was adapted from another project by the same author, <a href="https://github.com/neurotracee/pdf-privacy-masker" rel="noopener" style="color:var(--accent-d)" target="_blank">PDF Privacy Masker</a>, under the same AGPL licence. It is not third-party code.</p>
@@ -677,7 +745,7 @@
 <h3>About this project</h3>
 <p><b>Guiding author:</b> a junior-high student when the project was built. Requirements, interaction design and acceptance testing were done by them. <span style="opacity:.7">（指导作者：项目创作时为初中生）</span></p>
 <p><b>Built by:</b> 豆包工作任务 × DeepSeek-V4.1-Flash, implementing the guiding author's instructions through repeated acceptance rounds.</p>
-<p style="margin-top:12px">Maintained in personal spare time. All code is public — fork and improve it, no need to ask.</p>
+<p style="margin-top:12px">Maintained in personal spare time. All code is public — fork and improve it after application and the author's approval.</p>
 <ul class="foot-links">
 <li>FAQ (17 questions) · Scope &amp; limits · English</li>
 <li><a href="https://github.com/neurotracee/auto-swipe/blob/main/README.md" rel="noopener" target="_blank">README</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/CHANGELOG.md" rel="noopener" target="_blank">CHANGELOG</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/ADDITIONAL-TERMS.md" rel="noopener" target="_blank">Additional terms</a></li>
@@ -701,7 +769,7 @@
 </div>
 <div>
 <h3>Licence</h3>
-<p class="lic"><b>GNU AGPL-3.0-or-later</b> with additional terms (AGPL-3.0 Section 7(b)): keep the author credits, show the original URL inside the app, mark modified builds as modified. The app name and icon are outside the licence — forks must rename and re-icon.</p>
+<p class="lic"><b>GNU AGPL-3.0-or-later</b> with additional terms (AGPL-3.0 Section 7(b)): commercial use and modifications require an application and the author's approval; keep the author credits, show the original URL inside the app, mark modified builds as modified. The app name and icon are outside the licence — forks must rename and re-icon.</p>
 <p class="lic" style="margin-top:10px">Package name <span class="mono">com.neurotracee.autoswipe</span><br/>This page is compiled from the project README and the latest release notes.</p>
 </div>
 </div>
