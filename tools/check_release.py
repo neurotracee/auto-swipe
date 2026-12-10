@@ -83,7 +83,11 @@ def main():
     if flavor and flavor not in ("github", "fdroid"):
         raise SystemExit("--flavor 只能是 github 或 fdroid")
 
-    apk = args[0] if len(args) > 0 else (apk_of(flavor) if flavor else DEFAULT_APK)
+    # 允许省略包路径直接写版本号：python tools/check_release.py --flavor fdroid 1.1.8.1034
+    if len(args) >= 1 and re.fullmatch(r"\d+\.\d+\.\d+\.\d+", args[0]):
+        args = [None] + args
+
+    apk = args[0] if len(args) > 0 and args[0] else (apk_of(flavor) if flavor else DEFAULT_APK)
     want = args[1] if len(args) > 1 else None
 
     if not os.path.exists(apk):

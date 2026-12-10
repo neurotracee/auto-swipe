@@ -51,6 +51,8 @@
 
 **切换渠道必须先卸载**：因为签名不同，装完 F-Droid 版再装官方包（或反过来）一定失败。唯一办法是先卸载当前版本，再装另一个。**卸载会清空设置和已录的轨迹**，切之前请先记下参数。
 
+> **F-Droid 版当前状态（2026-12-10）**：代码已就绪、随源码提供，但**尚未提交、也未上架 F-Droid**。现阶段请继续从 GitHub / Gitee 发布页下载官方版；等商店那边通过后，这里会更新。
+
 **F-Droid 版里能看到什么**：更新弹窗会写明「这一版由 F-Droid 编译签名」，并做一次自检（读本机签名指纹，判断你装的是商店版还是官方签名版）；主按钮去 F-Droid，另给 GitHub / Gitee 发布页两个入口，同时把「从发布页的包装不上、要先卸载」写清楚。推荐直接走 F-Droid。
 
 ## 安装
@@ -544,6 +546,8 @@ One codebase, two packages, identical version numbers and features. Only "how up
 **Switching channels requires uninstalling first.** Because the signatures differ, installing the other build over the current one always fails. The only way is to uninstall, then install the other one — **uninstalling clears your settings and recorded paths**, so note them down first.
 
 Inside the F-Droid build the update dialog says so plainly, runs a quick self-check (reads the local signature fingerprint to tell whether you are on the store build or the official one), sends you to F-Droid as the primary action, and still offers the GitHub / Gitee release pages — with the warning that those packages cannot be installed over the store build.
+
+> **F-Droid build status (2026-12-10):** the code is ready and part of the repository, but it has **not been submitted to or published on F-Droid yet**. For now keep installing the official build from the releases page; this note will change once the store ships it.
 
 ### Install
 
