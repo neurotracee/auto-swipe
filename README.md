@@ -34,26 +34,10 @@
   <sub>覆盖安装即可，不用先卸载；设置与已录轨迹都会保留。</sub>
 </p>
 
-## 两个渠道：官方发布页版 与 F-Droid 版
+## 只有一个安装渠道
 
-同一份代码出两个安装包，版本号完全一致、功能也一样，区别只在「更新怎么走」。
-
-| | GitHub / Gitee 版 | F-Droid 版 |
-| --- | --- | --- |
-| 谁签名 | 官方密钥（`CN=AutoSwipe`） | F-Droid 用自己的密钥重新编译并签名 |
-| 检查更新 | 启动自动检查 + 设置里手动检查 | 一样保留，读同一份发布列表 |
-| 更新怎么做 | 应用内下载安装包 → 交给系统安装器覆盖 | 只提示有新版本，按钮跳 F-Droid 商店页 |
-| 安装应用权限 | 有 | **没有**，编译期就移除 |
-| 联网权限 | 有 | 有（只用来读发布列表，不传本机内容） |
-
-**为什么非要分两版**：F-Droid 会用自己的密钥重新签名，两个包签名不同，安卓就不许互相覆盖——
-应用内代码怎么写都没用，跨渠道覆盖安装只会得到一句「应用未安装」。所以 F-Droid 版在编译期就把「下载并安装」整段能力去掉了，从源头上不产生这个失败。
-
-**切换渠道必须先卸载**：因为签名不同，装完 F-Droid 版再装官方包（或反过来）一定失败。唯一办法是先卸载当前版本，再装另一个。**卸载会清空设置和已录的轨迹**，切之前请先记下参数。
-
-> **F-Droid 版当前状态（2026-12-10）**：代码已就绪、随源码提供，但**尚未提交、也未上架 F-Droid**。现阶段请继续从 GitHub / Gitee 发布页下载官方版；等商店那边通过后，这里会更新。
-
-**F-Droid 版里能看到什么**：更新弹窗会写明「这一版由 F-Droid 编译签名」，并做一次自检（读本机签名指纹，判断你装的是商店版还是官方签名版）；主按钮去 F-Droid，另给 GitHub / Gitee 发布页两个入口，同时把「从发布页的包装不上、要先卸载」写清楚。推荐直接走 F-Droid。
+本应用**没有上架任何应用商店**，安装包只有一处来源：本页（GitHub / Gitee 两个发布页），两边内容一致。
+应用内的「检查更新」也读同一份发布列表，从这里装、从这里更新，不存在第二个包来源。
 
 ## 安装
 
@@ -202,7 +186,7 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 | **无障碍服务** `BIND_ACCESSIBILITY_SERVICE` | 用系统给的 `dispatchGesture` 画一条从下往上的滑动路径 | 不读屏幕内容、不读输入框、不模拟点击按钮、不联网 |
 | **悬浮窗** `SYSTEM_ALERT_WINDOW` | 把小球画在视频/短视频 App 的上面 | 不截屏、不录屏、不读别的应用界面 |
 | **网络** `INTERNET` | 只在你点「检查更新」时读公开版本号 | 平时完全不联网，不上传任何内容 |
-| **安装应用** `REQUEST_INSTALL_PACKAGES`（**只有官方发布页版有**） | 把下载好的新版安装包交给系统安装器，系统还会再确认一次 | 不点安装就不会装；F-Droid 版没有这条权限 |
+| **安装应用** `REQUEST_INSTALL_PACKAGES` | 把下载好的新版安装包交给系统安装器，系统还会再确认一次 | 不点安装就不会装 |
 
 没有存储、定位、相机、麦克风、通讯录、读取已安装应用列表等权限。
 
@@ -345,12 +329,9 @@ GitHub / Gitee 两个仓库地址（可点开，打不开浏览器就复制链�
   并在界面上写明「Gitee 这次没连上，已自动改用 GitHub」，不让人猜。
 - **更新级别**：发布正文行首写 `更新级别：强烈建议` 或 `更新级别：建议`（不写按建议）。
   两档都只是建议，**永远留关闭按钮**，关之前最多挽留一次；没有任何「不更新就不给用」的路径。
-- **应用内安装（只有官方发布页版）**：点「立即更新」后由应用自己下载并核对（头 2 字节是 `PK`、大小一致、
+- **应用内安装**：点「立即更新」后由应用自己下载并核对（头 2 字节是 `PK`、大小一致、
   包名是本应用、版本号等于要装的那一版、**签名和当前安装一致**），再交给系统安装器。不走浏览器，
   避开 Gitee 把 `.apk` 存成 `.apk.zip` 的老问题。签名对不上时会提前用大白话讲清原因，而不是让系统丢一句「应用未安装」。
-- **F-Droid 版**：检查更新的逻辑完全一样（自动 + 手动都保留），只是按钮改成「去 F-Droid 更新」，
-  跳 `market://details?id=…`，没装客户端就落 `f-droid.org` 的包页；弹窗里同时给出 GitHub / Gitee 发布页入口，
-  并写明「跨渠道覆盖安装一定失败、切换要先卸载」。
 - **弹窗内容**：从发布正文里读「一句话」摘要和分平台条目；写什么就显示什么，不在程序里写死。
 - **多版本翻阅**：弹窗里能左右滑动，一次带回最多 6 个最近版本（至少覆盖最新 4 版），
   每页都显示该版的版本号、日期、摘要与分平台条目；正文长了就在这一页里上下滚动，不会把弹窗顶出屏幕。
@@ -381,14 +362,11 @@ GitHub / Gitee 两个仓库地址（可点开，打不开浏览器就复制链�
 [docs/发布指南.md](docs/发布指南.md)。
 
 ```bash
-./gradlew assembleGithubRelease    # 官方发布页版：app/build/outputs/apk/github/release/app-github-release.apk
-./gradlew assembleFdroidRelease    # F-Droid 版：app/build/outputs/apk/fdroid/release/app-fdroid-release.apk
+./gradlew assembleGithubRelease    # app/build/outputs/apk/github/release/app-github-release.apk
 ```
 
-两个渠道共用同一套代码和同一个版本号，差别由 `app/build.gradle.kts` 里的 `productFlavors` 决定：
-`github` 保留「自己下载并安装」的能力（`SELF_UPDATE = true`），`fdroid` 在编译期关掉这条路
-（`SELF_UPDATE = false`，并在 `app/src/fdroid/AndroidManifest.xml` 里移除安装应用权限）。
-发布页上挂的永远是 `github` 渠道的包；`fdroid` 渠道交给 F-Droid 自己编译，本地那份只用于自检。
+`app/build.gradle.kts` 里保留了一个 `fdroid` 构建口味（编译期关掉应用内下载安装、清单里去掉安装应用权限），
+**目前没有启用、也没有对应产物**，发布页上只有 `github` 这一个渠道的包。
 
 Windows 上直接用 `gradlew.bat assembleGithubRelease`（或双击同目录的 `打包.bat`）。仓库自带
 Gradle Wrapper，不需要先装 Gradle，第一次运行会自行下载 8.7 发行包。
@@ -529,25 +507,11 @@ simulate taps, and uploads nothing.
   <sub>Install over the old build; settings and recorded paths are kept.</sub>
 </p>
 
-### Two channels: our releases vs F-Droid
+### One install source only
 
-One codebase, two packages, identical version numbers and features. Only "how updates happen" differs.
-
-| | GitHub / Gitee build | F-Droid build |
-| --- | --- | --- |
-| Signed by | our key (`CN=AutoSwipe`) | F-Droid, rebuilt and signed with its own key |
-| Update check | auto on launch + manual in Settings | the same, reading the same release list |
-| Update flow | downloads the APK in-app, hands it to the system installer | only tells you a new version exists; the button opens the F-Droid page |
-| Install-packages permission | yes | **no**, removed at compile time |
-| Internet permission | yes | yes — only to read the release list, nothing from your device is sent |
-
-**Why two builds at all:** F-Droid re-signs with its own key, and Android refuses to overwrite an app with a differently signed package. No amount of in-app code can fix that — the only visible result is "App not installed". So the F-Droid build simply does not contain the download-and-install capability; the failure cannot happen.
-
-**Switching channels requires uninstalling first.** Because the signatures differ, installing the other build over the current one always fails. The only way is to uninstall, then install the other one — **uninstalling clears your settings and recorded paths**, so note them down first.
-
-Inside the F-Droid build the update dialog says so plainly, runs a quick self-check (reads the local signature fingerprint to tell whether you are on the store build or the official one), sends you to F-Droid as the primary action, and still offers the GitHub / Gitee release pages — with the warning that those packages cannot be installed over the store build.
-
-> **F-Droid build status (2026-12-10):** the code is ready and part of the repository, but it has **not been submitted to or published on F-Droid yet**. For now keep installing the official build from the releases page; this note will change once the store ships it.
+The app is **not on any app store**. The only source is this page — the GitHub and Gitee release pages,
+which carry identical builds. The in-app "Check for updates" reads the same release list, so you install
+and update from here and nowhere else.
 
 ### Install
 
@@ -684,7 +648,7 @@ not add stricter terms such as "no commercial use"; and rename your fork, since 
 | **Accessibility service** | Draws one upward path with `dispatchGesture` | No screen reading, no input-field access, no tapping buttons, no network |
 | **Overlay** (`SYSTEM_ALERT_WINDOW`) | Draws the ball above other apps | No screenshots, no screen recording, no reading other apps' UI |
 | **Network** (`INTERNET`) | Reads a public version number only when *you* tap "Check" | No background networking, no uploads |
-| **Install packages** (`REQUEST_INSTALL_PACKAGES`, **official build only**) | Hands the downloaded APK to the system installer, which asks again | Nothing installs unless you tap install; the F-Droid build does not request it |
+| **Install packages** (`REQUEST_INSTALL_PACKAGES`) | Hands the downloaded APK to the system installer, which asks again | Nothing installs unless you tap install |
 
 No storage, location, camera, microphone, contacts or installed-apps permissions.
 
@@ -840,15 +804,11 @@ No background networking, no analytics SDK, no crash reporting, no cloud model.
 - **Update level:** the first line of the release body reads `更新级别：强烈建议` or
   `更新级别：建议` (absent = recommended). Both are only recommendations — the dialog can always
   be closed, with at most one "are you sure" step.
-- **In-app install (official build only):** the app downloads the APK itself and verifies it
+- **In-app install:** the app downloads the APK itself and verifies it
   (starts with `PK`, size matches, package name is this app, version equals the announced one,
   **signature matches the installed app**) before handing it to the system installer. No browser,
   which avoids Gitee saving `.apk` as `.apk.zip`. If the signature does not match it explains why
   in plain words instead of letting Android answer "App not installed".
-- **F-Droid build:** the check itself is identical (auto and manual both kept); the button reads
-  "Update in F-Droid", opens `market://details?id=…` and falls back to the f-droid.org package page.
-  The dialog also links the GitHub / Gitee release pages and states that cross-channel installs
-  always fail and switching requires uninstalling.
 - **Dialog content:** the summary and per-platform items come from the release body; nothing is
   hard-coded.
 - **Browsing past versions:** the dialog is a horizontal pager carrying up to 6 recent releases
@@ -870,13 +830,12 @@ the other one if needed.
 JDK 17 + Android SDK 34; the Gradle wrapper (8.7) is included.
 
 ```bash
-./gradlew assembleGithubRelease    # official build: app/build/outputs/apk/github/release/app-github-release.apk
-./gradlew assembleFdroidRelease    # F-Droid build: app/build/outputs/apk/fdroid/release/app-fdroid-release.apk
+./gradlew assembleGithubRelease    # app/build/outputs/apk/github/release/app-github-release.apk
 ```
 
-Both flavors share one versionCode and one codebase; the difference lives in `productFlavors`
-(`SELF_UPDATE` true/false) and in `app/src/fdroid/AndroidManifest.xml`, which drops the
-install-packages permission for the store build.
+`app/build.gradle.kts` still carries an unused `fdroid` flavor (no in-app download/install, no
+install-packages permission); **it is disabled and produces no artifact** — the release page only
+ships the `github` build.
 
 Signing uses the root `keystore.properties` (**not in the repo**); create your own to produce a
 signed build.

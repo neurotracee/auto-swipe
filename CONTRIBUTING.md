@@ -32,12 +32,11 @@
 
 ```bash
 ./gradlew assembleDebug             # 调试包
-./gradlew assembleGithubRelease     # 官方发布页版：…/apk/github/release/app-github-release.apk
-./gradlew assembleFdroidRelease     # F-Droid 版：…/apk/fdroid/release/app-fdroid-release.apk
+./gradlew assembleGithubRelease     # 发布包：…/apk/github/release/app-github-release.apk
 ```
 
-两个渠道同一份代码、同一个版本号：`github` 保留应用内下载安装，`fdroid` 在编译期关掉这条路
-并在 `app/src/fdroid/AndroidManifest.xml` 里移除安装应用权限（联网权限保留，只用来比对版本）。
+发布页只有 `github` 一个渠道。`fdroid` 口味留在 `app/build.gradle.kts` 里（编译期关掉应用内下载安装、
+清单移除安装应用权限），但**没有启用、日常不构建**，不要再往回加发布流程。
 
 仓库自带 Gradle Wrapper（8.7），不要求本机预装 Gradle；Windows 用 `gradlew.bat`。
 
@@ -54,7 +53,7 @@
 | 手势路径 / 间隔（`SwipeAccessibilityService`） | 真机上开无障碍，点球 ▶，确认第一次约 1.5 秒后上滑、之后间隔落在 2–30 秒，状态卡片的倒计时与日志一致 |
 | 悬浮球（`BallService` / `BallController` / `BallView`） | 只给悬浮窗权限、不开无障碍，点「显示小球」球必须出现；拖到屏幕边缘不越界；点球提示去开无障碍；运行态图标变 ⏸ |
 | 权限引导（`MainActivity` / `HomeScreen`） | 从系统设置返回时状态立刻更新；无障碍关着时「开始翻页」不可点 |
-| 更新相关（`Updater` / `UpdateApk` / `ReleaseDigest` / `SignCheck` / `StoreLink`） | 用一个真实的 Release 验证能读到版本号；把 `Updater.RELEASES_PAGE` 指向不存在的仓库时要静默失败、不卡住；安装包校验失败时只提示、不装；签名不一致时要提前用人话说明（官方版）／按钮要能打开 F-Droid 页（商店版） |
+| 更新相关（`Updater` / `UpdateApk` / `ReleaseDigest` / `SignCheck`） | 用一个真实的 Release 验证能读到版本号；把 `Updater.RELEASES_PAGE` 指向不存在的仓库时要静默失败、不卡住；安装包校验失败时只提示、不装；签名和当前安装不一致时要提前用人话说明，而不是让系统丢一句「应用未安装」 |
 | 界面文案 | 与 README、`使用说明.txt` 里的同一处说法保持一致 |
 | 新增依赖 | 更新 `NOTICE.md`，并确认许可兼容（AGPL-3.0 能用的库才能进） |
 

@@ -9,7 +9,6 @@ call "C:\Users\YB\.workbuddy\toolchains\android\gradle\bin\gradle.bat" assembleG
 if errorlevel 1 goto fail
 echo.
 echo 打包完成：app\build\outputs\apk\github\release\app-github-release.apk
-echo 要额外出 F-Droid 版，再跑一次 assembleFdroidRelease（产物在 fdroid\release 下）。
 goto end
 :fail
 echo.

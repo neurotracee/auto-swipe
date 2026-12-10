@@ -116,19 +116,19 @@
 ## 七、常用命令（本机）
 
 ```powershell
-# 构建（两个渠道，版本号一致；发布页用的是 github）
+# 构建（发布页用 github 渠道）
 $env:JAVA_HOME="C:\Users\YB\.workbuddy\toolchains\android\jdk-17"
 $env:ANDROID_HOME="C:\Users\YB\.workbuddy\toolchains\android\sdk"
-& "C:\Users\YB\.workbuddy\toolchains\android\gradle\bin\gradle.bat" assembleGithubRelease assembleFdroidRelease --console=plain
+& "C:\Users\YB\.workbuddy\toolchains\android\gradle\bin\gradle.bat" assembleGithubRelease --console=plain
 
-# 发版自检（版本、包名、体积）；渠道不对就换 --flavor
+# 发版自检（版本、包名、体积）
 python tools\check_release.py --flavor github <版本号>
-python tools\check_release.py --flavor fdroid
 ```
 
-- 渠道差异只有两处：`app/build.gradle.kts` 的 `productFlavors`（`SELF_UPDATE`）、
-  `app/src/fdroid/AndroidManifest.xml`（移除 `REQUEST_INSTALL_PACKAGES`，保留 `INTERNET`）。
-  F-Droid 版更新只跳商店，不下载不安装；官方版装前会比对签名，不一致时用人话解释。
+- 发布页只有 `github` 一个渠道。`app/build.gradle.kts` 里的 `fdroid` 口味（`SELF_UPDATE=false` +
+  `app/src/fdroid/AndroidManifest.xml` 移除 `REQUEST_INSTALL_PACKAGES`）**保留但不启用、不出产物**，
+  F-Droid 渠道 2026-12-10 已决定不做；对外文档里不要再提它。
+- 官方版装前会比对签名，不一致时用人话解释「换个签名的包得先卸载」。
 
 - 构建前先 `gradle.bat --stop` 并删 `app\build`，脏编译会出现「清单写新版、dex 还是旧版」。
 - 推送：`github` = GitHub，`origin` = Gitee；推送加 `-c http.schannelCheckRevoke=false`。
