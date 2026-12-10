@@ -1,9 +1,13 @@
 """发布前自检：releases 页写的版本号，必须和 APK 里实际的版本号一致。
 
 用法：
-    python tools/check_release.py                     # 默认查 app/build/outputs/apk/release/app-release.apk
+    python tools/check_release.py                     # 默认查 github 渠道的包
+    python tools/check_release.py --flavor fdroid     # 查 F-Droid 渠道的包
     python tools/check_release.py path/to/x.apk       # 查指定包
     python tools/check_release.py x.apk 1.0.4.2       # 同时核对「这次要发的版本号」
+
+两个渠道（github / fdroid）共用同一个版本号，产物分别落在
+app/build/outputs/apk/<渠道>/release/app-<渠道>-release.apk。
 
 检查三件事：
 1. 包里的 versionName 与 app/build.gradle.kts 的 appVersionName 完全一致；
@@ -19,7 +23,15 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GRADLE = os.path.join(ROOT, "app", "build.gradle.kts")
-DEFAULT_APK = os.path.join(ROOT, "app", "build", "outputs", "apk", "release", "app-release.apk")
+
+
+def apk_of(flavor):
+    """渠道 → 产物路径。github 是默认渠道（发布页上挂的就是它）。"""
+    return os.path.join(ROOT, "app", "build", "outputs", "apk", flavor, "release",
+                        f"app-{flavor}-release.apk")
+
+
+DEFAULT_APK = apk_of("github")
 
 AAPT_CANDIDATES = [
     os.path.join(os.environ.get("ANDROID_HOME", ""), "build-tools", "34.0.0", "aapt2.exe"),
@@ -61,8 +73,18 @@ def badging(apk):
 
 
 def main():
-    apk = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_APK
-    want = sys.argv[2] if len(sys.argv) > 2 else None
+    args = [a for a in sys.argv[1:]]
+    flavor = None
+    if "--flavor" in args:
+        i = args.index("--flavor")
+        if i + 1 < len(args):
+            flavor = args[i + 1]
+        args = [a for j, a in enumerate(args) if j not in (i, i + 1)]
+    if flavor and flavor not in ("github", "fdroid"):
+        raise SystemExit("--flavor 只能是 github 或 fdroid")
+
+    apk = args[0] if len(args) > 0 else (apk_of(flavor) if flavor else DEFAULT_APK)
+    want = args[1] if len(args) > 1 else None
 
     if not os.path.exists(apk):
         raise SystemExit("找不到安装包：" + apk)
@@ -70,6 +92,7 @@ def main():
     src = gradle_version()
     pkg_name, pkg_code = badging(apk)
 
+    print("安装包       :", apk)
     print("构建脚本版本 :", src)
     print("包内版本     :", pkg_name, "(versionCode", pkg_code + ")")
     if want:

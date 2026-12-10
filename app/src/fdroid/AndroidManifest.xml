@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  F-Droid 版（fdroid 风味）的清单增量。
+
+  与主清单的差别只有一处：不要「安装应用」这个权限。
+    · INTERNET 仍然保留——这一版还要读 Gitee / GitHub 的发布列表才知道「有没有新版」，
+      只是检查完不下载、不安装，把用户送到 F-Droid 商店页。
+    · REQUEST_INSTALL_PACKAGES 移除：这一版不下载安装包，也不覆盖安装，
+      留着这个权限既没用，又会在商店页上多一条「可安装其他应用」的敏感权限说明。
+      F-Droid 的收录规则本身就禁止「未经明确同意下载可执行文件（含自动更新）」，
+      编译期去掉这条能力，比在运行时拿弹窗去解释更干净。
+
+  主清单里的 FileProvider（updatefile）也保留：它只是把应用缓存目录暴露成一个 content:// 出口，
+  没有任何权限就调不起安装器，留着不影响，删掉反而让 github 与 fdroid 的代码分叉。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+        tools:node="remove" />
+
+</manifest>

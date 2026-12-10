@@ -62,8 +62,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.neurotracee.autoswipe.AppVersion
 import com.neurotracee.autoswipe.AppPrefs
+import com.neurotracee.autoswipe.BuildConfig
 import com.neurotracee.autoswipe.LogBook
 import com.neurotracee.autoswipe.ReleaseDigest
+import com.neurotracee.autoswipe.SignCheck
+import com.neurotracee.autoswipe.StoreLink
 import com.neurotracee.autoswipe.UpdateApk
 import com.neurotracee.autoswipe.Updater
 import kotlinx.coroutines.Dispatchers
@@ -211,6 +214,11 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
     var pleading by remember(r) { mutableStateOf(false) }
     val tryClose: () -> Unit = { if (pleading) onClose() else pleading = true }
 
+    // 两个渠道按钮名字不一样：官方版是「立即更新」，商店版只能是「去 F-Droid 更新」，
+    // 说明文字里跟着换，免得用户去找一个不存在的按钮。
+    val primaryLabel = if (BuildConfig.SELF_UPDATE) tr("立即更新", "Update now")
+    else tr("去 F-Droid 更新", "Update in F-Droid")
+
     // 版本列表和翻页状态放在这里，让「下载」那一块也能看见用户翻到了哪一版
     val entries = remember(r) {
         r.history.ifEmpty { listOf(Updater.Entry(r.latest, r.url, r.page, r.strong, "", r.digest)) }
@@ -250,7 +258,10 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
                         tr("不更新也能照常用，只是新版顺手修了几个小毛病，用起来更稳。\n\n", "You can keep using the old build; the new one just smooths a few rough edges.\n\n") +
                             tr("下次打开还会再提醒一次，到时候想换也来得及。", "You'll be reminded once next launch, so there's still time to switch.")
                     hasDigest ->
-                        tr("当前是 v", "You are on v") + r.current + tr("。下面是最近几版的说明，可以左右滑动翻看；说明只是说明，点「立即更新」装的永远是最新版 v" + r.latest + "。", "; the notes for the latest few versions are below — swipe through them if you like, but “Update now” always installs the latest v" + r.latest + ".")
+                        tr("当前是 v", "You are on v") + r.current + tr(
+                            "。下面是最近几版的说明，可以左右滑动翻看；说明只是说明，点「" + primaryLabel + "」拿到的永远是最新版 v" + r.latest + "。",
+                            "; the notes for the latest few versions are below — swipe through them if you like, but “" + primaryLabel + "” always gets you the latest v" + r.latest + "."
+                        )
                     strong ->
                         tr("当前是 v", "You are on v") + r.current + tr("。这一版修了一直在影响使用的问题，强烈建议尽快换上——", "; this build fixes problems that were affecting normal use, so updating soon is worth it —") +
                             tr("更新只要一分钟，原来的设置和用法都不变。", " it takes a minute and your settings stay as they are.")
@@ -272,28 +283,44 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
 
             Spacer(Modifier.height(10.dp))
             SoftCard(tint = accent.copy(alpha = 0.06f), stroke = accent.copy(alpha = 0.20f)) {
-                UpdateActionBlock(
-                    latest = entries.first(),
-                    viewing = curEntry,
-                    installed = r.current,
-                    accent = accent,
-                    onOpenBrowser = { openUrlInBrowser(ctx, entries.first().url) },
-                    onCopyLink = { copyLink(ctx, entries.first().url) },
-                    onSaveApk = {
-                        scope.launch {
-                            val msg = UpdateApk.saveApk(ctx, curEntry.url, curEntry.version)
+                if (BuildConfig.SELF_UPDATE) {
+                    UpdateActionBlock(
+                        latest = entries.first(),
+                        viewing = curEntry,
+                        installed = r.current,
+                        accent = accent,
+                        onOpenBrowser = { openUrlInBrowser(ctx, entries.first().url) },
+                        onCopyLink = { copyLink(ctx, entries.first().url) },
+                        onSaveApk = {
+                            scope.launch {
+                                val msg = UpdateApk.saveApk(ctx, curEntry.url, curEntry.version)
+                                Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                            }
+                        },
+                        onSaveLog = {
+                            val msg = UpdateApk.saveText(
+                                ctx,
+                                "AutoSwipe-log-" + curEntry.version + ".txt",
+                                LogBook.readAll(ctx)
+                            )
                             Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
                         }
-                    },
-                    onSaveLog = {
-                        val msg = UpdateApk.saveText(
-                            ctx,
-                            "AutoSwipe-log-" + curEntry.version + ".txt",
-                            LogBook.readAll(ctx)
-                        )
-                        Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
-                    }
-                )
+                    )
+                } else {
+                    StoreActionBlock(
+                        latest = entries.first(),
+                        installed = r.current,
+                        accent = accent,
+                        onSaveLog = {
+                            val msg = UpdateApk.saveText(
+                                ctx,
+                                "AutoSwipe-log-" + curEntry.version + ".txt",
+                                LogBook.readAll(ctx)
+                            )
+                            Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                        }
+                    )
+                }
             }
         }
 
@@ -316,7 +343,11 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = accent)
                 ) {
-                    Text(tr("好，现在更新", "Update now"), fontSize = 13.sp)
+                    Text(
+                        if (BuildConfig.SELF_UPDATE) tr("好，现在更新", "Update now")
+                        else tr("好，去 F-Droid", "Open F-Droid"),
+                        fontSize = 13.sp
+                    )
                 }
             }
         }
@@ -584,6 +615,146 @@ private fun UpdateActionBlock(
                 lineHeight = 15.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
                 modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+    }
+}
+
+/**
+ * F-Droid 版（[BuildConfig.SELF_UPDATE] = false）的更新块。
+ *
+ * 这一版在编译期就没有「下载并覆盖安装」的能力，所以这里只做三件事：
+ * 1. 先把原因说清楚：商店版和官方版是两个签名，互相覆盖安装必然失败；
+ * 2. 给一个去商店的主按钮（`market://` 优先，没客户端就落到 f-droid.org 包页）；
+ * 3. 顺手留 GitHub / Gitee 发布页的入口，但把「切过去要先卸载、轨迹会丢」写明。
+ *
+ * 附带一条自检：把本机签名指纹读出来，判断当前装的是商店版还是官方签名版，
+ * 据此换用不同的说法——这比去猜「是哪个市场装的」可靠得多。
+ */
+@Composable
+private fun StoreActionBlock(
+    latest: Updater.Entry,
+    installed: String,
+    accent: Color,
+    onSaveLog: () -> Unit
+) {
+    val ctx = LocalContext.current
+    val official = remember(ctx) { SignCheck.isOfficial(ctx) }
+    val finger = remember(ctx) { SignCheck.current(ctx) }
+    val hasStore = remember(ctx) { StoreLink.hasStore(ctx) }
+    var note by remember { mutableStateOf("") }
+
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            tr(
+                "当前 v$installed，最新 v${latest.version}。这一版由 F-Droid 编译并签名：应用内不下载、也不安装任何安装包，更新统一在 F-Droid 里完成。",
+                "You are on v$installed; latest is v${latest.version}. This build is compiled and signed by F-Droid, so it never downloads or installs a package itself — updates happen inside F-Droid."
+            ),
+            fontSize = 11.5.sp,
+            lineHeight = 18.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(Modifier.height(8.dp))
+        Text(
+            tr(
+                "自检：本机签名 ${SignCheck.short(finger)}（" +
+                    (if (official) "官方签名，不是商店版" else "F-Droid 商店签名") + "）· " +
+                    (if (hasStore) "已检测到 F-Droid 客户端" else "未检测到 F-Droid 客户端，将打开网页"),
+                "Check: signature ${SignCheck.short(finger)} (" +
+                    (if (official) "official build, not from F-Droid" else "signed by F-Droid") + ") · " +
+                    (if (hasStore) "F-Droid client found" else "no F-Droid client; the web page will open")
+            ),
+            fontSize = 10.5.sp,
+            lineHeight = 16.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
+        )
+
+        Spacer(Modifier.height(10.dp))
+        Button(
+            onClick = {
+                val ok = StoreLink.open(ctx)
+                note = if (ok) "" else tr(
+                    "没能打开商店页，请手动打开 F-Droid 搜 AutoSwipe。",
+                    "Could not open the store page — open F-Droid and search for AutoSwipe."
+                )
+            },
+            shape = RoundedCornerShape(10.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = accent),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                if (official) tr("去 F-Droid 看这一版", "Open this app on F-Droid")
+                else tr("去 F-Droid 更新到 v${latest.version}", "Update to v${latest.version} in F-Droid"),
+                fontSize = 12.5.sp
+            )
+        }
+
+        if (note.isNotBlank()) {
+            Spacer(Modifier.height(6.dp))
+            Text(note, fontSize = 11.sp, lineHeight = 16.sp, color = DangerRed)
+        }
+
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = { openUrlInBrowser(ctx, Updater.RELEASES_PAGE) },
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.weight(1f)
+            ) { Text(tr("GitHub 发布页", "GitHub releases"), fontSize = 11.sp) }
+            OutlinedButton(
+                onClick = { openUrlInBrowser(ctx, Updater.GITEE_PAGE) },
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.weight(1f)
+            ) { Text(tr("Gitee 发布页", "Gitee releases"), fontSize = 11.sp) }
+        }
+
+        Spacer(Modifier.height(4.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            TextButton(onClick = { copyLink(ctx, StoreLink.STORE_PAGE) }) {
+                Text(tr("复制商店链接", "Copy store link"), fontSize = 11.sp)
+            }
+            TextButton(onClick = onSaveLog) {
+                Text(tr("保存日志", "Save logs"), fontSize = 11.sp)
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            tr(
+                "为什么建议走商店：商店版和这里的官方包是两个签名，谁也不能覆盖谁——" +
+                    "硬装只会得到一句「应用未安装」。真的想从 GitHub / Gitee 的包换过来（或者换回去），" +
+                    "必须先卸载，而卸载会把设置和录好的轨迹一起清掉。",
+                "Why the store is the recommended path: the F-Droid build and the official package here are " +
+                    "signed with different keys, so neither can overwrite the other — trying only yields " +
+                    "“App not installed”. Switching between them requires uninstalling first, and that clears " +
+                    "your settings and recorded paths."
+            ),
+            fontSize = 10.5.sp,
+            lineHeight = 16.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f)
+        )
+
+        if (official) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                tr(
+                    "你现在装的是官方签名版，商店那一版盖不上去。要用商店版，得先卸载本应用（轨迹会丢），再去 F-Droid 装。",
+                    "You are on the official build, which the store version cannot overwrite. To use the store " +
+                        "build, uninstall this app first (your paths will be lost), then install from F-Droid."
+                ),
+                fontSize = 10.5.sp,
+                lineHeight = 16.sp,
+                color = accent
             )
         }
     }

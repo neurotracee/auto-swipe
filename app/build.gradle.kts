@@ -63,6 +63,33 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    /**
+     * 两个渠道，各自出一个安装包，版本号完全一致（versionCode 也一样）：
+     *
+     * - `github`：从 GitHub / Gitee 发布页下载的版本。保留「自己下载安装包、交给系统安装器」的能力，
+     *   所以 `SELF_UPDATE = true`，清单里保留 REQUEST_INSTALL_PACKAGES。
+     * - `fdroid`：提交给 F-Droid 由它自己编译签名的版本。`SELF_UPDATE = false`，
+     *   编译期就把「下载并覆盖安装」这条路关掉，更新统一引导到 F-Droid 商店页；
+     *   联网权限仍然保留（要读发布列表比对版本），安装未知应用的权限在 fdroid 清单里被移除。
+     *
+     * 为什么要拆两版而不是运行时判断：F-Droid 用自己的密钥重签，与官方签名不同，
+     * 同包名互相覆盖必然 INSTALL_FAILED_UPDATE_INCOMPATIBLE，只有「这一版压根没有自更新」才真正不失败。
+     */
+    flavorDimensions += "channel"
+
+    productFlavors {
+        create("github") {
+            dimension = "channel"
+            buildConfigField("boolean", "SELF_UPDATE", "true")
+            buildConfigField("String", "CHANNEL_LABEL", "\"GitHub\"")
+        }
+        create("fdroid") {
+            dimension = "channel"
+            buildConfigField("boolean", "SELF_UPDATE", "false")
+            buildConfigField("String", "CHANNEL_LABEL", "\"F-Droid\"")
+        }
+    }
+
     kotlinOptions {
         jvmTarget = "17"
         freeCompilerArgs += listOf("-opt-in=kotlin.RequiresOptIn")

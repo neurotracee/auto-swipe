@@ -135,6 +135,31 @@ object UpdateApk {
             val msg = e.message?.takeIf { it.isNotBlank() } ?: tr("下载没完成", "Download did not finish")
             return Fetched(Outcome.Failed(msg))
         }
+
+        // 装之前先自己验一遍签名：签名不同的话系统只会丢一句「应用未安装」，
+        // 用户完全看不出原因。这里提前说清楚，比让系统闷着拒绝好。
+        if (!SignCheck.canOverwrite(ctx, apk)) {
+            val mine = SignCheck.current(ctx)
+            val theirs = SignCheck.ofApk(ctx, apk)
+            LogBook.ev(
+                "更新", "签名不一致，拒绝安装", "本机=" + SignCheck.short(mine) + " 包=" + SignCheck.short(theirs),
+                LogBook.Outcome.DENY, "签名不同，覆盖安装必被系统拒绝"
+            )
+            return Fetched(
+                Outcome.Failed(
+                    tr(
+                        "下载到的安装包签名和当前应用不一样，系统不会允许覆盖安装（只会显示「应用未安装」）。\n" +
+                            "你现在装的可能是 F-Droid 商店版：商店版与本页的官方包签名不同，只能回 F-Droid 更新；" +
+                            "确实想换成官方包，需要先卸载（设置与轨迹会一起清掉）再装。",
+                        "The downloaded APK is signed differently, so Android will refuse to overwrite " +
+                            "(it only says “App not installed”). You may be on the F-Droid build: its signature " +
+                            "differs from the official package here, so please update through F-Droid. To switch to " +
+                            "the official build, uninstall first (settings and paths are cleared)."
+                    )
+                ),
+                apk
+            )
+        }
         return Fetched(install(ctx, apk), apk)
     }
 

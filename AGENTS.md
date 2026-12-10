@@ -116,14 +116,19 @@
 ## 七、常用命令（本机）
 
 ```powershell
-# 构建
+# 构建（两个渠道，版本号一致；发布页用的是 github）
 $env:JAVA_HOME="C:\Users\YB\.workbuddy\toolchains\android\jdk-17"
 $env:ANDROID_HOME="C:\Users\YB\.workbuddy\toolchains\android\sdk"
-& "C:\Users\YB\.workbuddy\toolchains\android\gradle\bin\gradle.bat" assembleRelease --console=plain
+& "C:\Users\YB\.workbuddy\toolchains\android\gradle\bin\gradle.bat" assembleGithubRelease assembleFdroidRelease --console=plain
 
-# 发版自检（版本、包名、体积）
-python tools\check_release.py app\build\outputs\apk\release\app-release.apk <版本号>
+# 发版自检（版本、包名、体积）；渠道不对就换 --flavor
+python tools\check_release.py --flavor github <版本号>
+python tools\check_release.py --flavor fdroid
 ```
+
+- 渠道差异只有两处：`app/build.gradle.kts` 的 `productFlavors`（`SELF_UPDATE`）、
+  `app/src/fdroid/AndroidManifest.xml`（移除 `REQUEST_INSTALL_PACKAGES`，保留 `INTERNET`）。
+  F-Droid 版更新只跳商店，不下载不安装；官方版装前会比对签名，不一致时用人话解释。
 
 - 构建前先 `gradle.bat --stop` 并删 `app\build`，脏编译会出现「清单写新版、dex 还是旧版」。
 - 推送：`github` = GitHub，`origin` = Gitee；推送加 `-c http.schannelCheckRevoke=false`。

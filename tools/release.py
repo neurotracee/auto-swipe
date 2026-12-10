@@ -3,6 +3,10 @@
 - 正文里的 {{README}} 会按平台替换成各自仓库的 README 地址
 - 同一个版本重复执行时：已存在的 Release 走 PATCH 更新正文（不删除重建），
   资产里已有同名附件就跳过，没有才补
+- 从 1.1.8.1033 起工程分两个渠道（github / fdroid），产物分别落在
+  app/build/outputs/apk/<渠道>/release/app-<渠道>-release.apk。
+  发布页上挂的永远是 github 渠道（能自助更新）；fdroid 渠道交给 F-Droid 自己编译，
+  本地打出来的那份只用于自检，不上传、也不参与发布。
 用法：python tools/release.py 1.1.8.1032
 """
 import io
@@ -109,9 +113,10 @@ def main():
     md = os.path.join(BASE, "docs", "releases", f"{tag}.md")
     with io.open(md, encoding="utf-8") as f:
         tpl = f.read().strip()
-    apk = os.path.join(BASE, "app", "build", "outputs", "apk", "release", "app-release.apk")
+    apk = os.path.join(BASE, "app", "build", "outputs", "apk", "github", "release",
+                       "app-github-release.apk")
     if not os.path.exists(apk):
-        print("找不到 APK，先 assembleRelease")
+        print("找不到 APK，先 assembleGithubRelease")
         return 1
     keep = os.path.join(r"D:\android-build\AutoSwipe", f"AutoSwipe-{ver}.apk")
     if os.path.isdir(os.path.dirname(keep)):
