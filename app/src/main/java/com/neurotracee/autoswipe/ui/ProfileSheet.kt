@@ -159,12 +159,36 @@ fun ProfileSheet(onClose: () -> Unit) {
             )
         }
 
+        // 预设：一句话把参数调好的那几套，点一下就开始用，之后照样能改
+        if (list.size < Profiles.MAX) {
+            CardGap(14)
+            CardEyebrow(tr("常用预设", "Presets"))
+            CardGap(8)
+            Profiles.presets.chunked(2).forEachIndexed { rowIndex, row ->
+                if (rowIndex > 0) CardGap(8)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { preset ->
+                        Chip("＋ " + preset.displayName()) {
+                            Profiles.addPreset(preset)
+                        }
+                    }
+                }
+            }
+            CardGap(8)
+            CardHint(
+                tr(
+                    "加进来就是一套完整参数，想改力度再自己调。",
+                    "Adds a full set of parameters — tune it afterwards if you like."
+                )
+            )
+        }
+
         CardGap(10)
         Box(Modifier.fillMaxWidth()) {
             CardHint(
                 tr(
-                    "开着小球时，长按小球可以直接切到下一套并弹一句提示。",
-                    "With the ball on, press and hold it to jump to the next scene."
+                    "开着小球时，长按小球会把这几套绕成一圈，把球往哪边转就切到哪套，松手生效。",
+                    "With the ball on, press and hold: the scenes fan out in a ring — aim at one, release to switch."
                 )
             )
         }

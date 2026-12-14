@@ -47,11 +47,17 @@ class BallController(
     private var startY = 0
     private var dragging = false
 
-    /** 按下时刻，用来区分「点一下」和「长按切场景」 */
+    /** 按下时刻，用来区分「点一下」和「长按开环形菜单」 */
     private var downAt = 0L
 
     /** 长按门槛：500ms，和系统 LongPress 一致，太短会和拖动抢 */
     private val longPressMs = 500L
+
+    /** 按住到点就弹环形菜单；手指一动（判成拖动）就撤掉这个任务 */
+    private val longPressTask = Runnable { beginRadial() }
+
+    /** 弹出的环形场景菜单；非空期间手指的移动/抬起都归它处理，球不再跟着走 */
+    private var radial: RadialMenu? = null
 
     /** 1 = 大球，0 = 小点；动画期间取中间值 */
     private var frac = 1f
@@ -99,6 +105,9 @@ class BallController(
 
     fun hide() {
         cancelAutoCollapse()
+        handler.removeCallbacks(longPressTask)
+        radial?.dismiss()
+        radial = null
         anim?.cancel()
         ripple?.let {
             it.stop()
@@ -234,13 +243,23 @@ class BallController(
                 startY = p.y
                 dragging = false
                 view.setPressedState(true)
+                // 按住不动到 500ms 就弹环形菜单；中途一旦被判定成拖动，这里会被撤掉
+                handler.postDelayed(longPressTask, longPressMs)
                 return true
             }
 
             MotionEvent.ACTION_MOVE -> {
+                // 菜单已经摊开：手指的移动全部变成「指到了哪一片」，球待着别动
+                radial?.let {
+                    it.track(event.rawX, event.rawY)
+                    return true
+                }
                 val dx = event.rawX - downRawX
                 val dy = event.rawY - downRawY
-                if (!dragging && (abs(dx) > slop || abs(dy) > slop)) dragging = true
+                if (!dragging && (abs(dx) > slop || abs(dy) > slop)) {
+                    dragging = true
+                    handler.removeCallbacks(longPressTask)
+                }
                 if (dragging) {
                     val (sw, sh) = screenSize()
                     p.x = clamp(startX + dx.toInt(), 0, (sw - p.width).coerceAtLeast(0))
@@ -252,21 +271,23 @@ class BallController(
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 view.setPressedState(false)
+                handler.removeCallbacks(longPressTask)
+
+                // 环形菜单这段：松手就按当时指到的那一片算数，没指到等于取消
+                radial?.let { menu ->
+                    val at = menu.release()
+                    menu.dismiss()
+                    radial = null
+                    dragging = false
+                    if (event.actionMasked == MotionEvent.ACTION_UP && at >= 0) {
+                        applyPicked(at)
+                    }
+                    return true
+                }
+
                 val tapped = !dragging && event.actionMasked == MotionEvent.ACTION_UP
-                val longPressed = tapped && (SystemClock.uptimeMillis() - downAt) >= longPressMs
                 if (dragging) {
                     AppPrefs.saveBallPos(p.x, p.y)
-                } else if (longPressed && !collapsed) {
-                    // 长按：切到下一套场景，名字用 toast 报出来，不弹窗挡视频
-                    val next = Profiles.cycle()
-                    if (next != null) {
-                        LogBook.ev("场景", "长按小球切场景", "名=" + next.name, LogBook.Outcome.OK,
-                            "当前=" + Profiles.sceneSummary(next.scene))
-                        toastScene(next.name)
-                        if (running) scheduleAutoCollapse()
-                    } else {
-                        toastScene(null)
-                    }
                 } else if (tapped) {
                     if (collapsed) {
                         // 缩成点时点一下只负责「弹回来」，不误触开关
@@ -283,12 +304,57 @@ class BallController(
         return false
     }
 
+    /**
+     * 长按到点：绕球摊开场景菜单。
+     * 只有一套场景时不值得弹东西，直接说一句去设置里加。
+     */
+    private fun beginRadial() {
+        if (params == null || radial != null || dragging) return
+        val p = params ?: return
+        // 缩成小点时球很小，误触长按的概率高，不给它开菜单
+        if (collapsed) return
+        val list = Profiles.items
+        if (list.size < 2) {
+            toastScene(null)
+            return
+        }
+        val (sw, sh) = screenSize()
+        val menu = RadialMenu(
+            ctx = ctx,
+            labels = list.map { it.name },
+            currentIndex = list.indexOfFirst { it.id == Profiles.activeId },
+            centerX = p.x + p.width / 2,
+            centerY = p.y + p.height / 2,
+            screenW = sw,
+            screenH = sh
+        )
+        if (!menu.show()) return
+        radial = menu
+        view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        LogBook.ev("场景", "长按弹出环形菜单", "共=" + menu.count + " 套", LogBook.Outcome.OK,
+            "把球往某一片转过去，松手生效")
+    }
+
+    /** 环形菜单松手后真正切过去 */
+    private fun applyPicked(index: Int) {
+        val list = Profiles.items
+        val p = list.getOrNull(index) ?: return
+        LogBook.ev("场景", "环形菜单选场景", "名=" + p.name, LogBook.Outcome.OK,
+            "手指方向第 " + (index + 1) + " 片")
+        Profiles.apply(p.id)
+        toastScene(p.name)
+        if (running) scheduleAutoCollapse()
+    }
+
     private fun toastScene(name: String?) {
         val zh = AppPrefs.lang != "en"
         val msg = when {
-            name == null && zh -> "只有一套场景，去设置里可以再加"
+            name == null && zh -> "只有这一套场景，去设置里可以再加几套"
             name == null -> "Only one scene — add more in Settings"
+            // 切完没在跑：提醒一下还得点球才开始，不然用户会以为没生效
+            zh && !running -> "已切到「" + name + "」，点小球开始"
             zh -> "已切到「" + name + "」"
+            !running -> "Scene: " + name + " · tap the ball to start"
             else -> "Scene: " + name
         }
         runCatching {

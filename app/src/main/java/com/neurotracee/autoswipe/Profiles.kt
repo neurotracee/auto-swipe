@@ -44,6 +44,19 @@ data class Profile(
 )
 
 /**
+ * 内置预设：常见的几种刷法先备好，用户点一下就有，不必从零调四个参数。
+ * 只是「起点」，加进去之后照样能改名、能再微调。
+ */
+data class Preset(
+    val key: String,
+    val zh: String,
+    val en: String,
+    val scene: Scene
+) {
+    fun displayName(): String = if (AppPrefs.lang == "en") en else zh
+}
+
+/**
  * 场景库：存成一条 JSON 放在同一个 SharedPreferences 里，最多 [MAX] 套。
  *
  * 切换场景 = 把这一套的参数整批写回 [AppPrefs]（一次落盘、一条日志），
@@ -57,6 +70,34 @@ object Profiles {
 
     /** 上限只是防手滑存一堆，不是功能限制 */
     const val MAX = 12
+
+    /**
+     * 内置预设。数值只是「像那样刷」的合理起点：
+     * 短视频翻得快、间隔短；小说一页要看一会儿，所以固定 10s 且放慢轨迹；
+     * 长文更慢；横向图集往左滑、间隔和短视频差不多。
+     */
+    val presets: List<Preset> = listOf(
+        Preset(
+            "short", "短视频", "Short video",
+            Scene(dir = "up", gapMode = "random", gapMin = 3, gapMax = 15,
+                speedMode = "fixed", speedFixed = 1f)
+        ),
+        Preset(
+            "novel", "小说", "Novel",
+            Scene(dir = "up", gapMode = "fixed", gapFixed = 10,
+                speedMode = "fixed", speedFixed = 0.8f)
+        ),
+        Preset(
+            "article", "长文", "Long read",
+            Scene(dir = "up", gapMode = "fixed", gapFixed = 22,
+                speedMode = "fixed", speedFixed = 0.7f)
+        ),
+        Preset(
+            "gallery", "横向图集", "Gallery",
+            Scene(dir = "left", gapMode = "fixed", gapFixed = 6,
+                speedMode = "fixed", speedFixed = 1f)
+        )
+    )
 
     val items = mutableStateListOf<Profile>()
 
@@ -75,12 +116,16 @@ object Profiles {
         load()
         if (items.isEmpty()) {
             // 老用户升级上来：把「现在这一套」直接收成第一套，不用他重新配一遍
-            val first = Profile(newId(), "默认", AppPrefs.sceneNow())
+            val first = Profile(newId(), if (AppPrefs.lang == "en") "Default" else "默认", AppPrefs.sceneNow())
             items.add(first)
+            // 再把最常用的两套预设（短视频、小说）一起备好：
+            // 这样第一次长按悬浮球，环里就有的可切，不用先去设置里造场景
+            presets.take(2).forEach { items.add(Profile(newId(), it.displayName(), it.scene)) }
             activeId = first.id
             persist()
             LogBook.ev(
-                "场景", "建立首个场景", "名=默认", LogBook.Outcome.OK,
+                "场景", "建立首个场景", "名=" + first.name + " 另加 " + items.size + " 套预设",
+                LogBook.Outcome.OK,
                 "从当前设置生成，" + sceneSummary(first.scene)
             )
         } else {
@@ -99,6 +144,23 @@ object Profiles {
         items.add(p)
         persist()
         LogBook.ev("场景", "新建场景", "名=" + p.name, LogBook.Outcome.OK, "从当前设置复制")
+        return p
+    }
+
+    /** 从内置预设加一套；同名就自动补个序号，不覆盖用户已有的 */
+    fun addPreset(preset: Preset): Profile? {
+        if (items.size >= MAX) return null
+        val base = preset.displayName()
+        var name = base
+        var n = 2
+        while (items.any { it.name == name }) {
+            name = base + " " + n
+            n++
+        }
+        val p = Profile(newId(), name, preset.scene)
+        items.add(p)
+        persist()
+        LogBook.ev("场景", "添加预设场景", "名=" + name, LogBook.Outcome.OK, sceneSummary(p.scene))
         return p
     }
 
