@@ -47,6 +47,12 @@ class BallController(
     private var startY = 0
     private var dragging = false
 
+    /** 按下时刻，用来区分「点一下」和「长按切场景」 */
+    private var downAt = 0L
+
+    /** 长按门槛：500ms，和系统 LongPress 一致，太短会和拖动抢 */
+    private val longPressMs = 500L
+
     /** 1 = 大球，0 = 小点；动画期间取中间值 */
     private var frac = 1f
     private var anim: ValueAnimator? = null
@@ -223,6 +229,7 @@ class BallController(
             MotionEvent.ACTION_DOWN -> {
                 downRawX = event.rawX
                 downRawY = event.rawY
+                downAt = SystemClock.uptimeMillis()
                 startX = p.x
                 startY = p.y
                 dragging = false
@@ -246,8 +253,20 @@ class BallController(
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 view.setPressedState(false)
                 val tapped = !dragging && event.actionMasked == MotionEvent.ACTION_UP
+                val longPressed = tapped && (SystemClock.uptimeMillis() - downAt) >= longPressMs
                 if (dragging) {
                     AppPrefs.saveBallPos(p.x, p.y)
+                } else if (longPressed && !collapsed) {
+                    // 长按：切到下一套场景，名字用 toast 报出来，不弹窗挡视频
+                    val next = Profiles.cycle()
+                    if (next != null) {
+                        LogBook.ev("场景", "长按小球切场景", "名=" + next.name, LogBook.Outcome.OK,
+                            "当前=" + Profiles.sceneSummary(next.scene))
+                        toastScene(next.name)
+                        if (running) scheduleAutoCollapse()
+                    } else {
+                        toastScene(null)
+                    }
                 } else if (tapped) {
                     if (collapsed) {
                         // 缩成点时点一下只负责「弹回来」，不误触开关
@@ -262,6 +281,19 @@ class BallController(
             }
         }
         return false
+    }
+
+    private fun toastScene(name: String?) {
+        val zh = AppPrefs.lang != "en"
+        val msg = when {
+            name == null && zh -> "只有一套场景，去设置里可以再加"
+            name == null -> "Only one scene — add more in Settings"
+            zh -> "已切到「" + name + "」"
+            else -> "Scene: " + name
+        }
+        runCatching {
+            android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun overlayType(): Int =

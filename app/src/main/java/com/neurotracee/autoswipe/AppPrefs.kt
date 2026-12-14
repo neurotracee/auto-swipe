@@ -536,6 +536,89 @@ object AppPrefs {
         sp?.edit()?.putFloat("pathAspect", v)?.apply()
     }
 
+    // ------------------------------------------------------------ 场景（多套配置）
+
+    /**
+     * 把「现在这一套参数」读成一个 [Scene]，用来存新场景或对比改动。
+     * 只收跟滑动行为有关的部分，主题、语言、更新源这些不进场景。
+     */
+    fun sceneNow(): Scene = Scene(
+        dir = direction,
+        gapMode = gapMode,
+        gapMin = gapMinSec,
+        gapMax = gapMaxSec,
+        gapFixed = gapFixedSec,
+        speedMode = speedMode,
+        speedMin = speedMin,
+        speedMax = speedMax,
+        speedFixed = speedFixed,
+        pathSource = pathSource,
+        recordedPaths = recordedPaths,
+        seqDigits = seqDigits,
+        seqModes = seqModes,
+        seqOn = seqOn,
+        jitter = pathJitter,
+        aspect = pathAspect
+    )
+
+    /**
+     * 整批换成另一套参数：一次落盘、一条日志。
+     * 逐项调 updateXxx 也能达到同样效果，但会一口气写七八条日志，切个场景刷屏看不清。
+     */
+    fun applyScene(s: Scene, name: String, logSwitch: Boolean = true) {
+        direction = if (s.dir in DIRECTIONS) s.dir else "up"
+        gapMode = if (s.gapMode == "fixed") "fixed" else "random"
+        gapMinSec = s.gapMin.coerceIn(MIN_GAP_SEC, MAX_GAP_SEC)
+        gapMaxSec = s.gapMax.coerceIn(gapMinSec, MAX_GAP_SEC)
+        gapFixedSec = s.gapFixed.coerceIn(MIN_GAP_SEC, MAX_GAP_SEC)
+        speedMode = if (s.speedMode == "random") "random" else "fixed"
+        speedMin = s.speedMin.takeIf { it.isFinite() }?.coerceIn(MIN_SPEED, MAX_SPEED) ?: 0.9f
+        speedMax = s.speedMax.takeIf { it.isFinite() }?.coerceIn(speedMin, MAX_SPEED) ?: 1.1f
+        speedFixed = s.speedFixed.takeIf { it.isFinite() }?.coerceIn(MIN_SPEED, MAX_SPEED) ?: 1f
+        recordedPaths = s.recordedPaths
+        seqDigits = s.seqDigits.filter { it in '1'..'4' }.take(8)
+        seqModes = buildString {
+            for (i in seqDigits.indices) append(if (s.seqModes.getOrNull(i) == 'm') 'm' else 'a')
+        }
+        seqOn = s.seqOn && seqDigits.isNotBlank()
+        pathSource = when {
+            s.pathSource == "manual" && recordedPaths.isNotBlank() -> "manual"
+            s.pathSource == "sequence" && seqDigits.isNotBlank() -> "sequence"
+            else -> "auto"
+        }
+        useRecorded = pathSource == "manual" ||
+            (pathSource == "sequence" && seqModes.contains('m'))
+        pathJitter = s.jitter
+        pathAspect = s.aspect.takeIf { it in 0.3f..5f } ?: 2.2f
+        sp?.edit()
+            ?.putString("direction", direction)
+            ?.putString("gapMode", gapMode)
+            ?.putInt("gapMinSec", gapMinSec)
+            ?.putInt("gapMaxSec", gapMaxSec)
+            ?.putInt("gapFixedSec", gapFixedSec)
+            ?.putString("speedMode", speedMode)
+            ?.putFloat("speedMin", speedMin)
+            ?.putFloat("speedMax", speedMax)
+            ?.putFloat("speedFixed", speedFixed)
+            ?.putString("recordedPaths", recordedPaths)
+            ?.putString("seqDigits", seqDigits)
+            ?.putString("seqModes", seqModes)
+            ?.putBoolean("seqOn", seqOn)
+            ?.putString("pathSource", pathSource)
+            ?.putBoolean("useRecorded", useRecorded)
+            ?.putBoolean("pathJitter", pathJitter)
+            ?.putFloat("pathAspect", pathAspect)
+            ?.apply()
+        if (logSwitch) {
+            LogBook.ev(
+                "场景", "切换场景", "名=$name",
+                LogBook.Outcome.OK,
+                "方向=" + PathCodec.dirLabelZh(direction) + " 节奏=" + gapSummaryLog() +
+                    " 轨迹=" + srcLabel(pathSource) + " 速度=" + speedSummary()
+            )
+        }
+    }
+
     /** 点了「同意并继续」才写入，之后同一协议版本不再打扰 */
     fun markAgreed(version: String) {
         agreeVersion = version

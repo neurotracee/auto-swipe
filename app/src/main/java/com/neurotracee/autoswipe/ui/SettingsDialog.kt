@@ -59,6 +59,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.neurotracee.autoswipe.AppPrefs
 import com.neurotracee.autoswipe.AppState
 import com.neurotracee.autoswipe.AppVersion
+import com.neurotracee.autoswipe.Profiles
 import com.neurotracee.autoswipe.R
 import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
@@ -242,6 +243,7 @@ private fun RootPage(
     var autoCollapse by remember { mutableStateOf(AppPrefs.ballAutoCollapse) }
     var collapseSec by remember { mutableStateOf(AppPrefs.ballCollapseSec) }
     val ballVisible = AppState.ballVisible
+    var showProfiles by remember { mutableStateOf(false) }
 
     Column(
         Modifier
@@ -417,6 +419,53 @@ private fun RootPage(
 
         CardGap(10)
         SoftCard {
+            CardEyebrow(tr("场景", "Scenes"))
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        Profiles.active?.name ?: tr("默认", "Default"),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        Profiles.active?.let { Profiles.sceneSummary(it.scene) }
+                            ?: tr("方向 · 节奏 · 轨迹", "Direction · pace · path"),
+                        fontSize = 11.5.sp,
+                        lineHeight = 17.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(BrandBlue.copy(alpha = 0.12f))
+                        .border(1.dp, BrandBlue.copy(alpha = 0.45f), RoundedCornerShape(999.dp))
+                        .clickable { showProfiles = true }
+                        .padding(horizontal = 13.dp, vertical = 7.dp)
+                ) {
+                    Text(
+                        tr("管理", "Manage"),
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = BrandBlue
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            CardHint(
+                tr(
+                    "一套 = 方向 + 节奏 + 速度 + 用哪条轨迹。刷视频、看小说各存一套，换 App 前点一下；长按小球也能切。",
+                    "A scene bundles direction, pace, speed and which path to replay. Save one per app and switch with a tap — or hold the ball."
+                )
+            )
+        }
+
+        CardGap(10)
+        SoftCard {
             CardEyebrow(tr("更新", "Updates"))
             Spacer(Modifier.height(11.dp))
             Segmented(
@@ -523,6 +572,10 @@ private fun RootPage(
                 )
             )
         }
+    }
+
+    if (showProfiles) {
+        ProfileSheet(onClose = { showProfiles = false })
     }
 }
 
