@@ -82,7 +82,9 @@ object Updater {
         val strong: Boolean,
         /** 发布日期（yyyy-mm-dd），读不到就是空串 */
         val date: String,
-        val digest: ReleaseDigest.Digest?
+        val digest: ReleaseDigest.Digest?,
+        /** 发布正文原文：弹窗里图文说明用（图片 / 动图 / 标题都能还原出来） */
+        val rawBody: String = ""
     )
 
     data class Result(
@@ -256,7 +258,7 @@ object Updater {
             // 版本号优先取安装包名里的；取不到就用这条发布自己的 tag（v1.1.2.0 → 1.1.2.0）
             val vv = entryVer ?: ver(rel.optString("tag_name")) ?: continue
             val dl = if (entryVer != null) entryUrl else (apkUrl ?: page)
-            entries.add(Entry(fmt(vv), dl, page, strong, date, ReleaseDigest.of(body)))
+            entries.add(Entry(fmt(vv), dl, page, strong, date, ReleaseDigest.of(body), body))
         }
 
         // 按版本号从高到低，同版本只留一条，最多留 MAX_HISTORY 条
@@ -285,7 +287,7 @@ object Updater {
         }
 
         if (!anyAsset) tagVer?.let { v ->
-            val one = Entry(fmt(v), tagUrl, pageFallback, tagStrong, tagDate, ReleaseDigest.of(tagBody))
+            val one = Entry(fmt(v), tagUrl, pageFallback, tagStrong, tagDate, ReleaseDigest.of(tagBody), tagBody)
             return Result(
                 ok = true, current = current, latest = one.version,
                 hasUpdate = cmp(v, cur) > 0,

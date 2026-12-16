@@ -183,6 +183,13 @@ object AppPrefs {
         private set
 
     /**
+     * 更新弹窗里的「安装时提示开发者身份未验证」说明：用户点了「不再提醒」就记 true，
+     * 以后任何版本都不再展示这条告知（只是不再展示，下载和安装流程本身不受影响）。
+     */
+    var sideloadHintMuted by mutableStateOf(false)
+        private set
+
+    /**
      * 「这台机器默认该走 Gitee 吗」——启动时算一次就固定，之后不再变。
      * 只看系统环境：中文系统直接 Gitee；非中文但人在东八区也按国内网络走；
      * 任何一项取不到一律按 Gitee 兜底。
@@ -240,6 +247,7 @@ object AppPrefs {
         tourVersion = p.getString("tourVersion", "").orEmpty()
         tourMuted = p.getBoolean("tourMuted", false)
         rememberChoice = p.getBoolean("rememberChoice", true)
+        sideloadHintMuted = p.getBoolean("sideloadHintMuted", false)
         // 「记住上次选择」关掉时，每次冷启动都从默认值开始：方向向上、不限时不限次
         if (!rememberChoice) {
             direction = "up"
@@ -325,6 +333,14 @@ object AppPrefs {
             ?.putInt("gapFixedSec", gapFixedSec)
             ?.apply()
         LogBook.ev("设置", "调整每页停留", "旧=$before 新=" + gapSummaryLog(), LogBook.Outcome.OK, "已保存")
+    }
+
+    /** 用户点了「不再提醒」：以后的更新弹窗都不再展示侧载安装提示 */
+    fun muteSideloadHint() {
+        if (sideloadHintMuted) return
+        sideloadHintMuted = true
+        sp?.edit()?.putBoolean("sideloadHintMuted", true)?.apply()
+        LogBook.ev("更新", "关闭侧载安装提示", "不再提醒", LogBook.Outcome.OK, "已记住，之后更新不再展示")
     }
 
     /** 首次引导选完就置位：之后启动不再弹，只有设置里能改 */

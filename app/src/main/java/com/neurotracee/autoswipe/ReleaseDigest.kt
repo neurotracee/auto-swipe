@@ -69,6 +69,23 @@ object ReleaseDigest {
         return Digest(zh, en)
     }
 
+    /**
+     * 按界面语言取发布正文里对应的那一段（中文段 / 英文段）。
+     * 英文界面但正文只有中文时退回中文段，跟 [Digest.pick] 一个脾气；
+     * 两段都空就返回空串。
+     */
+    fun sectionFor(body: String?, en: Boolean): String {
+        val (zhText, enText) = splitLang(body ?: "")
+        val hasZh = zhText.isNotBlank()
+        val hasEn = enText.isNotBlank()
+        return when {
+            en && hasEn -> enText
+            !en && hasZh -> zhText
+            hasEn -> enText
+            else -> if (hasZh) zhText else ""
+        }
+    }
+
     // ------------------------------------------------------------ 语言切分
 
     /** 英文段的起点：第一个「不含汉字、且带 Release Notes」的一级标题 */
@@ -97,6 +114,15 @@ object ReleaseDigest {
             "\u0000${codes.size - 1}\u0000"
         }
         s = Regex("""!\[[^\]]*]\([^)]*\)""").replace(s, "")
+        // HTML：保留 <img> 的 alt 给纯文本兜底用，其余标签（<p> <sub> <br> 等）直接去掉，
+        // 免得旧版发布正文里的 HTML 记号原样糊到弹窗上
+        s = Regex("""<img\b[^>]*>""", RegexOption.IGNORE_CASE).replace(s) { m ->
+            Regex("""alt\s*=\s*"([^"]*)"""", RegexOption.IGNORE_CASE).find(m.value)?.groupValues?.get(1) ?: ""
+        }
+        s = Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE).replace(s, " ")
+        s = Regex("""</?[a-zA-Z][^>]*>""").replace(s, "")
+        s = s.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<")
+            .replace("&gt;", ">").replace("&quot;", "\"")
         s = Regex("""\[([^\]]+)]\([^)]*\)""").replace(s) { it.groupValues[1] }
         s = QUOTE_MARK.replace(s, "")
         s = Regex("""\*\*(.+?)\*\*""").replace(s) { it.groupValues[1] }

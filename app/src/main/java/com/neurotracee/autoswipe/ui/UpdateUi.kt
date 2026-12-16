@@ -281,6 +281,13 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
                 VersionPager(r = r, entries = entries, state = pager, accent = accent)
             }
 
+            // 侧载安装提示：不是病毒告警，只是国产系统对新包的一次例行确认。
+            // 用户点「不再提醒」后写进 AppPrefs，之后任何版本都不再显示这条。
+            if (BuildConfig.SELF_UPDATE && !AppPrefs.sideloadHintMuted) {
+                Spacer(Modifier.height(10.dp))
+                SideloadHintCard(onMute = { AppPrefs.muteSideloadHint() })
+            }
+
             Spacer(Modifier.height(10.dp))
             SoftCard(tint = accent.copy(alpha = 0.06f), stroke = accent.copy(alpha = 0.20f)) {
                 if (BuildConfig.SELF_UPDATE) {
@@ -854,13 +861,22 @@ private fun VersionPager(
         Spacer(Modifier.height(8.dp))
         HorizontalPager(state = state, modifier = Modifier.fillMaxWidth()) { page ->
             val e = entries[page]
+            // 图文说明：优先按发布正文原文渲染（标题 / 条目 / 图片 / GIF 动图都能出来），
+            // 只有原文为空的老数据才退回以前的纯文字摘要。
+            val blocks = remember(e.version, AppPrefs.lang) {
+                com.neurotracee.autoswipe.ReleaseNotes.blocks(e.rawBody, AppPrefs.lang == "en")
+            }
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 96.dp, max = 250.dp)
+                    .heightIn(min = 96.dp, max = 280.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                NotesBody(notes = e.digest?.pick(AppPrefs.lang == "en"), accent = accent)
+                if (blocks.isNotEmpty()) {
+                    RichNotesBody(blocks = blocks, accent = accent)
+                } else {
+                    NotesBody(notes = e.digest?.pick(AppPrefs.lang == "en"), accent = accent)
+                }
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -1002,6 +1018,59 @@ private fun PlatformTag(platform: String) {
             fontWeight = FontWeight.Medium,
             color = fg
         )
+    }
+}
+
+/**
+ * 侧载安装提示（2026-11 起国产系统的新包例行确认）。
+ *
+ * 用户看到「开发者身份未验证」很容易以为下载到了有风险的包，所以把「这是什么、
+ * 怎么继续装」直接写在更新弹窗里。下方「不再提醒」一点就永久收起（[AppPrefs.sideloadHintMuted]），
+ * 不点则每次更新都展示——只是告知，不影响下载与安装流程。
+ */
+@Composable
+private fun SideloadHintCard(onMute: () -> Unit) {
+    val warn = Color(0xFFB45309)
+    SoftCard(tint = warn.copy(alpha = 0.06f), stroke = warn.copy(alpha = 0.30f)) {
+        Text(
+            tr("装的时候若提示「开发者身份未验证」", "If the installer says “unverified developer”"),
+            fontSize = 11.5.sp,
+            lineHeight = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.height(3.dp))
+        Text(
+            tr(
+                "别担心，这不是查出了病毒，也不是安装包有问题。AutoSwipe 是个人开发、公开源码的作品，没有上架任何应用商店，" +
+                    "所以 OPPO / vivo / 小米 / 荣耀 从 2026 年 11 月起会把它当作「侧载应用」例行提醒一次：" +
+                    "勾选「已知悉应用风险」，再点「仍然安装」就能装（个别机型还要输一次锁屏密码或验证指纹）。" +
+                    "安装包与官方发布的一致，功能不受影响。不想每次更新都看到这条说明，点下面「不再提醒」即可，之后更新都不再展示。",
+                "Don't worry — this is not a virus warning and nothing is wrong with the package. AutoSwipe is an open-source " +
+                    "project by an individual developer and is not listed on any app store, so OPPO / vivo / Xiaomi / HONOR " +
+                    "(mainland models, since November 2026) flag it once as a sideloaded app: tick “I understand the risk”, " +
+                    "then tap “Install anyway” (some phones ask for your screen-lock PIN or fingerprint). The package is " +
+                    "exactly what was published and nothing is lost. To stop seeing this note on future updates, tap " +
+                    "“Don't show again” below."
+            ),
+            fontSize = 11.sp,
+            lineHeight = 16.5.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(2.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(
+                onClick = onMute,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    tr("不再提醒", "Don't show again"),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = warn
+                )
+            }
+        }
     }
 }
 
