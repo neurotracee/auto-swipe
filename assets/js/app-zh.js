@@ -294,36 +294,24 @@
   });
 })();
 
-/* ===== 复制仓库地址 + toast ===== */
+/* ===== 去仓库下拉菜单 ===== */
 (function(){
-  var toast=document.getElementById('toast'),timer=null;
-  function show(msg){
-    toast.textContent=msg;
-    toast.classList.add('on');
-    if(timer) clearTimeout(timer);
-    timer=setTimeout(function(){toast.classList.remove('on');},1800);
+  var menu=document.querySelector('.repo-menu');
+  if(!menu){return;}
+  var btn=menu.querySelector('.repo-btn');
+  function set(open){
+    menu.classList.toggle('open',open);
+    btn.setAttribute('aria-expanded',open?'true':'false');
   }
-  function copyText(t){
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      return navigator.clipboard.writeText(t).then(function(){return true;},function(){return legacy(t);});
-    }
-    return Promise.resolve(legacy(t));
-  }
-  function legacy(t){
-    try{
-      var ta=document.createElement('textarea');
-      ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
-      document.body.appendChild(ta);ta.select();
-      var ok=document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    }catch(err){return false;}
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('.urlbtn'),function(b){
-    b.addEventListener('click',function(){
-      var t=b.getAttribute('data-copy');
-      copyText(t).then(function(ok){show(ok?'已复制：'+t:'复制失败，请长按选择');});
-    });
+  btn.addEventListener('click',function(e){
+    e.stopPropagation();
+    set(!menu.classList.contains('open'));
+  });
+  document.addEventListener('click',function(e){
+    if(!menu.contains(e.target)) set(false);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&menu.classList.contains('open')){set(false);btn.focus();}
   });
 })();
 

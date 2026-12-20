@@ -147,6 +147,14 @@
       <a href="#faq">常见问题</a>
     </nav>
     <div class="nav-act">
+      <div class="repo-menu">
+        <button aria-expanded="false" aria-haspopup="true" class="btn sm repo-btn" type="button"><span>去仓库</span><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="repo-pop" role="menu" aria-label="去哪里？">
+          <p class="repo-pop-title">去哪里？</p>
+          <a href="https://github.com/neurotracee/auto-swipe" role="menuitem" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span><b>GitHub 仓库</b><small>github.com/neurotracee/auto-swipe</small></span></a>
+          <a href="https://gitee.com/bio234/auto-swipe" role="menuitem" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.5 6.5h9.5a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3H9.5"/><circle cx="8.5" cy="12.5" r="2.6"/><path d="M14 17.5h6.5"/></svg><span><b>Gitee 仓库</b><small>gitee.com/bio234/auto-swipe · 国内更快</small></span></a>
+        </div>
+      </div>
       <a class="btn sm langbtn" href="en/" hreflang="en" title="English version">EN</a>
       <a class="btn primary sm" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span>下载 <span data-latest-version>最新版</span></span></a>
     </div>
@@ -802,16 +810,16 @@
     <div>
       <h3>原项目地址</h3>
       <div class="urlrow">
-        <button class="urlbtn" type="button" data-copy="https://github.com/neurotracee/auto-swipe">
+        <a class="urlbtn" href="https://github.com/neurotracee/auto-swipe" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
           <span>github.com/neurotracee/auto-swipe</span>
-        </button>
-        <button class="urlbtn" type="button" data-copy="https://gitee.com/bio234/auto-swipe">
+        </a>
+        <a class="urlbtn" href="https://gitee.com/bio234/auto-swipe" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.5 6.5h9.5a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3H9.5"/><circle cx="8.5" cy="12.5" r="2.6"/><path d="M14 17.5h6.5"/></svg>
           <span>gitee.com/bio234/auto-swipe</span>
-        </button>
+        </a>
       </div>
-      <p class="copyhint">点一下即可复制地址</p>
+      <p class="copyhint">点击直接打开对应仓库</p>
     </div>
     <div>
       <h3>许可</h3>
@@ -826,7 +834,6 @@
   </div>
 </footer>
 
-<div class="toast" id="toast" role="status">已复制</div>
 
 <script src="assets/js/app-zh.js"></script>
 <script defer src="assets/js/version-sync.js"></script>
