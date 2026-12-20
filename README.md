@@ -3,8 +3,10 @@
 > 安卓无障碍自动上滑工具 · Android accessibility-based auto swipe
 
 <p align="center">
-  <b><a href="https://neurotracee.github.io/auto-swipe/">官网：neurotracee.github.io/auto-swipe</a></b><br>
-  <sub>功能说明、真机截图、权限清单、常见问题与下载入口都在官网上；<br>GitHub Pages 在国内可能打不开，打不开时以本页与 <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a>为准。</sub>
+  <b><a href="https://neurotracee.github.io/auto-swipe/">官网：neurotracee.github.io/auto-swipe</a></b>（创建于 2026年12月1日，2026年12月5日起正式托管运营）<br>
+  <sub>功能说明、真机截图、权限清单、常见问题与下载入口都在官网上；<br>GitHub Pages 在国内可能打不开，打不开时以本页与 <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a>为准。</sub><br>
+  <sub><a href="https://github.com/neurotracee/auto-swipe">GitHub 仓库</a>（创建于 2026年11月18日） · <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a>（创建于 2026年11月18日）</sub><br>
+  <sub>以上时间均为北京时间。</sub>
 </p>
 
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](https://github.com/neurotracee/auto-swipe/blob/main/LICENSE)
@@ -480,8 +482,10 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 ## English
 
 <p align="center">
-  <b><a href="https://neurotracee.github.io/auto-swipe/en/">Official site: neurotracee.github.io/auto-swipe/en</a></b><br>
-  <sub>Features, real-device screenshots, permissions, FAQ and download links live on the site;<br>if GitHub Pages is unreachable from your network, this README and the <a href="https://gitee.com/bio234/auto-swipe">Gitee mirror</a> are the same source.</sub>
+  <b><a href="https://neurotracee.github.io/auto-swipe/en/">Official site: neurotracee.github.io/auto-swipe/en</a></b> (created 1 December 2026; officially hosted and operated since 5 December 2026)<br>
+  <sub>Features, real-device screenshots, permissions, FAQ and download links live on the site;<br>if GitHub Pages is unreachable from your network, this README and the <a href="https://gitee.com/bio234/auto-swipe">Gitee mirror</a> are the same source.</sub><br>
+  <sub><a href="https://github.com/neurotracee/auto-swipe">GitHub repository</a> (created 18 November 2026) · <a href="https://gitee.com/bio234/auto-swipe">Gitee repository</a> (created 18 November 2026)</sub><br>
+  <sub>All dates above are Beijing time (UTC+8).</sub>
 </p>
 
 <p align="center">
