@@ -2,6 +2,11 @@
 
 > 安卓无障碍自动上滑工具 · Android accessibility-based auto swipe
 
+<p align="center">
+  <b><a href="https://neurotracee.github.io/auto-swipe/">官网：neurotracee.github.io/auto-swipe</a></b><br>
+  <sub>功能说明、真机截图、权限清单、常见问题与下载入口都在官网上；<br>GitHub Pages 在国内可能打不开，打不开时以本页与 <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a>为准。</sub>
+</p>
+
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](https://github.com/neurotracee/auto-swipe/blob/main/LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/neurotracee/auto-swipe?label=latest)](https://github.com/neurotracee/auto-swipe/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/neurotracee/auto-swipe/total?label=downloads)](https://github.com/neurotracee/auto-swipe/releases)
@@ -9,11 +14,6 @@
 [![Gitee](https://img.shields.io/badge/Gitee-mirror-c71d23.svg)](https://gitee.com/bio234/auto-swipe)
 
 **中文** | [English](#english)
-
-<p align="center">
-  <b><a href="https://neurotracee.github.io/auto-swipe/">官网：neurotracee.github.io/auto-swipe</a></b><br>
-  <sub>功能说明、真机截图、权限清单、常见问题与下载入口都在官网上；<br>GitHub Pages 在国内可能打不开，打不开时以本页与 <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a>为准。</sub>
-</p>
 
 <p align="center">
   <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主视觉：首页与轨迹录制页">
