@@ -172,7 +172,7 @@ fun ManualUpdateDialog(onClose: () -> Unit) {
             )
         }
         !r.ok -> UpdateShell(
-            title = tr("连不上下游", "Cannot reach the source"),
+            title = if (Updater.isForced(AppPrefs.updateSource)) tr("指定的更新源不可用", "Selected source unavailable") else tr("连不上下游", "Cannot reach the source"),
             accent = DangerRed,
             onClose = onClose
         ) {

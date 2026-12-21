@@ -33,7 +33,7 @@ object AppPrefs {
     var autoCheck by mutableStateOf(true)
         private set
 
-    /** 更新源：auto（跟随环境）/ gitee / github */
+    /** 更新源：auto（跟随环境并允许回退）/ gitee / cnb / atomgit / github（强制只用该源） */
     var updateSource by mutableStateOf("auto")
         private set
 
@@ -257,7 +257,7 @@ object AppPrefs {
         lang = p.getString("lang", null)?.takeIf { it == "zh" || it == "en" }
             ?: detectSystemLang(ctx)
         updateSource = p.getString("updateSource", "auto")
-            ?.takeIf { it == "gitee" || it == "github" || it == "auto" } ?: "auto"
+            ?.takeIf { it == "auto" || it in Updater.SOURCE_IDS } ?: "auto"
     }
 
     fun updateLang(v: String) {
@@ -380,16 +380,16 @@ object AppPrefs {
         sp?.edit()?.putBoolean("autoCheck", v)?.apply()
     }
 
-    /** "auto" 表示跟随环境，界面高亮时用 [resolvedUpdateSource] */
+    /** "auto" 表示跟随环境并允许回退；其他值为强制只用该源 */
     fun updateUpdateSource(v: String) {
-        updateSource = if (v == "gitee" || v == "github") v else "auto"
+        updateSource = if (v == "auto" || v in Updater.SOURCE_IDS) v else "auto"
         sp?.edit()?.putString("updateSource", updateSource)?.apply()
     }
 
-    /** 实际会走的源：显式选择优先；auto 时问环境，问不出来按 Gitee 兜底 */
+    /** 实际会优先的源：强制源原样返回；auto 时问环境，问不出来按 Gitee 兜底 */
     val resolvedUpdateSource: String
         get() = when (updateSource) {
-            "gitee", "github" -> updateSource
+            in Updater.SOURCE_IDS -> updateSource
             else -> if (Updater.preferGitee()) "gitee" else "github"
         }
 

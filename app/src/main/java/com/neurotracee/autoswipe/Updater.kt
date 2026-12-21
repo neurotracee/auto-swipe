@@ -14,10 +14,9 @@ import java.util.TimeZone
  * 只向发布页读一次公开的发布列表，不发送任何本地内容。
  * 用系统自带的 HttpURLConnection + org.json，不额外引依赖，也不放宽证书校验。
  *
- * 默认顺序：国内环境 Gitee → CNB → AtomGit → GitHub；海外环境 GitHub 提到最前。
- * 设置里明确选了 Gitee 或 GitHub 时，把所选通道放第一位，其余仍按上述顺序回退。
- * 每个源失败先原地重试一次，再换下一个；连不上、解析失败或没有安卓包都算失败，
- * 全部失败才报错。
+ * 默认（auto）：国内环境 Gitee → CNB → AtomGit → GitHub；海外环境 GitHub 提到最前，
+ * 每个源失败先原地重试一次再换下一个，连不上、解析失败或没有安卓包都算失败，全部失败才报错。
+ * 设置里明确选了 Gitee / CNB / AtomGit / GitHub 时视为「强制只用该源」，检查更新与下载都不自动回退。
  *
  * 版本号优先从安装包文件名里取（AutoSwipe-1.0.0.1.apk），
  * 文件名没带版本号时退回 release 的 tag（v1.0.0.1）。
@@ -34,6 +33,9 @@ object Updater {
     const val GITEE_REPO = "bio234/auto-swipe"
     const val CNB_REPO = "neurotracee/auto-swipe"
     const val ATOMGIT_REPO = "neurotracee/auto-swipe"
+
+    /** 允许设置里强制指定的源；auto 表示按环境自动选择并允许回退 */
+    val SOURCE_IDS = listOf("gitee", "cnb", "atomgit", "github")
 
     /** 网络不通时唯一还能用的地址：发布页 */
     const val RELEASES_PAGE = "https://github.com/$GITHUB_REPO/releases/latest"
@@ -172,10 +174,28 @@ object Updater {
         else -> preferGitee()
     }
 
-    /** 国内默认 Gitee → CNB → AtomGit → GitHub；海外环境或手动选 GitHub 时 GitHub 提到最前 */
+    /** 国内默认 Gitee → CNB → AtomGit → GitHub；海外环境时 GitHub 提到最前 */
     fun order(preferGitee: Boolean = true): List<Channel> =
         if (preferGitee) listOf(GITEE, CNB, ATOMGIT, GITHUB)
         else listOf(GITHUB, GITEE, CNB, ATOMGIT)
+
+    /** 设置值是否强制指定了某一个源（不是 auto） */
+    fun isForced(source: String? = "auto"): Boolean =
+        (source ?: "auto").lowercase() in SOURCE_IDS
+
+    /**
+     * 当前更新源对应的通道列表：
+     * - auto：按环境给出默认顺序，允许逐源回退；
+     * - gitee / cnb / atomgit / github：只返回该通道，强制只用它，失败也不换源。
+     */
+    fun channels(source: String? = "auto"): List<Channel> {
+        val key = (source ?: "auto").lowercase()
+        if (key in SOURCE_IDS) {
+            val forced = listOf(GITEE, CNB, ATOMGIT, GITHUB).firstOrNull { it.name == key }
+            if (forced != null) return listOf(forced)
+        }
+        return order(resolve("auto"))
+    }
 
     /**
      * 生成某一版安装包在四个源上的候选下载地址，顺序与检查更新一致。
@@ -191,18 +211,20 @@ object Updater {
             "atomgit" to "https://atomgit.com/$ATOMGIT_REPO/releases/download/$tail",
             "github" to "https://github.com/$GITHUB_REPO/releases/download/$tail"
         )
-        return order(resolve(source)).mapNotNull { byName[it.name] }.filter { allowedDownload(it) }
+        return channels(source).mapNotNull { byName[it.name] }.filter { allowedDownload(it) }
     }
 
     fun check(current: String, source: String = "auto"): Result {
         val errors = ArrayList<String>()
         var noAsset: Channel? = null
-        val channels = order(resolve(source))
-        val wanted = channels.first()
+        val ordered = channels(source)
+        val forced = isForced(source)
+        val wanted = ordered.first()
         LogBook.ev("更新", "检查更新", "当前=" + current + " 源=" + source +
-            " 顺序=" + channels.joinToString(">") { it.label }, LogBook.Outcome.INCOMPLETE, "已发起请求")
+            " 强制=" + (if (forced) "是" else "否") +
+            " 顺序=" + ordered.joinToString(">") { it.label }, LogBook.Outcome.INCOMPLETE, "已发起请求")
 
-        for (ch in channels) {
+        for (ch in ordered) {
             var text: String? = null
             var lastError: Exception? = null
             for (attempt in 1..SOURCE_ATTEMPTS) {
@@ -251,14 +273,17 @@ object Updater {
                 LogBook.Outcome.INCOMPLETE, "没有安卓安装包，给出发布页兜底")
             return Result(ok = false, current = current, url = noAsset.page, detail = detail)
         }
-        LogBook.ev("更新", "检查更新失败", "已试=" + channels.size + " 个源",
-            LogBook.Outcome.ERROR, "所有通道都不可用", error = detail.take(300))
-        return Result(
-            ok = false,
-            current = current,
-            detail = tr("连不上 Gitee、CNB、AtomGit 和 GitHub，可能是网络、代理或安全软件拦住了。", "Cannot reach Gitee, CNB, AtomGit or GitHub — network, proxy or a security app may be blocking them.") +
+        LogBook.ev("更新", "检查更新失败", "已试=" + ordered.size + " 个源",
+            LogBook.Outcome.ERROR, if (forced) "强制源不可用" else "所有通道都不可用", error = detail.take(300))
+        val failDetail = if (forced) {
+            tr("你已强制只使用 ${wanted.label}，但这次没有读到可用版本。可以换回「自动」或其他源再试，或检查网络。",
+                "You forced ${wanted.label} only, but no usable release could be read. Switch back to Auto or another source, or check your network.") +
                 (if (detail.isBlank()) "" else "\n$detail")
-        )
+        } else {
+            tr("连不上 Gitee、CNB、AtomGit 和 GitHub，可能是网络、代理或安全软件拦住了。", "Cannot reach Gitee, CNB, AtomGit or GitHub — network, proxy or a security app may be blocking them.") +
+                (if (detail.isBlank()) "" else "\n$detail")
+        }
+        return Result(ok = false, current = current, detail = failDetail)
     }
 
     /**

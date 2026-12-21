@@ -498,8 +498,17 @@ private fun RootPage(
             )
             Spacer(Modifier.height(9.dp))
             SourceRow(
-                title = tr("Gitee（建议中国大陆用户）", "Gitee (recommended in mainland China)"),
-                selected = (source == "auto" && AppPrefs.resolvedUpdateSource == "gitee") || source == "gitee",
+                title = tr("自动（默认，按环境选择并允许回退）", "Auto (default: environment order with fallback)"),
+                selected = source == "auto",
+                onClick = {
+                    source = "auto"
+                    AppPrefs.updateUpdateSource("auto")
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            SourceRow(
+                title = tr("Gitee（强制只用此源）", "Gitee (force this source only)"),
+                selected = source == "gitee",
                 onClick = {
                     source = "gitee"
                     AppPrefs.updateUpdateSource("gitee")
@@ -507,8 +516,26 @@ private fun RootPage(
             )
             Spacer(Modifier.height(8.dp))
             SourceRow(
-                title = tr("GitHub（海外用户）", "GitHub (outside China)"),
-                selected = (source == "auto" && AppPrefs.resolvedUpdateSource == "github") || source == "github",
+                title = tr("CNB（强制只用此源）", "CNB (force this source only)"),
+                selected = source == "cnb",
+                onClick = {
+                    source = "cnb"
+                    AppPrefs.updateUpdateSource("cnb")
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            SourceRow(
+                title = tr("AtomGit（强制只用此源）", "AtomGit (force this source only)"),
+                selected = source == "atomgit",
+                onClick = {
+                    source = "atomgit"
+                    AppPrefs.updateUpdateSource("atomgit")
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            SourceRow(
+                title = tr("GitHub（强制只用此源）", "GitHub (force this source only)"),
+                selected = source == "github",
                 onClick = {
                     source = "github"
                     AppPrefs.updateUpdateSource("github")
@@ -517,8 +544,8 @@ private fun RootPage(
             Spacer(Modifier.height(10.dp))
             CardHint(
                 tr(
-                    "自动：国内网络（中文系统或 UTC+8）按 Gitee → CNB → AtomGit → GitHub，海外网络按 GitHub → Gitee → CNB → AtomGit；每个源失败会先原地重试一次再换下一个。手动选 Gitee 或 GitHub 时，只把所选项放在最前面。",
-                    "Auto: in mainland-China environments (Chinese system or UTC+8) the order is Gitee → CNB → AtomGit → GitHub; overseas it is GitHub → Gitee → CNB → AtomGit. A failing source is retried once before moving on. Choosing Gitee or GitHub manually only moves that source to the front."
+                    "自动：国内网络（中文系统或 UTC+8）按 Gitee → CNB → AtomGit → GitHub，海外网络按 GitHub → Gitee → CNB → AtomGit；每个源失败会先原地重试一次再换下一个。手动选 Gitee / CNB / AtomGit / GitHub 时，检查更新和下载安装包都强制只用所选源，失败不会自动换源。",
+                    "Auto: in mainland-China environments (Chinese system or UTC+8) the order is Gitee → CNB → AtomGit → GitHub; overseas it is GitHub → Gitee → CNB → AtomGit. A failing source is retried once before moving on. Choosing Gitee / CNB / AtomGit / GitHub forces both update checks and APK downloads to use only that source, with no automatic fallback."
                 )
             )
 

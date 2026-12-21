@@ -285,7 +285,7 @@ https://atomgit.com/neurotracee/auto-swipe  # mirror / 镜像（国内访问更�
 | **通知栏磁贴** | 下拉面板里点一下启停，图标随运行状态变化；无障碍未连接时点它会提示并打开应用 |
 | **滑动节奏** | 随机区间（自填最小 / 最大秒，每次在区间里重新抽）或固定秒数，1–86400 秒（最长 1 天）；首次启动先问一遍，之后在这里改 |
 | **更新检查方式** | 自动检查（启动时）/ 手动检查。更新器直接读这个偏好 |
-| **更新源** | Gitee / GitHub 单选；国内默认 Gitee → CNB → AtomGit → GitHub，海外默认 GitHub → Gitee → CNB → AtomGit；每个源失败先原地重试一次，再换下一个，并在弹窗里说明 |
+| **更新源** | 自动 / 强制指定：自动时国内按 Gitee → CNB → AtomGit → GitHub，海外按 GitHub → Gitee → CNB → AtomGit，失败先原地重试一次再换下一个并在弹窗里说明；手动选 Gitee / CNB / AtomGit / GitHub 时，检查更新与下载安装包都强制只用该源，失败不自动换源 |
 | **版本与更新** | 显示当前版本，右侧「检查更新」当场查一次 |
 | **关于与开源信息 ›** | 进入二级页 |
 | **日志 → 查看日志** | 设置页最后一栏，直接打开日志页 |
@@ -331,10 +331,11 @@ GitHub / Gitee / CNB / AtomGit 四个仓库地址（可点开，打不开浏览�
 
 ## 检查更新（与本人 PDF 项目同一套机制）
 
-- **四通道**：Gitee / CNB / AtomGit / GitHub。国内环境（中文系统或 UTC+8）默认按 Gitee → CNB → AtomGit → GitHub 依次尝试；
-  海外环境或手动选 GitHub 时为 GitHub → Gitee → CNB → AtomGit。每个源连不上或解析失败会先原地重试一次，再换下一个；
+- **四通道**：Gitee / CNB / AtomGit / GitHub。自动模式在国内环境（中文系统或 UTC+8）按 Gitee → CNB → AtomGit → GitHub 依次尝试；
+  海外环境按 GitHub → Gitee → CNB → AtomGit。每个源连不上或解析失败会先原地重试一次，再换下一个；
   前一个没有安卓安装包也会换源，并在界面上写明切换（例如「Gitee 这次没连上，已自动改用 CNB」），不让人猜。
-  下载安装包同样按四源顺序生成候选地址，逐个重试回退，下载完成后照常校验包名、版本与签名。
+  设置里也可以强制指定只用 Gitee / CNB / AtomGit / GitHub 中的某一个源：检查更新和下载安装包都只走该源，失败不会自动换源。
+  下载安装包在自动模式下同样按四源顺序生成候选地址，逐个重试回退，下载完成后照常校验包名、版本与签名。
 - **更新级别**：发布正文行首写 `更新级别：强烈建议` 或 `更新级别：建议`（不写按建议）。
   两档都只是建议，**永远留关闭按钮**，关之前最多挽留一次；没有任何「不更新就不给用」的路径。
 - **应用内安装**：点「立即更新」后由应用自己下载并核对（头 2 字节是 `PK`、大小一致、
@@ -776,7 +777,7 @@ them are stored locally in `SharedPreferences`.
 | **Quick Settings tile** | Tap to start or stop from the panel; the icon follows the running state, and without accessibility it shows a notice and opens the app |
 | **Swipe pace** | Random range (your own min / max, drawn again each time) or a fixed interval, 1–86400 s (up to 1 day); asked once on first launch, editable here afterwards |
 | **Update check** | Auto (on launch) / Manual — the updater reads this preference directly |
-| **Update source** | Gitee / GitHub single choice; default order Gitee → CNB → AtomGit → GitHub in China, GitHub → Gitee → CNB → AtomGit overseas; each failing source is retried once before fallback, and the dialog says which source was used |
+| **Update source** | Auto / force one source: Auto uses Gitee → CNB → AtomGit → GitHub in China and GitHub → Gitee → CNB → AtomGit overseas, retrying each source once before fallback and saying which source was used; choosing Gitee / CNB / AtomGit / GitHub forces update checks and APK downloads to use only that source, with no fallback |
 | **Version** | Shows the current version; "Check" runs a check right there |
 | **About & open source ›** | Second level: version, purpose, the three credit lines, AGPL-3.0-or-later with the §7(b) additional terms, GitHub / Gitee / CNB / AtomGit repository links (tap to open, or copy if no browser), permission list, third-party components |
 | **Logs → View logs** | Last block on the settings page, opens the log screen directly |
@@ -809,16 +810,18 @@ No background networking, no analytics SDK, no crash reporting, no cloud model.
 - Runtime logs and crash traces stay on the device (`filesDir/logs/`, 365 days) and can be copied or deleted in Settings; nothing is uploaded automatically.
 - Settings live in the app's own `SharedPreferences`.
 - The only network traffic is the update check: one request for a public release list on
-  Gitee → CNB → AtomGit → GitHub in China (GitHub first overseas), plus APK downloads you explicitly start.
+  Gitee → CNB → AtomGit → GitHub in China (GitHub first overseas), or only the source you force in Settings,
+  plus APK downloads you explicitly start.
 - Offline, the check is skipped silently — no dialog, no stall, swiping unaffected.
 
 ### Update checks (same mechanism as the author's PDF project)
 
-- **Four channels:** Gitee / CNB / AtomGit / GitHub. In mainland-China environments (Chinese system or UTC+8) the order is
-  Gitee → CNB → AtomGit → GitHub; overseas, or when GitHub is chosen manually, it is GitHub → Gitee → CNB → AtomGit.
-  A source that is unreachable or fails to parse is retried once in place before moving on; a source without an
-  Android package is skipped. The dialog says which source was used instead. APK downloads use the same
-  four-source candidate list with retry and fallback, then verify package name, version and signature as before.
+- **Four channels:** Gitee / CNB / AtomGit / GitHub. In auto mode, mainland-China environments (Chinese system or UTC+8) use
+  Gitee → CNB → AtomGit → GitHub; overseas uses GitHub → Gitee → CNB → AtomGit. A source that is unreachable or fails to parse
+  is retried once in place before moving on; a source without an Android package is skipped. The dialog says which source was
+  used instead. You can also force one source (Gitee / CNB / AtomGit / GitHub): both update checks and APK downloads then use
+  only that source and never fall back. In auto mode, APK downloads use the same four-source candidate list with retry and
+  fallback, then verify package name, version and signature as before.
 - **Update level:** the first line of the release body reads `更新级别：强烈建议` or
   `更新级别：建议` (absent = recommended). Both are only recommendations — the dialog can always
   be closed, with at most one "are you sure" step.
