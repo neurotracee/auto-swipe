@@ -662,8 +662,8 @@ private fun AboutPage() {
             LinkRow(tr("Gitee（国内镜像）", "Gitee (China mirror)"), REPO_GITEE) {
                 if (!openUrlInBrowser(ctx, REPO_GITEE)) fail(REPO_GITEE)
             }
-            LinkRow("CNB", REPO_CNB) { if (!openUrlInBrowser(ctx, REPO_CNB)) fail(REPO_CNB) }
-            LinkRow("AtomGit", REPO_ATOMGIT) { if (!openUrlInBrowser(ctx, REPO_ATOMGIT)) fail(REPO_ATOMGIT) }
+            LinkRow(tr("CNB（国内镜像）", "CNB (China mirror)"), REPO_CNB) { if (!openUrlInBrowser(ctx, REPO_CNB)) fail(REPO_CNB) }
+            LinkRow(tr("AtomGit（国内镜像）", "AtomGit (China mirror)"), REPO_ATOMGIT) { if (!openUrlInBrowser(ctx, REPO_ATOMGIT)) fail(REPO_ATOMGIT) }
         }
 
         CardGap(10)
@@ -783,10 +783,10 @@ private fun ThanksBlock() {
                 Text(
                     tr(
                         "不想花钱也没关系，点一颗 Star 就是最好的支持——别人搜得到，我才更有动力维护。" +
-                            "两个仓库任选一个就行：GitHub 是主仓，Gitee 是国内镜像，访问快一些，代码完全一样。",
+                            "四个仓库任选一个就行：GitHub 是主仓，Gitee、CNB、AtomGit 是国内镜像，访问快一些，代码完全一样。",
                         "No money needed — a star is the best support: it helps others find the project, " +
-                            "and it keeps me motivated. Either repository works: GitHub is the main one, " +
-                            "Gitee is the China mirror and loads faster; the code is identical."
+                            "and it keeps me motivated. Any of the four repositories works: GitHub is the main one; " +
+                            "Gitee, CNB and AtomGit are China mirrors and load faster; the code is identical."
                     ),
                     fontSize = 11.sp,
                     lineHeight = 16.sp,
@@ -795,46 +795,44 @@ private fun ThanksBlock() {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     tr(
-                        "要是两个都用得上，两边各点一颗最省事也最管用：GitHub 和 Gitee 的 Star 各算各的，" +
-                            "谁也替不了谁。国内的人多半只在 Gitee 上搜，海外的人只翻 GitHub——" +
-                            "你在两个平台都留一颗，这工具才更容易被下一个需要它的人找到。",
-                        "If you use both, one star on each is the best help you can give: GitHub and Gitee " +
-                            "count their stars separately, so neither stands in for the other. People in China " +
-                            "mostly search Gitee; people elsewhere only look at GitHub — a star on both is what " +
-                            "makes this easy for the next person who needs it to find."
+                        "要是几个平台都用得上，每个平台各点一颗最省事也最管用：GitHub、Gitee、CNB、AtomGit 的 Star 各算各的，" +
+                            "谁也替不了谁。国内的人多半在 Gitee、CNB、AtomGit 上搜，海外的人只翻 GitHub——" +
+                            "你在四个平台都留一颗，这工具才更容易被下一个需要它的人找到。",
+                        "If you use several of them, one star on each is the best help you can give: GitHub, Gitee, " +
+                            "CNB and AtomGit count their stars separately, so none stands in for another. People in China " +
+                            "mostly search Gitee, CNB and AtomGit; people elsewhere only look at GitHub — a star on all " +
+                            "four is what makes this easy for the next person who needs it to find."
                     ),
                     fontSize = 11.sp,
                     lineHeight = 16.sp,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    TextButton(onClick = {
-                        if (!openUrlInBrowser(ctx, REPO_GITHUB)) {
-                            clipboard.setText(AnnotatedString(REPO_GITHUB))
-                            Toast.makeText(
-                                ctx,
-                                tr("没能打开浏览器，链接已复制：$REPO_GITHUB", "No browser; link copied: $REPO_GITHUB"),
-                                Toast.LENGTH_LONG
-                            ).show()
+                val starTargets = listOf(
+                    tr("去 GitHub 点 Star", "Star on GitHub") to REPO_GITHUB,
+                    tr("去 Gitee 点 Star", "Star on Gitee") to REPO_GITEE,
+                    tr("去 CNB 点 Star", "Star on CNB") to REPO_CNB,
+                    tr("去 AtomGit 点 Star", "Star on AtomGit") to REPO_ATOMGIT
+                )
+                starTargets.chunked(2).forEach { pair ->
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        pair.forEach { (label, url) ->
+                            TextButton(onClick = {
+                                if (!openUrlInBrowser(ctx, url)) {
+                                    clipboard.setText(AnnotatedString(url))
+                                    Toast.makeText(
+                                        ctx,
+                                        tr("没能打开浏览器，链接已复制：$url", "No browser; link copied: $url"),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            }) {
+                                Text(label, fontSize = 12.5.sp)
+                            }
                         }
-                    }) {
-                        Text(tr("去 GitHub 点 Star", "Star on GitHub"), fontSize = 12.5.sp)
-                    }
-                    TextButton(onClick = {
-                        if (!openUrlInBrowser(ctx, REPO_GITEE)) {
-                            clipboard.setText(AnnotatedString(REPO_GITEE))
-                            Toast.makeText(
-                                ctx,
-                                tr("没能打开浏览器，链接已复制：$REPO_GITEE", "No browser; link copied: $REPO_GITEE"),
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }) {
-                        Text(tr("去 Gitee 点 Star", "Star on Gitee"), fontSize = 12.5.sp)
                     }
                 }
             }

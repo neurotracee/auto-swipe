@@ -740,11 +740,20 @@ Log: attach the TXT exported from the log screen"""
                 clipboard.setText(AnnotatedString(template))
                 toast(tr("模板已复制，记得把日志一起附上", "Template copied — attach the log as well"))
             }
+            PillButton(p, "Gitee") {
+                if (!openUrlInBrowser(ctx, "$REPO_GITEE/issues")) toast(REPO_GITEE)
+            }
             PillButton(p, "GitHub") {
                 if (!openUrlInBrowser(ctx, "$REPO_GITHUB/issues")) toast(REPO_GITHUB)
             }
-            PillButton(p, "Gitee") {
-                if (!openUrlInBrowser(ctx, "$REPO_GITEE/issues")) toast(REPO_GITEE)
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton(p, "CNB") {
+                if (!openUrlInBrowser(ctx, "$REPO_CNB/issues")) toast(REPO_CNB)
+            }
+            PillButton(p, "AtomGit") {
+                if (!openUrlInBrowser(ctx, "$REPO_ATOMGIT/issues")) toast(REPO_ATOMGIT)
             }
         }
     }

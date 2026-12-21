@@ -57,6 +57,8 @@
 9. 所有下载链接一律指向 `releases/latest`，**禁止写死具体版本号**。
 10. 不要为了「顺手更新版本号」改动 README 的其他内容。
 11. 修改 README 只做增量，没有要求时不重写全文、不删段落。
+11.1 README 置顶的仓库链接后保留「（创建于 YYYY年M月D日）」日期（北京时间）：GitHub/Gitee 为 2026年11月18日，CNB/AtomGit 为 2026年12月21日；新增仓库时按当日日期补写，严格用「YYYY年M月D日」，不改无关历史日期。
+11.2 README 图片统一写 CNB raw 绝对地址 `https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/...`，不写相对 `docs/img/...`（AtomGit/GitCode 不会重写相对路径，会裂图）。
 
 ## 四、绝对禁止（会直接影响线上生产页面）
 
@@ -69,7 +71,7 @@
     唯一例外见下方「[已决] 自动补文件工作流」，且只在文件完全缺失时补白名单四项。
 13. 禁止伪造下载量、评分数、安装量等任何数据。
 14. 禁止 `git push --force` / `--force-with-lease`。
-15. 禁止在落后于远端的基线上开工：动手前先 `git fetch` 两个远端，确认本地没有落后。
+15. 禁止在落后于远端的基线上开工：动手前先从 GitHub、Gitee、CNB、AtomGit 四端 `git fetch`，确认本地没有落后。
 
 ### [已决] 自动补文件工作流保留，受六条约束
 

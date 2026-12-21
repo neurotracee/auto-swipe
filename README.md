@@ -4,8 +4,8 @@
 
 <p align="center">
   <b><a href="https://neurotracee.github.io/auto-swipe/">官网：neurotracee.github.io/auto-swipe</a></b>（创建于 2026年12月1日，2026年12月5日起正式托管运营）<br>
-  <sub>功能说明、真机截图、权限清单、常见问题与下载入口都在官网上；<br>GitHub Pages 在国内可能打不开，打不开时以本页与 <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a>为准。</sub><br>
-  <sub><a href="https://github.com/neurotracee/auto-swipe">GitHub 仓库</a> · <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a> · <a href="https://cnb.cool/neurotracee/auto-swipe">CNB 仓库</a> · <a href="https://atomgit.com/neurotracee/auto-swipe">AtomGit 仓库</a></sub><br>
+  <sub>功能说明、真机截图、权限清单、常见问题与下载入口都在官网上；<br>GitHub Pages 在国内可能打不开，打不开时以本页与 <a href="https://gitee.com/bio234/auto-swipe">Gitee</a>、<a href="https://cnb.cool/neurotracee/auto-swipe">CNB</a>、<a href="https://atomgit.com/neurotracee/auto-swipe">AtomGit</a> 仓库为准。</sub><br>
+  <sub><a href="https://github.com/neurotracee/auto-swipe">GitHub 仓库</a>（创建于 2026年11月18日） · <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a>（创建于 2026年11月18日） · <a href="https://cnb.cool/neurotracee/auto-swipe">CNB 仓库</a>（创建于 2026年12月21日） · <a href="https://atomgit.com/neurotracee/auto-swipe">AtomGit 仓库</a>（创建于 2026年12月21日）</sub><br>
   <sub>以上时间均为北京时间。</sub>
 </p>
 
@@ -20,7 +20,7 @@
 **中文** | [English](#english)
 
 <p align="center">
-  <img src="docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主视觉：首页与轨迹录制页">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/hero-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主视觉：首页与轨迹录制页">
 </p>
 
 <p align="center"><sub>主视觉图：真机界面（首页 + 轨迹录制页）合成。<br>完整界面见下方「界面」一节的真机截图。</sub></p>
@@ -78,39 +78,39 @@
 <h3 align="center">底部四个菜单：首页 / 滑动 / 轨迹 / 设置</h3>
 <p align="center">图标配文字，选中项整块变蓝，内容区随 tab 切换。</p>
 <p align="center">
-  <img src="docs/img/shots-1.1.6.0/tabs-zh.png" width="82%" alt="底部四个菜单：首页 / 滑动 / 轨迹 / 设置">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/shots-1.1.6.0/tabs-zh.png" width="82%" alt="底部四个菜单：首页 / 滑动 / 轨迹 / 设置">
 </p>
 <br>
 <h3 align="center">轨迹录制：选方向 → 看示范 → 在整屏白板上划一条</h3>
 <p align="center">三步各自一屏。选完方向才弹示范浮层，再进录制页：点「开始录制」弹出一块接近整屏的白板，<br>按住拖动手动划，松手即存；每条都按你平时刷视频的节奏来，回放就按这条的速度走。</p>
 <p align="center">
-  <img src="docs/img/shots-1.1.6.0/path-zh.png" width="100%" alt="轨迹三步：选方向、悬浮示范窗、录制页（空态与已录一条）">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/shots-1.1.6.0/path-zh.png" width="100%" alt="轨迹三步：选方向、悬浮示范窗、录制页（空态与已录一条）">
 </p>
 <h3 align="center">主界面：首页状态、设置一级、关于与开源信息</h3>
 <p align="center">首页显示当前状态与「已翻 N 页」，齿轮进设置，最下面一行进关于与开源信息。</p>
 <p align="center">
-  <img src="docs/img/showcase/show-main-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主界面：首页、设置、关于与开源信息">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/showcase/show-main-zh.png" width="100%" alt="AutoSwipe 自动滑屏器主界面：首页、设置、关于与开源信息">
 </p>
 <br>
 <h3 align="center">设置分两级，每一项都真生效</h3>
 <p align="center">一级管语言、外观、悬浮球、息屏暂停、更新检查方式与更新源；最下面一行进二级，放署名、协议、来源说明、Star 和赞赏码。</p>
 <p align="center">
-  <img src="docs/img/showcase/show-two-levels-zh.png" width="100%" alt="设置一级与关于与开源信息">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/showcase/show-two-levels-zh.png" width="100%" alt="设置一级与关于与开源信息">
 </p>
 <br>
 <h3 align="center">中文，也说 English</h3>
 <p align="center">右上角齿轮里切换，首页、设置、关于、更新弹窗和 Toast 一起换，不用重启。</p>
 <p align="center">
-  <img src="docs/img/showcase/show-lang-zh.png" width="100%" alt="同一套界面的中文与英文">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/showcase/show-lang-zh.png" width="100%" alt="同一套界面的中文与英文">
 </p>
 <p align="center">
-  <img src="docs/img/showcase/show-lang-settings.png" width="100%" alt="设置页的中文与英文">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/showcase/show-lang-settings.png" width="100%" alt="设置页的中文与英文">
 </p>
 <br>
-<h3 align="center">两个平台，都点得到</h3>
-<p align="center">关于页里 GitHub 和 Gitee 各一枚 Star 按钮，旁边是赞赏码；不花钱也能支持，点一颗 Star 就够。</p>
+<h3 align="center">四个平台，都点得到</h3>
+<p align="center">关于页里 GitHub、Gitee、CNB、AtomGit 各一枚 Star 按钮，旁边是赞赏码；不花钱也能支持，点一颗 Star 就够。</p>
 <p align="center">
-  <img src="docs/img/showcase/show-star-zh.png" width="46%" alt="关于页：双平台 Star 入口、赞赏码、版本号">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/showcase/show-star-zh.png" width="46%" alt="关于页：Star 入口、赞赏码、版本号">
 </p>
 <br>
 <h3 align="center">第一次打开：三道门，一次问清</h3>
@@ -125,7 +125,7 @@
   不是临时换一个来凑数。
 - **开源协议：GNU AGPL-3.0-or-later。** 详见 [LICENSE](LICENSE)，另附
   [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md)。
-- **来源说明**：检查更新模块（双通道、四段版本号、发布正文解析、应用内下载安装）改编自
+- **来源说明**：检查更新模块（四通道、四段版本号、发布正文解析、应用内下载安装）改编自
   本人另一个项目 [PDF 隐私打码工具](https://github.com/neurotracee/pdf-privacy-masker)，
   同一作者、同一套 AGPL 授权，不是抄来的第三方代码。
 - **维护方式**：个人业余时间维护，代码全部公开，欢迎 fork 自行改进；但对外分发或商用前
@@ -231,13 +231,13 @@ https://atomgit.com/neurotracee/auto-swipe  # mirror / 镜像（国内访问更�
   滑不动是目标应用的限制，不是本应用故障。遇到这类界面建议直接手动。
 
 <p align="center">
-  <img src="docs/img/ball-collapse.png" width="31%" alt="点一下 ▶ 开始，图标变成蓝色 ⏸ 后悬浮球原地缩成小圆点；点小点原地长回，再点一下才停、回到 ▶">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/ball-collapse.png" width="31%" alt="点一下 ▶ 开始，图标变成蓝色 ⏸ 后悬浮球原地缩成小圆点；点小点原地长回，再点一下才停、回到 ▶">
 </p>
 
 <p align="center"><sub>小球的样子：点一下 ▶ 开始，图标转成蓝色 ⏸、球心散开一圈水波，停一会儿原地缩成小圆点；点小点原地长回来（仍在运行），再点一下才停、变回灰色 ▶。<br>按应用真实参数绘制的示意动画（58dp → 32dp、220 毫秒减速曲线、锚点固定在原中心），透明底、非真机截图。</sub></p>
 
 <p align="center">
-  <img src="docs/img/gesture-loop.gif" width="200" alt="一次上滑的 S 形轨迹示意动画">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/gesture-loop.gif" width="200" alt="一次上滑的 S 形轨迹示意动画">
 </p>
 
 <p align="center"><sub>轨迹示意：一次从下往上的滑动，路径带轻微 S 弯、速度先慢后快再放缓。<br>这是示意动画——线被放大加粗、节奏也放慢，只为看清形状；应用运行时并不在屏幕上画这条线，<br>起点、终点、弯曲方向与幅度每次随机，具体轨迹以应用实际表现为准。</sub></p>
@@ -307,14 +307,14 @@ GitHub / Gitee / CNB / AtomGit 四个仓库地址（可点开，打不开浏览�
 
 日志全部写在本机 `filesDir/logs/`，不联网、不上传。
 
-<img src="docs/img/log-zh.png" width="320" alt="日志与问题反馈（中文）">
+<img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/log-zh.png" width="320" alt="日志与问题反馈（中文）">
 
 <p align="center"><sub>日志页实拍（已裁掉状态栏与手势条）。标题里的版本号随安装包变化，图中所示版本仅代表截图当时。</sub></p>
 
 
 上一次真正崩溃（未捕获异常）时，首页会多这么一行提示：
 
-<img src="docs/img/crash-zh.png" width="320" alt="首页的崩溃提示">
+<img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/crash-zh.png" width="320" alt="首页的崩溃提示">
 
 <p align="center"><sub>示意用的历史截图，崩溃提示的文案与行数会随版本、异常类型变化，以实际出现的内容为准。</sub></p>
 
@@ -461,13 +461,13 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 - CNB：<https://cnb.cool/neurotracee/auto-swipe>
 - AtomGit：<https://atomgit.com/neurotracee/auto-swipe>
 
-应用首页底部和「关于与开源信息」里有「★ GitHub」「★ Gitee」入口，点哪个都到；四个平台都点一颗最管用——Star 各算各的，国内的人多半在 Gitee、CNB、AtomGit 搜，海外的人只翻 GitHub，四处都留一颗，这工具才更容易被下一个需要它的人找到。
+「关于与开源信息」里有 GitHub、Gitee、CNB、AtomGit 四个 Star 入口，点哪个都到；四个平台都点一颗最管用——Star 各算各的，国内的人多半在 Gitee、CNB、AtomGit 搜，海外的人只翻 GitHub，四处都留一颗，这工具才更容易被下一个需要它的人找到。
 
 **2. 请我喝杯奶茶（完全自愿）**
 
 不打赏也照样免费、功能不缺，没有任何东西被锁在后面。如果确实想请，微信扫下面这张码，金额随意：
 
-![赞赏码：微信扫码，金额随意](docs/img/thanks_qr.png)
+![赞赏码：微信扫码，金额随意](https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/thanks_qr.png)
 
 <p align="center"><sub>金额随意，一分不付也不影响任何功能；这张码只用于自愿赞赏，不换取任何权益。</sub></p>
 
@@ -496,7 +496,7 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 </p>
 
 <p align="center">
-  <img src="docs/img/hero-en.png" width="100%" alt="AutoSwipe hero artwork: home and settings">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/hero-en.png" width="100%" alt="AutoSwipe hero artwork: home and settings">
 </p>
 
 <p align="center"><sub>Hero artwork: real device UI (home + path recorder) composited.<br>See the real-device captures in “Screenshots” below for the full UI.</sub></p>
@@ -556,41 +556,41 @@ were not altered.</sub></p>
 <h3 align="center">Four bottom tabs: Home / Swipe / Path / Settings</h3>
 <p align="center">Icon over label, the selected tab turns blue, the content area switches with it.</p>
 <p align="center">
-  <img src="docs/img/shots-1.1.6.0/tabs-en.png" width="82%" alt="Four bottom tabs: Home / Swipe / Path / Settings">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/shots-1.1.6.0/tabs-en.png" width="82%" alt="Four bottom tabs: Home / Swipe / Path / Settings">
 </p>
 <br>
 <h3 align="center">Path recording: pick a direction, watch the demo, draw on the big board</h3>
 <p align="center">One screen per step. The demo sheet only appears after you pick a direction, then the recorder opens with its own screen:<br>tap Start for a near-full-screen board, press and drag, lift to save. Record 3–5 swipes at your normal viewing pace.</p>
 <p align="center">
-  <img src="docs/img/shots-1.1.6.0/path-en.png" width="100%" alt="Path recording in three steps: direction, demo sheet, recorder (empty and one saved)">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/shots-1.1.6.0/path-en.png" width="100%" alt="Path recording in three steps: direction, demo sheet, recorder (empty and one saved)">
 </p>
 <br>
 <h3 align="center">Main UI: home status, settings and about</h3>
 <p align="center">The home screen shows the current state and 「已翻 N 页」; the gear opens settings, and the last row opens About &amp; open source.</p>
 <p align="center">
-  <img src="docs/img/showcase/show-main-en.png" width="100%" alt="AutoSwipe main UI: home, settings, about and open source">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/showcase/show-main-en.png" width="100%" alt="AutoSwipe main UI: home, settings, about and open source">
 </p>
 <br>
 <br>
 <h3 align="center">Settings in two levels, every item real</h3>
 <p align="center">Level 1 covers language, appearance, the floating ball, pause-on-screen-off, update checks and sources; the last row opens level 2 with credits, licence, sources, star links and the tip QR.</p>
 <p align="center">
-  <img src="docs/img/showcase/show-two-levels-en.png" width="100%" alt="English settings level 1 and the about page">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/showcase/show-two-levels-en.png" width="100%" alt="English settings level 1 and the about page">
 </p>
 <br>
 <h3 align="center">English, and 中文 too</h3>
 <p align="center">Switch in the gear menu: home, settings, about, the update dialog and toasts all change together, no restart.</p>
 <p align="center">
-  <img src="docs/img/showcase/show-lang-zh.png" width="100%" alt="The same screen in Chinese and English">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/showcase/show-lang-zh.png" width="100%" alt="The same screen in Chinese and English">
 </p>
 <p align="center">
-  <img src="docs/img/showcase/show-lang-settings.png" width="100%" alt="Settings in Chinese and English">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/showcase/show-lang-settings.png" width="100%" alt="Settings in Chinese and English">
 </p>
 <br>
-<h3 align="center">Both platforms, one tap away</h3>
+<h3 align="center">All four platforms, one tap away</h3>
 <p align="center">The about page has one star button per repository, with the tip QR next to it — no money needed, a star is enough.</p>
 <p align="center">
-  <img src="docs/img/showcase/show-star-en.png" width="46%" alt="English about page: both star links, tip QR, version">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/showcase/show-star-en.png" width="46%" alt="English about page: star links, tip QR, version">
 </p>
 <br>
 <h3 align="center">First launch: three gates, asked once</h3>
@@ -700,7 +700,7 @@ No storage, location, camera, microphone, contacts or installed-apps permissions
   some games and "lite" builds). If a screen will not move, that is the target app's limitation.
 
 <p align="center">
-  <img src="docs/img/ball-collapse.png" width="31%" alt="Tap ▶ to start; the icon turns into a blue ⏸ and the ball shrinks in place into a dot; tap the dot to grow it back, tap once more to stop and return to ▶">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/ball-collapse.png" width="31%" alt="Tap ▶ to start; the icon turns into a blue ⏸ and the ball shrinks in place into a dot; tap the dot to grow it back, tap once more to stop and return to ▶">
 </p>
 
 <p align="center"><sub>The ball, up close: tap ▶ to start — the icon turns into a blue ⏸ and a ripple spreads out; a moment
@@ -709,7 +709,7 @@ tap once more to stop and the icon returns to the grey ▶. Drawn from the app's
 (58dp → 32dp, 220 ms deceleration curve, anchored at the original centre). Transparent, not a device capture.</sub></p>
 
 <p align="center">
-  <img src="docs/img/gesture-loop.gif" width="200" alt="Illustration of one upward swipe with a slight S-curve">
+  <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/gesture-loop.gif" width="200" alt="Illustration of one upward swipe with a slight S-curve">
 </p>
 
 <p align="center"><sub>Illustration: one bottom-to-top swipe with a slight S-bend and a slow-fast-slow pace.
@@ -797,7 +797,7 @@ Since 1.1.0.0 the app keeps its own log, so a bug report does not have to be a g
 
 Everything is written to the app's own `filesDir/logs/`; nothing is networked or uploaded.
 
-<img src="docs/img/log-en.png" width="320" alt="Logs & feedback (English)">
+<img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/log-en.png" width="320" alt="Logs & feedback (English)">
 
 <p align="center"><sub>Real capture of the log page (status bar and gesture bar cropped). The version shown in the title follows the installed build; the number in this image is from the time of capture.</sub></p>
 
@@ -928,7 +928,7 @@ Gitee, CNB and AtomGit while people elsewhere only look at GitHub.
 The app stays free and fully functional either way — nothing is locked behind a payment. If you
 really want to, scan this in WeChat; any amount:
 
-![Tip QR code — scan in WeChat, any amount](docs/img/thanks_qr.png)
+![Tip QR code — scan in WeChat, any amount](https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/thanks_qr.png)
 
 <p align="center"><sub>Any amount, and paying nothing changes nothing: the code is for voluntary tips only and unlocks no extra features.</sub></p>
 
