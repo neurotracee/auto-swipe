@@ -262,7 +262,7 @@
 <div>
 <span class="kicker">GET IT</span>
 <h2>Get it</h2>
-<p>Package name <span class="mono" data-apk-name="">AutoSwipe-latest.apk</span>, <span data-apk-size="">size shown on the release page</span>. Gitee, CNB, AtomGit and GitHub host the same file — any one works, recommended order Gitee → CNB → AtomGit → GitHub. New versions install straight over the old one, no uninstall needed. Older builds are on the Releases page.</p>
+<p>Package name <span class="mono" data-apk-name="">AutoSwipe-latest.apk</span>, <span data-apk-size="">size shown on the release page</span>. Gitee, CNB, AtomGit and GitHub host the same file — any one works. Recommended order: Gitee → CNB → AtomGit → GitHub in mainland China, GitHub → Gitee → CNB → AtomGit overseas. New versions install straight over the old one, no uninstall needed. Older builds are on the Releases page.</p>
 </div>
 <div class="dl-btns">
 <a class="btn primary" data-download="gitee" href="https://gitee.com/bio234/auto-swipe/releases/latest" rel="noopener" target="_blank">
@@ -287,7 +287,7 @@
 </a>
 </div>
 </div>
-<p class="dl-note">The in-app update check tries Gitee → CNB → AtomGit → GitHub in that order. If one source is unreachable it switches automatically to the next and says so in the dialog.</p>
+<p class="dl-note">The in-app update check uses Gitee → CNB → AtomGit → GitHub in mainland-China environments; overseas, or when GitHub is chosen manually, it uses GitHub → Gitee → CNB → AtomGit. A failing source is retried once, then the next one is tried. APK downloads follow the same four-source fallback, and the dialog says which source was used.</p>
 </div>
 </section>
 </div>

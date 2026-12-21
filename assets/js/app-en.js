@@ -98,13 +98,28 @@
     document.querySelectorAll('[data-download="cnb"]').forEach(function(a){a.href=CNB_PAGE;});
     document.querySelectorAll('[data-download="atomgit"]').forEach(function(a){a.href=ATOMGIT_PAGE;});
   }
+  function withRetry(fn){
+    return fn().catch(function(){return fn();});
+  }
+  function domesticEnv(){
+    try{
+      var lang=String(navigator.language||'').toLowerCase();
+      var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+      return lang.indexOf('zh')===0 || tz==='Asia/Shanghai' || new Date().getTimezoneOffset()===-480;
+    }catch(e){return true;}
+  }
   var cached=cacheRead();
   if(cached&&apply(cached)) return;
-  getJSON(GH,6500).then(function(d){return fromGitHub(d);})
-    .catch(function(){return getJSON(GT,6500).then(fromGitee);})
-    .catch(function(){return getJSON(CNB,6500).then(fromList);})
-    .catch(function(){return getJSON(ATOMGIT,6500).then(fromList);})
-    .then(function(info){
+  var sourceList=domesticEnv()
+    ? [{u:GT,f:fromGitee},{u:CNB,f:fromList},{u:ATOMGIT,f:fromList},{u:GH,f:fromGitHub}]
+    : [{u:GH,f:fromGitHub},{u:GT,f:fromGitee},{u:CNB,f:fromList},{u:ATOMGIT,f:fromList}];
+  var chain=Promise.reject(new Error('no source'));
+  sourceList.forEach(function(s){
+    chain=chain.catch(function(){
+      return withRetry(function(){return getJSON(s.u,6500).then(function(d){return s.f(d);});});
+    });
+  });
+  chain.then(function(info){
       if(!info||!info.tag) throw new Error('no release');
       cacheWrite(info);apply(info);
     })
