@@ -7,15 +7,14 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * 检查更新：Gitee / GitHub 双通道（与本地 PDF 隐私打码项目同一套机制）。
+ * 检查更新：Gitee / CNB / AtomGit / GitHub 四通道。
  *
  * 只向发布页读一次公开的发布列表，不发送任何本地内容。
  * 用系统自带的 HttpURLConnection + org.json，不额外引依赖，也不放宽证书校验。
  *
- * 通道顺序由设置里的「更新源」决定：选了 Gitee / GitHub 就先走那个；
- * 留在「跟随环境」时看系统——中文系统优先 Gitee（国内直连稳定），
- * 其它语言且不在东八区才优先 GitHub。指定的通道连不上会自动换另一个再试一次，
- * 两个都拿不到才报错。
+ * 默认按 Gitee → CNB → AtomGit → GitHub 的顺序依次尝试；
+ * 设置里明确选了 Gitee 或 GitHub 时，把所选通道放第一位，其余仍按默认顺序回退。
+ * 任一通道连不上、解析失败或没有安卓包，都会继续试下一个，全部失败才报错。
  *
  * 版本号优先从安装包文件名里取（AutoSwipe-1.0.0.1.apk），
  * 文件名没带版本号时退回 release 的 tag（v1.0.0.1）。
@@ -30,10 +29,14 @@ object Updater {
     // 发布仓库：仓库名与本地其他端保持一致的命名习惯
     const val GITHUB_REPO = "neurotracee/auto-swipe"
     const val GITEE_REPO = "bio234/auto-swipe"
+    const val CNB_REPO = "neurotracee/auto-swipe"
+    const val ATOMGIT_REPO = "neurotracee/auto-swipe"
 
     /** 网络不通时唯一还能用的地址：发布页 */
     const val RELEASES_PAGE = "https://github.com/$GITHUB_REPO/releases/latest"
     const val GITEE_PAGE = "https://gitee.com/$GITEE_REPO/releases/latest"
+    const val CNB_PAGE = "https://cnb.cool/$CNB_REPO/-/releases"
+    const val ATOMGIT_PAGE = "https://atomgit.com/$ATOMGIT_REPO/releases"
 
     /** 本平台安装包的后缀 */
     private const val ASSET_SUFFIX = ".apk"
@@ -43,14 +46,19 @@ object Updater {
 
     /**
      * 允许的下载域名：GitHub 的发布资产走 objects./release-assets. 两个 CDN，
-     * Gitee 的附件走 gitee.com 自身。白名单外的一律只给发布页。
+     * Gitee 的附件走 gitee.com 自身；CNB 的附件与页面走 cnb.cool，
+     * AtomGit 的附件走 api.atomgit.com / atomgit.com。白名单外的一律只给发布页。
      */
     val ALLOWED_HOSTS = listOf(
         "github.com",
         "objects.githubusercontent.com",
         "release-assets.githubusercontent.com",
         "codeload.github.com",
-        "gitee.com"
+        "gitee.com",
+        "cnb.cool",
+        "api.cnb.cool",
+        "atomgit.com",
+        "api.atomgit.com"
     )
 
     /** 一个更新通道 */
@@ -67,6 +75,17 @@ object Updater {
         "gitee", "Gitee",
         "https://gitee.com/api/v5/repos/$GITEE_REPO/releases" +
             "?per_page=20&sort=created_at&direction=desc", GITEE_PAGE
+    )
+    // CNB 的公开页面接口不带令牌也能读，但必须带 Accept: application/json；带 /api 的接口要登录。
+    val CNB = Channel(
+        "cnb", "CNB",
+        "https://cnb.cool/$CNB_REPO/-/releases", CNB_PAGE
+    )
+    // AtomGit 的 Release 列表允许匿名读取；接口偶发 429 时自动回退到下一个源。
+    val ATOMGIT = Channel(
+        "atomgit", "AtomGit",
+        "https://api.atomgit.com/api/v5/repos/$ATOMGIT_REPO/releases?per_page=20",
+        ATOMGIT_PAGE
     )
 
     /**
@@ -96,7 +115,7 @@ object Updater {
         val detail: String = "",
         /** 强烈建议：发布正文里标了「更新级别：强烈建议」。仍然可以关掉，只是关的时候多劝一句 */
         val strong: Boolean = false,
-        /** 这次结果来自哪个通道：Gitee / GitHub */
+        /** 这次结果来自哪个通道：Gitee / CNB / AtomGit / GitHub */
         val channel: String = "",
         /** 发布正文拆出来的弹窗文案：一行摘要 + 按平台归类的详细条目 */
         val digest: ReleaseDigest.Digest? = null,
@@ -127,20 +146,21 @@ object Updater {
     }
 
     /**
-     * 默认源是不是 Gitee。只看系统环境（启动时算好并缓存，见 [AppPrefs.envPrefersGitee]），
-     * 不看界面语言。
+     * 默认源是不是 Gitee。保留这个入口给设置页显示用：
+     * 现在无论系统语言/时区，auto 都固定从 Gitee 开始。
      */
-    fun preferGitee(): Boolean = AppPrefs.envPrefersGitee
+    fun preferGitee(): Boolean = true
 
     /** 设置里的更新源解析成「是否优先 Gitee」 */
     fun resolve(source: String? = "auto"): Boolean = when ((source ?: "auto").lowercase()) {
-        "gitee" -> true
         "github" -> false
-        else -> preferGitee()
+        else -> true
     }
 
-    fun order(preferGitee: Boolean = preferGitee()): List<Channel> =
-        if (preferGitee) listOf(GITEE, GITHUB) else listOf(GITHUB, GITEE)
+    /** 默认顺序固定 Gitee → CNB → AtomGit → GitHub；手动选 GitHub 时只把 GitHub 提到最前 */
+    fun order(preferGitee: Boolean = true): List<Channel> =
+        if (preferGitee) listOf(GITEE, CNB, ATOMGIT, GITHUB)
+        else listOf(GITHUB, GITEE, CNB, ATOMGIT)
 
     fun check(current: String, source: String = "auto"): Result {
         val errors = ArrayList<String>()
@@ -190,7 +210,7 @@ object Updater {
         return Result(
             ok = false,
             current = current,
-            detail = tr("连不上 Gitee 和 GitHub，可能是网络、代理或安全软件拦住了。", "Cannot reach Gitee or GitHub — network, proxy or a security app may be blocking them.") +
+            detail = tr("连不上 Gitee、CNB、AtomGit 和 GitHub，可能是网络、代理或安全软件拦住了。", "Cannot reach Gitee, CNB, AtomGit or GitHub — network, proxy or a security app may be blocking them.") +
                 (if (detail.isBlank()) "" else "\n$detail")
         )
     }
@@ -343,7 +363,8 @@ object Updater {
         conn.readTimeout = 8000
         conn.requestMethod = "GET"
         conn.setRequestProperty("User-Agent", "AutoSwipe-Android")
-        conn.setRequestProperty("Accept", "application/vnd.github+json")
+        // 四个源都接受 application/json；CNB 不带这个头会返回 406
+        conn.setRequestProperty("Accept", "application/json")
         try {
             val code = conn.responseCode
             if (code !in 200..299) throw RuntimeException("HTTP $code")

@@ -14,6 +14,8 @@ fun tr(zh: String, en: String): String = if (AppPrefs.lang == "en") en else zh
 /** 仓库地址：首页、设置、关于页共用一处 */
 const val REPO_GITHUB = "https://github.com/neurotracee/auto-swipe"
 const val REPO_GITEE = "https://gitee.com/bio234/auto-swipe"
+const val REPO_CNB = "https://cnb.cool/neurotracee/auto-swipe"
+const val REPO_ATOMGIT = "https://atomgit.com/neurotracee/auto-swipe"
 
 /** 官网（GitHub Pages）：中英各一页，按界面语言取 */
 const val SITE_ZH = "https://neurotracee.github.io/auto-swipe/"

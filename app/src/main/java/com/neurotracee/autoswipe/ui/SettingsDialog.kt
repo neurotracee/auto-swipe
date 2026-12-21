@@ -517,8 +517,8 @@ private fun RootPage(
             Spacer(Modifier.height(10.dp))
             CardHint(
                 tr(
-                    "默认就是 Gitee；只有语言不是中文、时区也不在东八区才用 GitHub。选中的源连不上会自动换另一个再试，换的时候界面上会说明。",
-                    "Gitee is the default; GitHub is only picked when the language is not Chinese and the time zone is outside UTC+8. If the chosen source fails, the other is tried and the dialog says so."
+                    "默认按 Gitee → CNB → AtomGit → GitHub 的顺序依次尝试；前一个连不上或没有安卓安装包，就自动换下一个，换的时候界面上会说明。手动选 Gitee 或 GitHub 时，只把所选项放在最前面。",
+                    "Tries Gitee → CNB → AtomGit → GitHub in order; if one is unreachable or has no Android package, the next is tried and the dialog says so. Choosing Gitee or GitHub manually only moves that source to the front."
                 )
             )
 
@@ -662,6 +662,8 @@ private fun AboutPage() {
             LinkRow(tr("Gitee（国内镜像）", "Gitee (China mirror)"), REPO_GITEE) {
                 if (!openUrlInBrowser(ctx, REPO_GITEE)) fail(REPO_GITEE)
             }
+            LinkRow("CNB", REPO_CNB) { if (!openUrlInBrowser(ctx, REPO_CNB)) fail(REPO_CNB) }
+            LinkRow("AtomGit", REPO_ATOMGIT) { if (!openUrlInBrowser(ctx, REPO_ATOMGIT)) fail(REPO_ATOMGIT) }
         }
 
         CardGap(10)
@@ -672,11 +674,11 @@ private fun AboutPage() {
                 tr(
                     "无障碍服务：只用来画一条向上的滑动路径，不读屏幕、不点按钮。开启方式有三条：系统设置里手动开、手机装 Shizuku 一键开、电脑 ADB 开，三条写的是同一个系统开关。\n" +
                         "悬浮窗：只为把小球画在别的应用上面，不截屏、不录屏。\n" +
-                        "网络：只在检查更新时读公开版本号；安装包只从 Gitee / GitHub 的官方发布地址下载。",
+                        "网络：只在检查更新时读公开版本号；安装包只从 Gitee / CNB / AtomGit / GitHub 的官方发布地址下载。",
                     "Accessibility: only draws an upward swipe path; it never reads the screen or taps buttons. Three ways to turn it on — manually in Settings, one tap with Shizuku, or ADB from a computer; all three flip the same system switch.\n" +
                         "Overlay: only draws the ball above other apps; no screenshots, no screen recording.\n" +
                         "Network: reads a public version number during update checks only; downloads come only from " +
-                        "official Gitee / GitHub release URLs."
+                        "official Gitee / CNB / AtomGit / GitHub release URLs."
                 )
             )
         }
