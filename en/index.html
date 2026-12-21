@@ -598,7 +598,7 @@
 <div><h3>No analytics, no reporting</h3><p>No analytics SDK, no crash reporting, no cloud model. It stores only the few swipe paths you <b>record yourself</b>, on this device, never uploaded; screen content and what you watched are neither read nor recorded.</p></div>
 </div>
 </div>
-<div class="callout blue"><b>The only network call:</b> when you tap "Check for updates" (or enable the check on launch), it reads the public release list from Gitee / GitHub once. Only after you tap "Update now" does it download the APK from those two official domains. Offline, the check is skipped silently — no dialog, no hang, no effect on swiping.</div>
+<div class="callout blue"><b>The only network call:</b> when you tap "Check for updates" (or enable the check on launch), it reads the public release list from Gitee, CNB, AtomGit and GitHub in turn. Only after you tap "Update now" does it download the APK from those four official domains. Offline, the check is skipped silently — no dialog, no hang, no effect on swiping.</div>
 </section>
 </div>
 <!-- ===== 更新机制 ===== -->
@@ -622,8 +622,8 @@
 </div>
 <div class="mcard">
 <span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M4 7h11"></path><path d="M12 4l3 3-3 3"></path><path d="M20 17H9"></path><path d="M12 14l-3 3 3 3"></path></svg></span>
-<h3>Two mirrors, automatic failover</h3>
-<p>By default it follows your environment: Chinese systems or UTC+8 prefer Gitee, everything else goes to GitHub. If the chosen mirror fails, it switches to the other and says so — "Gitee did not answer this time, switched to GitHub" — so you never have to guess. You can also pin one mirror in settings.</p>
+<h3>Four channels, automatic failover</h3>
+<p>By default it follows your environment: Chinese systems or UTC+8 try Gitee → CNB → AtomGit → GitHub; overseas, or when GitHub is pinned, GitHub → Gitee → CNB → AtomGit. A failing source is retried once in place before moving on, and the dialog says so — "Gitee did not answer this time, switched to CNB" — so you never have to guess. You can also pin one source in settings.</p>
 </div>
 <div class="mcard">
 <span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"></path><path d="M9 12l2.2 2.2L15.5 9.5"></path></svg></span>
@@ -650,11 +650,11 @@
 </div>
 <div class="mcard">
 <h3>Coverage down to each entry point</h3>
-<p>Home: start, pause, show/hide the ball, open the site and both repositories. Permissions: every request, jump and read-back, including off → on. Service: connected (with screen size and DPI), interrupted. Loop: full parameter snapshot at start, per-swipe source/direction/path/duration, skipped beats and why, the reason a limit stopped the run. Ball: attach, tap. Settings: every old → new value. Recording: save, auto-classification, undo, delete, re-record. Updates: check, download, install, each step.</p>
+<p>Home: start, pause, show/hide the ball, open the site and all four repositories. Permissions: every request, jump and read-back, including off → on. Service: connected (with screen size and DPI), interrupted. Loop: full parameter snapshot at start, per-swipe source/direction/path/duration, skipped beats and why, the reason a limit stopped the run. Ball: attach, tap. Settings: every old → new value. Recording: save, auto-classification, undo, delete, re-record. Updates: check, download, install, each step.</p>
 </div>
 <div class="mcard">
 <h3>Still a local log</h3>
-<p>One file per day in the app's private directory, kept 365 days, no storage permission. View by date range, copy, export as TXT, delete; the page ends with a ready-made feedback template, one tap to copy, next to both issue trackers.</p>
+<p>One file per day in the app's private directory, kept 365 days, no storage permission. View by date range, copy, export as TXT, delete; the page ends with a ready-made feedback template, one tap to copy, next to all four issue trackers.</p>
 </div>
 </div>
 <p class="sec-note">The log records what you tapped and what the app did — never what you saw: no screen reading, no screenshots, no captured input.</p>
@@ -677,7 +677,7 @@
 <div class="term">
 <h3><i>2</i>Show the original project URL inside the app</h3>
 <p>Users must be able to <b>see it</b> — Settings → About, or the home-screen footer, either one. Writing it only in the LICENSE file or in source comments does not count, because users never see those in normal use.</p>
-<div class="quote">https://github.com/neurotracee/auto-swipe<br/>https://gitee.com/bio234/auto-swipe (mirror)</div>
+<div class="quote">https://gitee.com/bio234/auto-swipe (China mirror)<br/>https://cnb.cool/neurotracee/auto-swipe (China mirror)<br/>https://atomgit.com/neurotracee/auto-swipe (China mirror)<br/>https://github.com/neurotracee/auto-swipe</div>
 </div>
 <div class="term">
 <h3><i>3</i>Modified builds must say they are modified</h3>
@@ -712,10 +712,10 @@
 <div class="mcard">
 <span class="mi"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg></span>
 <h3>Maintenance pace: the honest version</h3>
-<p>Maintained in personal spare time, with maintenance likely fairly frequent in the early stage; fixable issues get fixed, <b>but no timeline is promised</b>. All code is public, and forks are welcome after application and the author's approval. Feedback goes to GitHub / Gitee Issues — both are read, Gitee is faster.</p>
+<p>Maintained in personal spare time, with maintenance likely fairly frequent in the early stage; fixable issues get fixed, <b>but no timeline is promised</b>. All code is public, and forks are welcome after application and the author's approval. Feedback goes to GitHub / Gitee / CNB / AtomGit Issues — all four are read, Gitee is faster.</p>
 </div>
 </div>
-<p class="sec-note">Source note: the update module (two mirrors, four-part versions, release-body parsing, in-app download and install) was adapted from another project by the same author, <a href="https://github.com/neurotracee/pdf-privacy-masker" rel="noopener" style="color:var(--accent-d)" target="_blank">PDF Privacy Masker</a>, under the same AGPL licence. It is not third-party code.</p>
+<p class="sec-note">Source note: the update module (four channels, four-part versions, release-body parsing, in-app download and install) was adapted from another project by the same author, <a href="https://github.com/neurotracee/pdf-privacy-masker" rel="noopener" style="color:var(--accent-d)" target="_blank">PDF Privacy Masker</a>, under the same AGPL licence. It is not third-party code.</p>
 <p class="sec-note" data-skip-i18n="" style="margin-top:10px">The content was checked line by line by the author against the actual app; screenshots come from a real device, and the release notes and installed app prevail for version and feature details.</p>
 </section>
 </div>
@@ -782,10 +782,11 @@
 <p><b>Guiding author:</b> a junior-high student when the project was built. Requirements, interaction design and acceptance testing were done by them. <span style="opacity:.7">（指导作者：项目创作时为初中生）</span></p>
 <p><b>Built by:</b> 豆包工作任务 × DeepSeek-V4.1-Flash, implementing the guiding author's instructions through repeated acceptance rounds.</p>
 <p style="margin-top:12px">Maintained in personal spare time. All code is public — fork and improve it after application and the author's approval.</p>
+<p>The code is hosted identically on <b>GitHub, Gitee, CNB and AtomGit</b>; recommended order Gitee → CNB → AtomGit → GitHub in China, GitHub → Gitee → CNB → AtomGit overseas.</p>
 <ul class="foot-links">
 <li>FAQ (17 questions) · Scope &amp; limits · English</li>
 <li><a href="https://github.com/neurotracee/auto-swipe/blob/main/README.md" rel="noopener" target="_blank">README</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/CHANGELOG.md" rel="noopener" target="_blank">CHANGELOG</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/ADDITIONAL-TERMS.md" rel="noopener" target="_blank">Additional terms</a></li>
-<li><a href="https://gitee.com/bio234/auto-swipe/issues" rel="noopener" target="_blank">Gitee Issues (faster)</a> · <a href="https://github.com/neurotracee/auto-swipe/issues" rel="noopener" target="_blank">GitHub Issues</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/CONTRIBUTING.md" rel="noopener" target="_blank">Contributing</a></li>
+<li><a href="https://gitee.com/bio234/auto-swipe/issues" rel="noopener" target="_blank">Gitee Issues (faster)</a> · <a href="https://github.com/neurotracee/auto-swipe/issues" rel="noopener" target="_blank">GitHub Issues</a> · <a href="https://cnb.cool/neurotracee/auto-swipe/-/issues" rel="noopener" target="_blank">CNB Issues</a> · <a href="https://atomgit.com/neurotracee/auto-swipe/issues" rel="noopener" target="_blank">AtomGit Issues</a> · <a href="https://github.com/neurotracee/auto-swipe/blob/main/CONTRIBUTING.md" rel="noopener" target="_blank">Contributing</a></li>
 <li><a href="https://github.com/neurotracee/auto-swipe/blob/main/llms.txt" rel="noopener" target="_blank">llms.txt (a brief for AI assistants)</a></li>
 </ul>
 </div>
