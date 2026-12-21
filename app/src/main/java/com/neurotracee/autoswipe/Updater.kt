@@ -5,6 +5,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
+import java.util.TimeZone
 
 /**
  * 检查更新：Gitee / CNB / AtomGit / GitHub 四通道。
@@ -12,9 +14,10 @@ import java.net.URL
  * 只向发布页读一次公开的发布列表，不发送任何本地内容。
  * 用系统自带的 HttpURLConnection + org.json，不额外引依赖，也不放宽证书校验。
  *
- * 默认按 Gitee → CNB → AtomGit → GitHub 的顺序依次尝试；
- * 设置里明确选了 Gitee 或 GitHub 时，把所选通道放第一位，其余仍按默认顺序回退。
- * 任一通道连不上、解析失败或没有安卓包，都会继续试下一个，全部失败才报错。
+ * 默认顺序：国内环境 Gitee → CNB → AtomGit → GitHub；海外环境 GitHub 提到最前。
+ * 设置里明确选了 Gitee 或 GitHub 时，把所选通道放第一位，其余仍按上述顺序回退。
+ * 每个源失败先原地重试一次，再换下一个；连不上、解析失败或没有安卓包都算失败，
+ * 全部失败才报错。
  *
  * 版本号优先从安装包文件名里取（AutoSwipe-1.0.0.1.apk），
  * 文件名没带版本号时退回 release 的 tag（v1.0.0.1）。
@@ -61,7 +64,11 @@ object Updater {
         "api.atomgit.com"
     )
 
-    /** 一个更新通道 */
+    // 每个源失败（连不上 / 超时 / 解析失败）先原地重试一次，再换下一个源。
+    // 国内源偶尔会瞬时抖动，直接换走得绕一整圈。
+    private const val SOURCE_ATTEMPTS = 2
+
+    /** 一条更新通道 */
     data class Channel(val name: String, val label: String, val api: String, val page: String)
 
     val GITHUB = Channel(
@@ -146,21 +153,46 @@ object Updater {
     }
 
     /**
-     * 默认源是不是 Gitee。保留这个入口给设置页显示用：
-     * 现在无论系统语言/时区，auto 都固定从 Gitee 开始。
+     * auto 时是否把国内镜像放第一位：
+     * 中文系统，或系统时区为 UTC+8，都优先 Gitee → CNB → AtomGit → GitHub；
+     * 非中文且不在 UTC+8（典型海外环境）则把 GitHub 放第一位。
+     * 显式选择由 [resolve] 处理，不经过这里。
      */
-    fun preferGitee(): Boolean = true
-
-    /** 设置里的更新源解析成「是否优先 Gitee」 */
-    fun resolve(source: String? = "auto"): Boolean = when ((source ?: "auto").lowercase()) {
-        "github" -> false
-        else -> true
+    fun preferGitee(): Boolean {
+        val lang = Locale.getDefault().language.lowercase()
+        if (lang == "zh") return true
+        val tz = TimeZone.getDefault()
+        return tz.rawOffset == 8 * 60 * 60 * 1000
     }
 
-    /** 默认顺序固定 Gitee → CNB → AtomGit → GitHub；手动选 GitHub 时只把 GitHub 提到最前 */
+    /** 设置里的更新源解析成「是否优先国内镜像」；auto 跟随环境，显式选择优先 */
+    fun resolve(source: String? = "auto"): Boolean = when ((source ?: "auto").lowercase()) {
+        "github" -> false
+        "gitee" -> true
+        else -> preferGitee()
+    }
+
+    /** 国内默认 Gitee → CNB → AtomGit → GitHub；海外环境或手动选 GitHub 时 GitHub 提到最前 */
     fun order(preferGitee: Boolean = true): List<Channel> =
         if (preferGitee) listOf(GITEE, CNB, ATOMGIT, GITHUB)
         else listOf(GITHUB, GITEE, CNB, ATOMGIT)
+
+    /**
+     * 生成某一版安装包在四个源上的候选下载地址，顺序与检查更新一致。
+     * 下载时按顺序逐个试：前一个源连不上、返回错误或校验不通过，就自动换下一个。
+     */
+    fun downloadCandidates(version: String, source: String = "auto"): List<String> {
+        val tag = "v" + version.trim().removePrefix("v")
+        val name = "AutoSwipe-" + tag.removePrefix("v") + ".apk"
+        val tail = "$tag/" + java.net.URLEncoder.encode(name, "UTF-8").replace("+", "%20")
+        val byName = mapOf(
+            "gitee" to "https://gitee.com/$GITEE_REPO/releases/download/$tail",
+            "cnb" to "https://cnb.cool/$CNB_REPO/-/releases/download/$tail",
+            "atomgit" to "https://atomgit.com/$ATOMGIT_REPO/releases/download/$tail",
+            "github" to "https://github.com/$GITHUB_REPO/releases/download/$tail"
+        )
+        return order(resolve(source)).mapNotNull { byName[it.name] }.filter { allowedDownload(it) }
+    }
 
     fun check(current: String, source: String = "auto"): Result {
         val errors = ArrayList<String>()
@@ -171,12 +203,26 @@ object Updater {
             " 顺序=" + channels.joinToString(">") { it.label }, LogBook.Outcome.INCOMPLETE, "已发起请求")
 
         for (ch in channels) {
-            val text = try {
-                fetch(ch.api)
-            } catch (e: Exception) {
-                errors.add(ch.label + ": " + (e.message ?: e.javaClass.simpleName))
+            var text: String? = null
+            var lastError: Exception? = null
+            for (attempt in 1..SOURCE_ATTEMPTS) {
+                try {
+                    text = fetch(ch.api)
+                    lastError = null
+                    break
+                } catch (e: Exception) {
+                    lastError = e
+                    if (attempt < SOURCE_ATTEMPTS) {
+                        LogBook.ev("更新", "同一源重试一次", "通道=" + ch.label + " 第" + attempt + "次失败",
+                            LogBook.Outcome.INCOMPLETE, "原地重试后再换下一个源", error = LogBook.brief(e))
+                    }
+                }
+            }
+            if (text == null) {
+                val e = lastError
+                errors.add(ch.label + ": " + (e?.message ?: e?.javaClass?.simpleName ?: "request failed"))
                 LogBook.ev("更新", "拉取发布列表失败", "通道=" + ch.label,
-                    LogBook.Outcome.ERROR, "换下一个源", error = LogBook.brief(e))
+                    LogBook.Outcome.ERROR, "已重试一次，换下一个源", error = e?.let { LogBook.brief(it) } ?: "")
                 continue
             }
             val got = try {

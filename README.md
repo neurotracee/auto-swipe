@@ -34,7 +34,7 @@
 </p>
 
 <p align="center">
-  <sub>四个平台内容一致，推荐顺序 Gitee → CNB → AtomGit → GitHub，哪个快下哪个。安装包名 <code>AutoSwipe-&lt;版本号&gt;.apk</code>，链接始终指向最新版。</sub><br>
+  <sub>四个平台内容一致：国内推荐 Gitee → CNB → AtomGit → GitHub，海外推荐 GitHub → Gitee → CNB → AtomGit，哪个快下哪个。安装包名 <code>AutoSwipe-&lt;版本号&gt;.apk</code>，链接始终指向最新版。</sub><br>
   <sub>覆盖安装即可，不用先卸载；设置与已录轨迹都会保留。</sub>
 </p>
 
@@ -285,7 +285,7 @@ https://atomgit.com/neurotracee/auto-swipe  # mirror / 镜像（国内访问更�
 | **通知栏磁贴** | 下拉面板里点一下启停，图标随运行状态变化；无障碍未连接时点它会提示并打开应用 |
 | **滑动节奏** | 随机区间（自填最小 / 最大秒，每次在区间里重新抽）或固定秒数，1–86400 秒（最长 1 天）；首次启动先问一遍，之后在这里改 |
 | **更新检查方式** | 自动检查（启动时）/ 手动检查。更新器直接读这个偏好 |
-| **更新源** | Gitee / GitHub 单选，默认按 Gitee → CNB → AtomGit → GitHub 顺序回退；前一个连不上或没有安卓安装包就自动换下一个，并在弹窗里说明 |
+| **更新源** | Gitee / GitHub 单选；国内默认 Gitee → CNB → AtomGit → GitHub，海外默认 GitHub → Gitee → CNB → AtomGit；每个源失败先原地重试一次，再换下一个，并在弹窗里说明 |
 | **版本与更新** | 显示当前版本，右侧「检查更新」当场查一次 |
 | **关于与开源信息 ›** | 进入二级页 |
 | **日志 → 查看日志** | 设置页最后一栏，直接打开日志页 |
@@ -325,14 +325,16 @@ GitHub / Gitee / CNB / AtomGit 四个仓库地址（可点开，打不开浏览�
 - 手势只在设备本地执行，滑动轨迹不记录、不上传。
 - 运行日志与崩溃堆栈只写在本机（`filesDir/logs/`，保留 365 天），可随时在设置里复制或删除，不会自动上报。
 - 设置（主题、球的位置、更新源）只存在本机 `SharedPreferences` 里。
-- 唯一的联网行为：你点「检查更新」（或开启启动时自动检查）时，按 Gitee → CNB → AtomGit → GitHub 的顺序向各源读一次
-  公开的发布列表；点「立即更新」后，才从这四个官方发布地址下载安装包。
+- 唯一的联网行为：你点「检查更新」（或开启启动时自动检查）时，按国内 Gitee → CNB → AtomGit → GitHub（海外 GitHub 优先）的顺序向各源读一次
+  公开的发布列表；点「立即更新」后，才从这四个官方发布地址按同样顺序下载安装包。
 - 断网时检查更新直接跳过，不弹窗、不卡住、不影响翻页。
 
 ## 检查更新（与本人 PDF 项目同一套机制）
 
-- **四通道**：Gitee / CNB / AtomGit / GitHub。默认按 Gitee → CNB → AtomGit → GitHub 的顺序依次尝试；
-  前一个源连不上、解析失败或没有安卓安装包，就自动换下一个，并在界面上写明切换（例如「Gitee 这次没连上，已自动改用 CNB」），不让人猜。手动选 GitHub 时只把 GitHub 提到最前面，其余仍按上述顺序回退。
+- **四通道**：Gitee / CNB / AtomGit / GitHub。国内环境（中文系统或 UTC+8）默认按 Gitee → CNB → AtomGit → GitHub 依次尝试；
+  海外环境或手动选 GitHub 时为 GitHub → Gitee → CNB → AtomGit。每个源连不上或解析失败会先原地重试一次，再换下一个；
+  前一个没有安卓安装包也会换源，并在界面上写明切换（例如「Gitee 这次没连上，已自动改用 CNB」），不让人猜。
+  下载安装包同样按四源顺序生成候选地址，逐个重试回退，下载完成后照常校验包名、版本与签名。
 - **更新级别**：发布正文行首写 `更新级别：强烈建议` 或 `更新级别：建议`（不写按建议）。
   两档都只是建议，**永远留关闭按钮**，关之前最多挽留一次；没有任何「不更新就不给用」的路径。
 - **应用内安装**：点「立即更新」后由应用自己下载并核对（头 2 字节是 `PK`、大小一致、
@@ -514,7 +516,7 @@ simulate taps, and uploads nothing.
 </p>
 
 <p align="center">
-  <sub>All four hosts carry the same build — recommended order Gitee → CNB → AtomGit → GitHub, use whichever is faster. The file is <code>AutoSwipe-&lt;version&gt;.apk</code> and the links always point at the latest release.</sub><br>
+  <sub>All four hosts carry the same build — recommended order Gitee → CNB → AtomGit → GitHub in China and GitHub → Gitee → CNB → AtomGit overseas; use whichever is faster. The file is <code>AutoSwipe-&lt;version&gt;.apk</code> and the links always point at the latest release.</sub><br>
   <sub>Install over the old build; settings and recorded paths are kept.</sub>
 </p>
 
@@ -774,7 +776,7 @@ them are stored locally in `SharedPreferences`.
 | **Quick Settings tile** | Tap to start or stop from the panel; the icon follows the running state, and without accessibility it shows a notice and opens the app |
 | **Swipe pace** | Random range (your own min / max, drawn again each time) or a fixed interval, 1–86400 s (up to 1 day); asked once on first launch, editable here afterwards |
 | **Update check** | Auto (on launch) / Manual — the updater reads this preference directly |
-| **Update source** | Gitee / GitHub single choice with a blue highlight; default fallback order Gitee → CNB → AtomGit → GitHub; if one source is unreachable or has no Android package, the next is tried and the dialog says so |
+| **Update source** | Gitee / GitHub single choice; default order Gitee → CNB → AtomGit → GitHub in China, GitHub → Gitee → CNB → AtomGit overseas; each failing source is retried once before fallback, and the dialog says which source was used |
 | **Version** | Shows the current version; "Check" runs a check right there |
 | **About & open source ›** | Second level: version, purpose, the three credit lines, AGPL-3.0-or-later with the §7(b) additional terms, GitHub / Gitee / CNB / AtomGit repository links (tap to open, or copy if no browser), permission list, third-party components |
 | **Logs → View logs** | Last block on the settings page, opens the log screen directly |
@@ -807,14 +809,16 @@ No background networking, no analytics SDK, no crash reporting, no cloud model.
 - Runtime logs and crash traces stay on the device (`filesDir/logs/`, 365 days) and can be copied or deleted in Settings; nothing is uploaded automatically.
 - Settings live in the app's own `SharedPreferences`.
 - The only network traffic is the update check: one request for a public release list on
-  Gitee → CNB → AtomGit → GitHub, plus the APK download you explicitly start.
+  Gitee → CNB → AtomGit → GitHub in China (GitHub first overseas), plus APK downloads you explicitly start.
 - Offline, the check is skipped silently — no dialog, no stall, swiping unaffected.
 
 ### Update checks (same mechanism as the author's PDF project)
 
-- **Four channels:** Gitee / CNB / AtomGit / GitHub. Default tries Gitee → CNB → AtomGit → GitHub in order;
-  if a source is unreachable, fails to parse or has no Android package, the next one is tried and the dialog
-  says which source was used instead. Choosing GitHub manually only moves GitHub to the front; the rest keep the fallback order.
+- **Four channels:** Gitee / CNB / AtomGit / GitHub. In mainland-China environments (Chinese system or UTC+8) the order is
+  Gitee → CNB → AtomGit → GitHub; overseas, or when GitHub is chosen manually, it is GitHub → Gitee → CNB → AtomGit.
+  A source that is unreachable or fails to parse is retried once in place before moving on; a source without an
+  Android package is skipped. The dialog says which source was used instead. APK downloads use the same
+  four-source candidate list with retry and fallback, then verify package name, version and signature as before.
 - **Update level:** the first line of the release body reads `更新级别：强烈建议` or
   `更新级别：建议` (absent = recommended). Both are only recommendations — the dialog can always
   be closed, with at most one "are you sure" step.

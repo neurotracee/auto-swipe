@@ -517,8 +517,8 @@ private fun RootPage(
             Spacer(Modifier.height(10.dp))
             CardHint(
                 tr(
-                    "默认按 Gitee → CNB → AtomGit → GitHub 的顺序依次尝试；前一个连不上或没有安卓安装包，就自动换下一个，换的时候界面上会说明。手动选 Gitee 或 GitHub 时，只把所选项放在最前面。",
-                    "Tries Gitee → CNB → AtomGit → GitHub in order; if one is unreachable or has no Android package, the next is tried and the dialog says so. Choosing Gitee or GitHub manually only moves that source to the front."
+                    "自动：国内网络（中文系统或 UTC+8）按 Gitee → CNB → AtomGit → GitHub，海外网络按 GitHub → Gitee → CNB → AtomGit；每个源失败会先原地重试一次再换下一个。手动选 Gitee 或 GitHub 时，只把所选项放在最前面。",
+                    "Auto: in mainland-China environments (Chinese system or UTC+8) the order is Gitee → CNB → AtomGit → GitHub; overseas it is GitHub → Gitee → CNB → AtomGit. A failing source is retried once before moving on. Choosing Gitee or GitHub manually only moves that source to the front."
                 )
             )
 

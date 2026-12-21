@@ -74,12 +74,12 @@ object UpdateApk {
      */
     suspend fun saveApk(
         ctx: Context,
-        url: String,
+        urls: List<String>,
         version: String,
         onProgress: (Long, Long) -> Unit = { _, _ -> }
     ): String = withContext(Dispatchers.IO) {
         try {
-            val apk = download(ctx, url, version, onProgress)
+            val apk = downloadAny(ctx, urls, version, onProgress)
             publish(ctx, apk, "AutoSwipe-$version.apk", "application/vnd.android.package-archive")
         } catch (e: Exception) {
             tr("保存失败：", "Could not save: ") + (e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName)
@@ -125,12 +125,12 @@ object UpdateApk {
      * @param version 期望的版本号（来自发布页），用来核对下载到的包确实是这一版
      */    suspend fun fetchAndInstall(
         ctx: Context,
-        url: String,
+        urls: List<String>,
         version: String,
         onProgress: (done: Long, total: Long) -> Unit = { _, _ -> }
     ): Fetched {
         val apk = try {
-            withContext(Dispatchers.IO) { download(ctx, url, version, onProgress) }
+            withContext(Dispatchers.IO) { downloadAny(ctx, urls, version, onProgress) }
         } catch (e: Exception) {
             val msg = e.message?.takeIf { it.isNotBlank() } ?: tr("下载没完成", "Download did not finish")
             return Fetched(Outcome.Failed(msg))
@@ -167,6 +167,43 @@ object UpdateApk {
     fun retryInstall(ctx: Context, apk: File): Outcome =
         if (apk.exists()) install(ctx, apk)
         else Outcome.Failed(tr("安装包已经不在了，请重新下载", "The APK is gone; please download again"))
+
+    /**
+     * 按候选地址顺序下载：每个源失败先原地重试一次，再换下一个源。
+     * 全部失败才把最后一个错误抛给界面。
+     */
+    private fun downloadAny(
+        ctx: Context,
+        urls: List<String>,
+        version: String,
+        onProgress: (Long, Long) -> Unit
+    ): File {
+        val candidates = urls.distinct().filter { Updater.allowedDownload(it) }
+        if (candidates.isEmpty()) {
+            throw IOException(tr("没有可用的下载地址", "No allowed download address"))
+        }
+        var lastError: Exception? = null
+        for ((index, u) in candidates.withIndex()) {
+            val host = try { URL(u).host } catch (_: Exception) { "unknown" }
+            for (attempt in 1..2) {
+                try {
+                    LogBook.ev("更新", "尝试下载源", "第" + (index + 1) + "/" + candidates.size +
+                        "个 源=" + host + " 第" + attempt + "次", LogBook.Outcome.INCOMPLETE, "已发起请求")
+                    return download(ctx, u, version, onProgress)
+                } catch (e: Exception) {
+                    lastError = e
+                    LogBook.ev("更新", "下载源失败", "源=" + host + " 第" + attempt + "次",
+                        LogBook.Outcome.ERROR,
+                        if (attempt < 2) "原地重试一次" else "换下一个源", error = LogBook.brief(e))
+                    if (e.message?.contains("签名") == true || e.message?.contains("signature", true) == true) {
+                        // 签名不对不是网络抖动，换源重试也没用，直接如实报错
+                        throw e
+                    }
+                }
+            }
+        }
+        throw lastError ?: IOException(tr("下载没完成", "Download did not finish"))
+    }
 
     /**
      * 下载安装包到缓存目录。完成时返回文件；任何一步不对都抛异常，由调用方转成提示。

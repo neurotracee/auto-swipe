@@ -300,7 +300,11 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
                         onCopyLink = { copyLink(ctx, entries.first().url) },
                         onSaveApk = {
                             scope.launch {
-                                val msg = UpdateApk.saveApk(ctx, curEntry.url, curEntry.version)
+                                val msg = UpdateApk.saveApk(
+                                    ctx,
+                                    Updater.downloadCandidates(curEntry.version, AppPrefs.updateSource),
+                                    curEntry.version
+                                )
                                 Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
                             }
                         },
@@ -461,7 +465,7 @@ private fun UpdateActionBlock(
         scope.launch {
             val f = UpdateApk.fetchAndInstall(
                 ctx = ctx,
-                url = latest.url,
+                urls = Updater.downloadCandidates(version, AppPrefs.updateSource),
                 version = version
             ) { done, total ->
                 percent = if (total > 0) ((done * 100) / total).toInt().coerceIn(0, 100) else 0
