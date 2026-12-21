@@ -24,6 +24,8 @@
 
 - [GitHub Releases（主仓库）](https://github.com/neurotracee/auto-swipe/releases/latest)：安装包名 `AutoSwipe-<版本号>.apk`，覆盖安装即可，不用先卸载。
 - [Gitee Releases（国内镜像，内容一致）](https://gitee.com/bio234/auto-swipe/releases/latest)：国内访问更快。
+- [CNB Releases（国内镜像，内容一致）](https://cnb.cool/neurotracee/auto-swipe/-/releases)：国内访问更快。
+- [AtomGit Releases（国内镜像，内容一致）](https://atomgit.com/neurotracee/auto-swipe/releases)：国内访问更快。四端安装包一致，推荐 Gitee → CNB → AtomGit → GitHub 顺序。
 - 安装后需要手动打开两个系统开关：**无障碍服务**（设置 → 无障碍 → 已安装的服务 → 自动滑屏器）与**悬浮窗权限**。
 - Android 13 及以上侧载应用的「受限设置」默认关闭：需先到「应用信息 → 右上角菜单 → 允许受限设置」，无障碍开关才能打开。
 
@@ -49,6 +51,8 @@
 - [官网（GitHub Pages）](https://neurotracee.github.io/auto-swipe/)：功能说明、真机截图、权限清单、常见问题与下载入口；英文页 [/en/](https://neurotracee.github.io/auto-swipe/en/)。国内可能打不开，打不开以仓库为准。
 - [GitHub 仓库](https://github.com/neurotracee/auto-swipe)：源码、Issue、Release。
 - [Gitee 镜像](https://gitee.com/bio234/auto-swipe)：国内访问更快。
+- [CNB 镜像](https://cnb.cool/neurotracee/auto-swipe)：国内访问更快。
+- [AtomGit 镜像](https://atomgit.com/neurotracee/auto-swipe)：国内访问更快。
 - [README](https://github.com/neurotracee/auto-swipe/blob/main/README.md)：功能、界面截图、安装步骤、署名与协议要求。
 - [CHANGELOG](https://github.com/neurotracee/auto-swipe/blob/main/CHANGELOG.md)：逐版变更。
 - [使用说明.txt](https://github.com/neurotracee/auto-swipe/blob/main/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.txt)：纯文本版上手说明。

@@ -5,7 +5,7 @@
 <p align="center">
   <b><a href="https://neurotracee.github.io/auto-swipe/">官网：neurotracee.github.io/auto-swipe</a></b>（创建于 2026年12月1日，2026年12月5日起正式托管运营）<br>
   <sub>功能说明、真机截图、权限清单、常见问题与下载入口都在官网上；<br>GitHub Pages 在国内可能打不开，打不开时以本页与 <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a>为准。</sub><br>
-  <sub><a href="https://github.com/neurotracee/auto-swipe">GitHub 仓库</a>（创建于 2026年11月18日） · <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a>（创建于 2026年11月18日）</sub><br>
+  <sub><a href="https://github.com/neurotracee/auto-swipe">GitHub 仓库</a> · <a href="https://gitee.com/bio234/auto-swipe">Gitee 仓库</a> · <a href="https://cnb.cool/neurotracee/auto-swipe">CNB 仓库</a> · <a href="https://atomgit.com/neurotracee/auto-swipe">AtomGit 仓库</a></sub><br>
   <sub>以上时间均为北京时间。</sub>
 </p>
 
@@ -14,6 +14,8 @@
 [![Downloads](https://img.shields.io/github/downloads/neurotracee/auto-swipe/total?label=downloads)](https://github.com/neurotracee/auto-swipe/releases)
 [![Platform](https://img.shields.io/badge/platform-Android-3ddc84.svg)](https://github.com/neurotracee/auto-swipe/releases)
 [![Gitee](https://img.shields.io/badge/Gitee-mirror-c71d23.svg)](https://gitee.com/bio234/auto-swipe)
+[![CNB](https://img.shields.io/badge/CNB-mirror-2f6feb.svg)](https://cnb.cool/neurotracee/auto-swipe)
+[![AtomGit](https://img.shields.io/badge/AtomGit-mirror-6b4fbb.svg)](https://atomgit.com/neurotracee/auto-swipe)
 
 **中文** | [English](#english)
 
@@ -28,17 +30,17 @@
 ## 下载
 
 <p align="center">
-  <a href="https://github.com/neurotracee/auto-swipe/releases/latest"><img alt="从 GitHub Releases 下载 APK" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>&emsp;<a href="https://gitee.com/bio234/auto-swipe/releases/latest"><img alt="从 Gitee Releases 下载 APK" src="https://img.shields.io/badge/Gitee%20Releases-%E4%B8%8B%E8%BD%BD%20APK-C71D23?style=for-the-badge&logo=gitee&logoColor=white&labelColor=2B3245"></a>
+  <a href="https://github.com/neurotracee/auto-swipe/releases/latest"><img alt="从 GitHub Releases 下载 APK" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>&emsp;<a href="https://gitee.com/bio234/auto-swipe/releases/latest"><img alt="从 Gitee Releases 下载 APK" src="https://img.shields.io/badge/Gitee%20Releases-%E4%B8%8B%E8%BD%BD%20APK-C71D23?style=for-the-badge&logo=gitee&logoColor=white&labelColor=2B3245"></a>&emsp;<a href="https://cnb.cool/neurotracee/auto-swipe/-/releases"><img alt="从 CNB Releases 下载 APK" src="https://img.shields.io/badge/CNB%20Releases-%E4%B8%8B%E8%BD%BD%20APK-2F6FEB?style=for-the-badge&labelColor=2B3245"></a>&emsp;<a href="https://atomgit.com/neurotracee/auto-swipe/releases"><img alt="从 AtomGit Releases 下载 APK" src="https://img.shields.io/badge/AtomGit%20Releases-%E4%B8%8B%E8%BD%BD%20APK-6B4FBB?style=for-the-badge&labelColor=2B3245"></a>
 </p>
 
 <p align="center">
-  <sub>两个平台内容一致，哪个快下哪个。安装包名 <code>AutoSwipe-&lt;版本号&gt;.apk</code>，链接始终指向最新版。</sub><br>
+  <sub>四个平台内容一致，推荐顺序 Gitee → CNB → AtomGit → GitHub，哪个快下哪个。安装包名 <code>AutoSwipe-&lt;版本号&gt;.apk</code>，链接始终指向最新版。</sub><br>
   <sub>覆盖安装即可，不用先卸载；设置与已录轨迹都会保留。</sub>
 </p>
 
 ## 只有一个安装渠道
 
-本应用**没有上架任何应用商店**，安装包只有一处来源：本页（GitHub / Gitee 两个发布页），两边内容一致。
+本应用**没有上架任何应用商店**，安装包只有一处来源：本页（GitHub / Gitee / CNB / AtomGit 四个发布页），内容一致。
 应用内的「检查更新」也读同一份发布列表，从这里装、从这里更新，不存在第二个包来源。
 
 ## 安装
@@ -155,6 +157,8 @@
 ```
 https://github.com/neurotracee/auto-swipe
 https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快）
+https://cnb.cool/neurotracee/auto-swipe   # mirror / 镜像（国内访问更快）
+https://atomgit.com/neurotracee/auto-swipe  # mirror / 镜像（国内访问更快）
 ```
 
 **必须让使用者看得见**——「设置 → 关于」、首页页脚，任选一处即可。
@@ -168,7 +172,7 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 只要你不是拿原版原样分发，就在程序里显著注明：
 
 > 本程序基于 https://github.com/neurotracee/auto-swipe
-> （镜像：https://gitee.com/bio234/auto-swipe）修改，非原作者发布。
+> （镜像：https://gitee.com/bio234/auto-swipe 、https://cnb.cool/neurotracee/auto-swipe 、https://atomgit.com/neurotracee/auto-swipe）修改，非原作者发布。
 
 这一条是为了不让人误以为改动后的版本出自原作者——尤其是你的版本有 bug、
 有风险、或者开始收费的时候。
@@ -281,13 +285,13 @@ https://gitee.com/bio234/auto-swipe      # mirror / 镜像（国内访问更快�
 | **通知栏磁贴** | 下拉面板里点一下启停，图标随运行状态变化；无障碍未连接时点它会提示并打开应用 |
 | **滑动节奏** | 随机区间（自填最小 / 最大秒，每次在区间里重新抽）或固定秒数，1–86400 秒（最长 1 天）；首次启动先问一遍，之后在这里改 |
 | **更新检查方式** | 自动检查（启动时）/ 手动检查。更新器直接读这个偏好 |
-| **更新源** | Gitee（建议中国大陆用户）/ GitHub（海外用户）单选，选中项蓝框高亮；连不上自动换另一个并在弹窗里说明 |
+| **更新源** | Gitee / GitHub 单选，默认按 Gitee → CNB → AtomGit → GitHub 顺序回退；前一个连不上或没有安卓安装包就自动换下一个，并在弹窗里说明 |
 | **版本与更新** | 显示当前版本，右侧「检查更新」当场查一次 |
 | **关于与开源信息 ›** | 进入二级页 |
 | **日志 → 查看日志** | 设置页最后一栏，直接打开日志页 |
 
 二级页写明：版本、这个应用是什么、署名三条、AGPL-3.0-or-later 与第 7 条 (b) 附加条款、
-GitHub / Gitee 两个仓库地址（可点开，打不开浏览器就复制链接）、权限清单、第三方组件清单。
+GitHub / Gitee / CNB / AtomGit 四个仓库地址（可点开，打不开浏览器就复制链接）、权限清单、第三方组件清单。
 
 ## 日志与问题反馈
 
@@ -299,7 +303,7 @@ GitHub / Gitee 两个仓库地址（可点开，打不开浏览器就复制链�
 - **两个视角**：「本次启动」只看这次打开之后的；「最近一年」能翻 365 天内的全部记录，更早的在启动时自动清掉。
 - **按分钟找**：点起始 / 结束的时间块，先选日期再选时分；时、分各是一只滚轮，像密码扣那样手指上下推、数字跟着走、松手吸附到最近一格，轻点滚轮可直接打字输入；默认先选时、选完才解锁分。
 - **复制 / 存 TXT / 清除**：复制进剪贴板；存 TXT 走系统「保存到…」，不申请存储权限；清除要过两次确认，第一道先说范围与行数。
-- **反馈模板**：页面末尾按要求写好「版本与设备、复现步骤 1./2./3.、实际看到、预期、日志怎么给」，一键复制，旁边直达 GitHub / Gitee Issues。
+- **反馈模板**：页面末尾按要求写好「版本与设备、复现步骤 1./2./3.、实际看到、预期、日志怎么给」，一键复制，旁边直达 GitHub / Gitee / CNB / AtomGit Issues。
 
 日志全部写在本机 `filesDir/logs/`，不联网、不上传。
 
@@ -321,15 +325,14 @@ GitHub / Gitee 两个仓库地址（可点开，打不开浏览器就复制链�
 - 手势只在设备本地执行，滑动轨迹不记录、不上传。
 - 运行日志与崩溃堆栈只写在本机（`filesDir/logs/`，保留 365 天），可随时在设置里复制或删除，不会自动上报。
 - 设置（主题、球的位置、更新源）只存在本机 `SharedPreferences` 里。
-- 唯一的联网行为：你点「检查更新」（或开启启动时自动检查）时，向 Gitee / GitHub 读一次
-  公开的发布列表；点「立即更新」后，才从这两个官方域名下载安装包。
+- 唯一的联网行为：你点「检查更新」（或开启启动时自动检查）时，按 Gitee → CNB → AtomGit → GitHub 的顺序向各源读一次
+  公开的发布列表；点「立即更新」后，才从这四个官方发布地址下载安装包。
 - 断网时检查更新直接跳过，不弹窗、不卡住、不影响翻页。
 
 ## 检查更新（与本人 PDF 项目同一套机制）
 
-- **双通道**：Gitee / GitHub。默认「跟随环境」——中文系统优先 Gitee，非中文但在东八区也走 Gitee，
-  只有「语言不是中文 + 时区不在东八区」才用 GitHub；判断不出来一律 Gitee。选中的源连不上会自动换另一个，
-  并在界面上写明「Gitee 这次没连上，已自动改用 GitHub」，不让人猜。
+- **四通道**：Gitee / CNB / AtomGit / GitHub。默认按 Gitee → CNB → AtomGit → GitHub 的顺序依次尝试；
+  前一个源连不上、解析失败或没有安卓安装包，就自动换下一个，并在界面上写明切换（例如「Gitee 这次没连上，已自动改用 CNB」），不让人猜。手动选 GitHub 时只把 GitHub 提到最前面，其余仍按上述顺序回退。
 - **更新级别**：发布正文行首写 `更新级别：强烈建议` 或 `更新级别：建议`（不写按建议）。
   两档都只是建议，**永远留关闭按钮**，关之前最多挽留一次；没有任何「不更新就不给用」的路径。
 - **应用内安装**：点「立即更新」后由应用自己下载并核对（头 2 字节是 `PK`、大小一致、
@@ -391,7 +394,7 @@ app/src/main/java/com/neurotracee/autoswipe/
 ├── BallService.kt               悬浮球宿主（独立于无障碍）
 ├── BallController.kt            悬浮窗挂载 / 拖动 / 点击判定
 ├── BallView.kt                  小球绘制（▶ / ⏸）
-├── Updater.kt                   Gitee / GitHub 双通道检查更新
+├── Updater.kt                   Gitee / CNB / AtomGit / GitHub 四通道检查更新
 ├── UpdateApk.kt                 应用内下载 + 校验 + 交给系统安装器
 ├── ReleaseDigest.kt             发布正文 → 更新弹窗文案
 └── ui/                          主题、首页、设置、更新弹窗（Compose）
@@ -449,12 +452,14 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 
 **1. 给仓库点个 Star**
 
-最省事的支持：Star 多了别人才搜得到，我也更有动力继续修。两个仓库任选一个，代码完全一样（Gitee 是国内镜像，快一些）：
+最省事的支持：Star 多了别人才搜得到，我也更有动力继续修。四个仓库任选一个，代码完全一样（Gitee、CNB、AtomGit 都是国内镜像，快一些）：
 
 - GitHub：<https://github.com/neurotracee/auto-swipe>
 - Gitee：<https://gitee.com/bio234/auto-swipe>
+- CNB：<https://cnb.cool/neurotracee/auto-swipe>
+- AtomGit：<https://atomgit.com/neurotracee/auto-swipe>
 
-应用首页底部和「关于与开源信息」里都有「★ GitHub」「★ Gitee」两个入口，点哪个都到；两个平台都点一颗最管用——Star 各算各的，国内的人多半只在 Gitee 搜，海外的人只翻 GitHub，两边都留一颗，这工具才更容易被下一个需要它的人找到。
+应用首页底部和「关于与开源信息」里有「★ GitHub」「★ Gitee」入口，点哪个都到；四个平台都点一颗最管用——Star 各算各的，国内的人多半在 Gitee、CNB、AtomGit 搜，海外的人只翻 GitHub，四处都留一颗，这工具才更容易被下一个需要它的人找到。
 
 **2. 请我喝杯奶茶（完全自愿）**
 
@@ -471,7 +476,7 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 
 ## 参与贡献
 
-- **反馈**：[GitHub Issues](https://github.com/neurotracee/auto-swipe/issues) 或 [Gitee Issues](https://gitee.com/bio234/auto-swipe/issues)。两者都会看，Gitee 更快。
+- **反馈**：[GitHub Issues](https://github.com/neurotracee/auto-swipe/issues)、[Gitee Issues](https://gitee.com/bio234/auto-swipe/issues)、[CNB Issues](https://cnb.cool/neurotracee/auto-swipe/-/issues) 或 [AtomGit Issues](https://atomgit.com/neurotracee/auto-swipe/issues)。都会看，Gitee 更快。
 - **Pull Request**：欢迎。请一个 PR 只做一件事，描述里写清楚「改了什么、怎么验证的、影响哪些页面」；改界面请附前后截图。
 - **代码风格**：界面文案中英同步，术语首次出现带中文释义；不引入联网、上传、读屏等新权限。
 - **节奏**：个人业余时间维护；本项目刚公开发布的这段时间里，还会持续维护、更新，回复也比较快，随项目成熟频率逐步降低；能修的问题会修，不保证时间。
@@ -483,8 +488,8 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 
 <p align="center">
   <b><a href="https://neurotracee.github.io/auto-swipe/en/">Official site: neurotracee.github.io/auto-swipe/en</a></b> (created 1 December 2026; officially hosted and operated since 5 December 2026)<br>
-  <sub>Features, real-device screenshots, permissions, FAQ and download links live on the site;<br>if GitHub Pages is unreachable from your network, this README and the <a href="https://gitee.com/bio234/auto-swipe">Gitee mirror</a> are the same source.</sub><br>
-  <sub><a href="https://github.com/neurotracee/auto-swipe">GitHub repository</a> (created 18 November 2026) · <a href="https://gitee.com/bio234/auto-swipe">Gitee repository</a> (created 18 November 2026)</sub><br>
+  <sub>Features, real-device screenshots, permissions, FAQ and download links live on the site;<br>if GitHub Pages is unreachable from your network, this README and the <a href="https://gitee.com/bio234/auto-swipe">Gitee</a>, <a href="https://cnb.cool/neurotracee/auto-swipe">CNB</a> or <a href="https://atomgit.com/neurotracee/auto-swipe">AtomGit</a> mirror are the same source.</sub><br>
+  <sub><a href="https://github.com/neurotracee/auto-swipe">GitHub repository</a> · <a href="https://gitee.com/bio234/auto-swipe">Gitee repository</a> · <a href="https://cnb.cool/neurotracee/auto-swipe">CNB repository</a> · <a href="https://atomgit.com/neurotracee/auto-swipe">AtomGit repository</a></sub><br>
   <sub>All dates above are Beijing time (UTC+8).</sub>
 </p>
 
@@ -505,17 +510,17 @@ simulate taps, and uploads nothing.
 ### Download
 
 <p align="center">
-  <a href="https://github.com/neurotracee/auto-swipe/releases/latest"><img alt="Download APK from GitHub Releases" src="https://img.shields.io/badge/GitHub%20Releases-Download%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>&emsp;<a href="https://gitee.com/bio234/auto-swipe/releases/latest"><img alt="Download APK from Gitee Releases" src="https://img.shields.io/badge/Gitee%20Releases-Download%20APK-C71D23?style=for-the-badge&logo=gitee&logoColor=white&labelColor=2B3245"></a>
+  <a href="https://github.com/neurotracee/auto-swipe/releases/latest"><img alt="Download APK from GitHub Releases" src="https://img.shields.io/badge/GitHub%20Releases-Download%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>&emsp;<a href="https://gitee.com/bio234/auto-swipe/releases/latest"><img alt="Download APK from Gitee Releases" src="https://img.shields.io/badge/Gitee%20Releases-Download%20APK-C71D23?style=for-the-badge&logo=gitee&logoColor=white&labelColor=2B3245"></a>&emsp;<a href="https://cnb.cool/neurotracee/auto-swipe/-/releases"><img alt="Download APK from CNB Releases" src="https://img.shields.io/badge/CNB%20Releases-Download%20APK-2F6FEB?style=for-the-badge&labelColor=2B3245"></a>&emsp;<a href="https://atomgit.com/neurotracee/auto-swipe/releases"><img alt="Download APK from AtomGit Releases" src="https://img.shields.io/badge/AtomGit%20Releases-Download%20APK-6B4FBB?style=for-the-badge&labelColor=2B3245"></a>
 </p>
 
 <p align="center">
-  <sub>Both mirrors carry the same build — use whichever is faster. The file is <code>AutoSwipe-&lt;version&gt;.apk</code> and the links always point at the latest release.</sub><br>
+  <sub>All four hosts carry the same build — recommended order Gitee → CNB → AtomGit → GitHub, use whichever is faster. The file is <code>AutoSwipe-&lt;version&gt;.apk</code> and the links always point at the latest release.</sub><br>
   <sub>Install over the old build; settings and recorded paths are kept.</sub>
 </p>
 
 ### One install source only
 
-The app is **not on any app store**. The only source is this page — the GitHub and Gitee release pages,
+The app is **not on any app store**. The only source is this page — the GitHub, Gitee, CNB and AtomGit release pages,
 which carry identical builds. The in-app "Check for updates" reads the same release list, so you install
 and update from here and nowhere else.
 
@@ -631,6 +636,8 @@ Developed by Doubao Work × DeepSeek-V4.1-Flash
 ```
 https://github.com/neurotracee/auto-swipe
 https://gitee.com/bio234/auto-swipe        # mirror, faster inside China
+https://cnb.cool/neurotracee/auto-swipe     # mirror, faster inside China
+https://atomgit.com/neurotracee/auto-swipe  # mirror, faster inside China
 ```
 
 It must be **visible to users** — Settings → About & open source, or the home footer. Burying it
@@ -639,7 +646,8 @@ in `LICENSE` or a source comment far from the UI does not count.
 **3. Say so if you changed it**
 
 > This program is based on https://github.com/neurotracee/auto-swipe
-> (mirror: https://gitee.com/bio234/auto-swipe) and has been modified. It is not released by the
+> (mirrors: https://gitee.com/bio234/auto-swipe, https://cnb.cool/neurotracee/auto-swipe,
+> https://atomgit.com/neurotracee/auto-swipe) and has been modified. It is not released by the
 > original author.
 
 AGPL itself also requires: ship the corresponding source when you distribute an APK (Sections
@@ -766,9 +774,9 @@ them are stored locally in `SharedPreferences`.
 | **Quick Settings tile** | Tap to start or stop from the panel; the icon follows the running state, and without accessibility it shows a notice and opens the app |
 | **Swipe pace** | Random range (your own min / max, drawn again each time) or a fixed interval, 1–86400 s (up to 1 day); asked once on first launch, editable here afterwards |
 | **Update check** | Auto (on launch) / Manual — the updater reads this preference directly |
-| **Update source** | Gitee (mainland China) / GitHub (elsewhere), single choice with a blue highlight; if the chosen source fails, the other is tried and the dialog says so |
+| **Update source** | Gitee / GitHub single choice with a blue highlight; default fallback order Gitee → CNB → AtomGit → GitHub; if one source is unreachable or has no Android package, the next is tried and the dialog says so |
 | **Version** | Shows the current version; "Check" runs a check right there |
-| **About & open source ›** | Second level: version, purpose, the three credit lines, AGPL-3.0-or-later with the §7(b) additional terms, both repository links (tap to open, or copy if no browser), permission list, third-party components |
+| **About & open source ›** | Second level: version, purpose, the three credit lines, AGPL-3.0-or-later with the §7(b) additional terms, GitHub / Gitee / CNB / AtomGit repository links (tap to open, or copy if no browser), permission list, third-party components |
 | **Logs → View logs** | Last block on the settings page, opens the log screen directly |
 
 | **Logs** | Settings page, last block → "View logs": this session or the last 365 days, pick a range, copy, save as TXT, or clear with two confirmations |
@@ -783,7 +791,7 @@ Since 1.1.0.0 the app keeps its own log, so a bug report does not have to be a g
 - **Two views:** "This session" shows lines since this launch; "Last 12 months" reaches everything within 365 days, with older files removed on launch.
 - **Pick to the minute:** tap the start or end chip, choose a date, then a time; hour and minute are each a wheel — push up or down like a combination lock, digits follow and snap on release, and tapping a wheel lets you type. The minute unlocks only after the hour is touched.
 - **Copy / save TXT / clear:** copying goes to the clipboard; saving uses the system "Save as…" picker and needs no storage permission; clearing asks twice, the first dialog listing the range and line count.
-- **Issue template:** the end of the page holds a ready template — version & device, steps 1./2./3., what you saw, what you expected, how to hand over the log — one tap to copy, with GitHub and Gitee Issues right beside it.
+- **Issue template:** the end of the page holds a ready template — version & device, steps 1./2./3., what you saw, what you expected, how to hand over the log — one tap to copy, with GitHub, Gitee, CNB and AtomGit Issues right beside it.
 
 Everything is written to the app's own `filesDir/logs/`; nothing is networked or uploaded.
 
@@ -799,14 +807,14 @@ No background networking, no analytics SDK, no crash reporting, no cloud model.
 - Runtime logs and crash traces stay on the device (`filesDir/logs/`, 365 days) and can be copied or deleted in Settings; nothing is uploaded automatically.
 - Settings live in the app's own `SharedPreferences`.
 - The only network traffic is the update check: one request for a public release list on
-  Gitee / GitHub, plus the APK download you explicitly start.
+  Gitee → CNB → AtomGit → GitHub, plus the APK download you explicitly start.
 - Offline, the check is skipped silently — no dialog, no stall, swiping unaffected.
 
 ### Update checks (same mechanism as the author's PDF project)
 
-- **Two channels:** Gitee and GitHub. Default follows the environment: Chinese system → Gitee;
-  non-Chinese but UTC+8 → Gitee; only "non-Chinese + outside UTC+8" → GitHub; anything unclear
-  falls back to Gitee. A failing source is replaced by the other one, and the dialog says so.
+- **Four channels:** Gitee / CNB / AtomGit / GitHub. Default tries Gitee → CNB → AtomGit → GitHub in order;
+  if a source is unreachable, fails to parse or has no Android package, the next one is tried and the dialog
+  says which source was used instead. Choosing GitHub manually only moves GitHub to the front; the rest keep the fallback order.
 - **Update level:** the first line of the release body reads `更新级别：强烈建议` or
   `更新级别：建议` (absent = recommended). Both are only recommendations — the dialog can always
   be closed, with at most one "are you sure" step.
@@ -899,16 +907,17 @@ there are two ways — and **the first one costs nothing**.
 **1. Star the repository**
 
 The cheapest support there is: more stars means more people can find the project, and it keeps me
-motivated to fix things. Either repository works, the code is identical (Gitee is the China mirror
-and is faster there):
+motivated to fix things. Any of the four repositories works, the code is identical (Gitee, CNB and
+AtomGit are China mirrors and are faster there):
 
 - GitHub: <https://github.com/neurotracee/auto-swipe>
 - Gitee: <https://gitee.com/bio234/auto-swipe>
+- CNB: <https://cnb.cool/neurotracee/auto-swipe>
+- AtomGit: <https://atomgit.com/neurotracee/auto-swipe>
 
-The home footer and the "About & open source" page both link to each repository; starring both is the
-most useful option — GitHub and Gitee count their stars separately, and people in China mostly
-search Gitee while people elsewhere only look at GitHub, so one on each is what makes this easy for
-the next person to find.
+The home footer and the "About & open source" page link to the repositories; starring all four is the
+most useful option — each platform counts its stars separately, and people in China mostly search
+Gitee, CNB and AtomGit while people elsewhere only look at GitHub.
 
 **2. Buy me a milk tea (entirely optional)**
 
@@ -927,8 +936,10 @@ really want to, scan this in WeChat; any amount:
 
 ### Contributing
 
-- **Feedback:** [GitHub Issues](https://github.com/neurotracee/auto-swipe/issues) or
-  [Gitee Issues](https://gitee.com/bio234/auto-swipe/issues) — both are read, Gitee is faster
+- **Feedback:** [GitHub Issues](https://github.com/neurotracee/auto-swipe/issues),
+  [Gitee Issues](https://gitee.com/bio234/auto-swipe/issues),
+  [CNB Issues](https://cnb.cool/neurotracee/auto-swipe/-/issues) or
+  [AtomGit Issues](https://atomgit.com/neurotracee/auto-swipe/issues) — all are read, Gitee is fastest
   inside China.
 - **Pull requests:** welcome — one topic per PR; describe what you changed, how you verified it and
   which screens are affected. UI changes should include before/after screenshots.
