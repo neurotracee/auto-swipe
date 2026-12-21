@@ -2,7 +2,11 @@
 (function(){
   var GH='https://api.github.com/repos/neurotracee/auto-swipe/releases/latest';
   var GT='https://gitee.com/api/v5/repos/bio234/auto-swipe/releases/latest';
+  var CNB='https://cnb.cool/neurotracee/auto-swipe/-/releases';
+  var ATOMGIT='https://api.atomgit.com/api/v5/repos/neurotracee/auto-swipe/releases?per_page=20';
   var GITEE_PAGE='https://gitee.com/bio234/auto-swipe/releases/latest';
+  var CNB_PAGE='https://cnb.cool/neurotracee/auto-swipe/-/releases';
+  var ATOMGIT_PAGE='https://atomgit.com/neurotracee/auto-swipe/releases';
   var GITHUB_PAGE='https://github.com/neurotracee/auto-swipe/releases/latest';
   var CACHE='autoswipe_latest_release_v1';
 
@@ -18,9 +22,14 @@
     txt('[data-apk-name]',info.apk||('AutoSwipe-'+tag.replace(/^v/,'')+'.apk'));
     if(info.size) txt('[data-apk-size]',mb(info.size));
     var gh=info.ghAsset||GITHUB_PAGE;
-    var gt=(info.tag&&info.apk)?('https://gitee.com/bio234/auto-swipe/releases/download/'+encodeURIComponent(info.tag)+'/'+encodeURIComponent(info.apk)):GITEE_PAGE;
+    var tail=(info.tag&&info.apk)?(encodeURIComponent(info.tag)+'/'+encodeURIComponent(info.apk)):'';
+    var gt=tail?('https://gitee.com/bio234/auto-swipe/releases/download/'+tail):GITEE_PAGE;
+    var cnb=tail?('https://cnb.cool/neurotracee/auto-swipe/-/releases/download/'+tail):CNB_PAGE;
+    var ag=tail?('https://atomgit.com/neurotracee/auto-swipe/releases/download/'+tail):ATOMGIT_PAGE;
     document.querySelectorAll('[data-download="github"]').forEach(function(a){a.href=gh;});
     document.querySelectorAll('[data-download="gitee"]').forEach(function(a){a.href=gt;});
+    document.querySelectorAll('[data-download="cnb"]').forEach(function(a){a.href=cnb;});
+    document.querySelectorAll('[data-download="atomgit"]').forEach(function(a){a.href=ag;});
     var ld=document.querySelector('script[type="application/ld+json"]');
     if(ld){
       try{var data=JSON.parse(ld.textContent);data.softwareVersion=tag.replace(/^v/,'');ld.textContent=JSON.stringify(data);}
@@ -65,17 +74,36 @@
     var apk=pickApk(d.assets);
     return {tag:d.tag_name||d.name,apk:apk?apk.name:'',size:apk?apk.size:0,ghAsset:''};
   }
+  function verScore(tag){
+    var m=String(tag||'').replace(/^v/i,'').split('.'),out=[];
+    for(var i=0;i<4;i++) out.push(parseInt(m[i]||'0',10)||0);
+    return out;
+  }
+  function fromList(list){
+    if(!Array.isArray(list)||!list.length) throw new Error('empty list');
+    var d=list.slice().sort(function(a,b){
+      var x=verScore(a.tag_name||a.name),y=verScore(b.tag_name||b.name);
+      for(var i=0;i<4;i++){ if(x[i]!==y[i]) return y[i]-x[i]; }
+      return 0;
+    })[0];
+    var apk=pickApk(d.assets);
+    return {tag:d.tag_name||d.name,apk:apk?apk.name:'',size:apk?apk.size:0,ghAsset:''};
+  }
   function fallback(){
     txt('[data-latest-version]','latest');
     txt('[data-apk-name]','AutoSwipe-latest.apk');
     txt('[data-apk-size]','see the release page');
     document.querySelectorAll('[data-download="github"]').forEach(function(a){a.href=GITHUB_PAGE;});
     document.querySelectorAll('[data-download="gitee"]').forEach(function(a){a.href=GITEE_PAGE;});
+    document.querySelectorAll('[data-download="cnb"]').forEach(function(a){a.href=CNB_PAGE;});
+    document.querySelectorAll('[data-download="atomgit"]').forEach(function(a){a.href=ATOMGIT_PAGE;});
   }
   var cached=cacheRead();
   if(cached&&apply(cached)) return;
   getJSON(GH,6500).then(function(d){return fromGitHub(d);})
     .catch(function(){return getJSON(GT,6500).then(fromGitee);})
+    .catch(function(){return getJSON(CNB,6500).then(fromList);})
+    .catch(function(){return getJSON(ATOMGIT,6500).then(fromList);})
     .then(function(info){
       if(!info||!info.tag) throw new Error('no release');
       cacheWrite(info);apply(info);

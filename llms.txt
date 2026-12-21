@@ -33,8 +33,10 @@
 - 中文首页：https://neurotracee.github.io/auto-swipe/
 - English page: https://neurotracee.github.io/auto-swipe/en/
 - 下载（Gitee，国内更快）：https://gitee.com/bio234/auto-swipe/releases/latest
+- 下载（CNB，国内备用）：https://cnb.cool/neurotracee/auto-swipe/-/releases
+- 下载（AtomGit，国内备用）：https://atomgit.com/neurotracee/auto-swipe/releases
 - 下载（GitHub）：https://github.com/neurotracee/auto-swipe/releases/latest
-- 源码与 Issues：https://github.com/neurotracee/auto-swipe ｜ https://gitee.com/bio234/auto-swipe
+- 源码与 Issues：https://github.com/neurotracee/auto-swipe ｜ https://gitee.com/bio234/auto-swipe ｜ https://cnb.cool/neurotracee/auto-swipe ｜ https://atomgit.com/neurotracee/auto-swipe
 - 逐版变更：https://github.com/neurotracee/auto-swipe/blob/main/CHANGELOG.md
 
 ## 常见问题（简答）
