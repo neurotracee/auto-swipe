@@ -126,6 +126,8 @@ object Updater {
         val strong: Boolean = false,
         /** 这次结果来自哪个通道：Gitee / CNB / AtomGit / GitHub */
         val channel: String = "",
+        /** 这次成功通道的固定 id（gitee / cnb / atomgit / github），只用于本次更新内调整下载顺序 */
+        val channelId: String = "",
         /** 发布正文拆出来的弹窗文案：一行摘要 + 按平台归类的详细条目 */
         val digest: ReleaseDigest.Digest? = null,
         /** 这个通道的发布页：详细说明都在那儿 */
@@ -198,10 +200,30 @@ object Updater {
     }
 
     /**
-     * 生成某一版安装包在四个源上的候选下载地址，顺序与检查更新一致。
+     * 本次更新内的下载通道顺序。
+     *
+     * auto 模式下，如果检查更新是回退到某个源才成功的（结果里的 channelId），
+     * 本次下载就把这个刚才可用的源排到第一位，剩下的源仍按原顺序全部保留；
+     * 这只是一次性的顺序调整，不会把任何源永久拉黑，下次检查仍按默认顺序重新尝试。
+     * 强制源模式不做任何重排，永远只走用户指定的那一个。
+     */
+    fun downloadChannels(source: String? = "auto", preferredChannel: String? = null): List<Channel> {
+        val base = channels(source)
+        if (isForced(source) || preferredChannel.isNullOrBlank()) return base
+        val preferred = base.firstOrNull { it.name == preferredChannel.lowercase() } ?: return base
+        return listOf(preferred) + base.filterNot { it.name == preferred.name }
+    }
+
+    /**
+     * 生成某一版安装包在四个源上的候选下载地址，顺序与检查更新一致；
+     * 本次检查若发生自动回退，则把成功的那个源排到候选列表第一位（其余源仍保留兜底）。
      * 下载时按顺序逐个试：前一个源连不上、返回错误或校验不通过，就自动换下一个。
      */
-    fun downloadCandidates(version: String, source: String = "auto"): List<String> {
+    fun downloadCandidates(
+        version: String,
+        source: String = "auto",
+        preferredChannel: String? = null
+    ): List<String> {
         val tag = "v" + version.trim().removePrefix("v")
         val name = "AutoSwipe-" + tag.removePrefix("v") + ".apk"
         val tail = "$tag/" + java.net.URLEncoder.encode(name, "UTF-8").replace("+", "%20")
@@ -211,7 +233,9 @@ object Updater {
             "atomgit" to "https://atomgit.com/$ATOMGIT_REPO/releases/download/$tail",
             "github" to "https://github.com/$GITHUB_REPO/releases/download/$tail"
         )
-        return channels(source).mapNotNull { byName[it.name] }.filter { allowedDownload(it) }
+        return downloadChannels(source, preferredChannel)
+            .mapNotNull { byName[it.name] }
+            .filter { allowedDownload(it) }
     }
 
     fun check(current: String, source: String = "auto"): Result {
@@ -260,6 +284,7 @@ object Updater {
             }
             return got.copy(
                 channel = ch.label,
+                channelId = ch.name,
                 fallbackFrom = if (ch.label == wanted.label) "" else wanted.label
             ).also {
                 LogBook.ev("更新", "检查更新完成", "通道=" + it.channel,

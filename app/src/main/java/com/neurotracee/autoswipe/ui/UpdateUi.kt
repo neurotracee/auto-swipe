@@ -296,13 +296,14 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
                         viewing = curEntry,
                         installed = r.current,
                         accent = accent,
+                        channelId = r.channelId,
                         onOpenBrowser = { openUrlInBrowser(ctx, entries.first().url) },
                         onCopyLink = { copyLink(ctx, entries.first().url) },
                         onSaveApk = {
                             scope.launch {
                                 val msg = UpdateApk.saveApk(
                                     ctx,
-                                    Updater.downloadCandidates(curEntry.version, AppPrefs.updateSource),
+                                    Updater.downloadCandidates(curEntry.version, AppPrefs.updateSource, r.channelId),
                                     curEntry.version
                                 )
                                 Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
@@ -407,9 +408,10 @@ private fun UpdateShell(
 private fun SourceNote(r: Updater.Result) {
     if (r.channel.isBlank()) return
     val text = if (r.fallbackFrom.isNotBlank()) {
-        r.fallbackFrom + tr(" 这次没连上，已经自动改用 ", " did not respond, switched to ") + r.channel + tr(" 了。", ".")
+        r.fallbackFrom + tr(" 这次没连上，已自动改用 ", " did not respond; this check uses ") + r.channel +
+            tr(" 查询，本次下载也优先走 ", " and this download prefers ") + r.channel + tr("。", " too.")
     } else {
-        tr("本次从 ", "Read from ") + r.channel + tr(" 读取。", ".")
+        tr("本次从 ", "Read from ") + r.channel + tr(" 读取，下载也优先走该源。", "; downloads use it first too.")
     }
     Text(
         text,
@@ -433,6 +435,7 @@ private fun UpdateActionBlock(
     viewing: Updater.Entry,
     installed: String,
     accent: Color,
+    channelId: String,
     onOpenBrowser: () -> Unit,
     onCopyLink: () -> Unit,
     onSaveApk: () -> Unit,
@@ -465,7 +468,7 @@ private fun UpdateActionBlock(
         scope.launch {
             val f = UpdateApk.fetchAndInstall(
                 ctx = ctx,
-                urls = Updater.downloadCandidates(version, AppPrefs.updateSource),
+                urls = Updater.downloadCandidates(version, AppPrefs.updateSource, channelId),
                 version = version
             ) { done, total ->
                 percent = if (total > 0) ((done * 100) / total).toInt().coerceIn(0, 100) else 0
@@ -873,7 +876,7 @@ private fun VersionPager(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 96.dp, max = 280.dp)
+                    .heightIn(min = 72.dp, max = 176.dp)
                     .verticalScroll(rememberScrollState())
             ) {
                 if (blocks.isNotEmpty()) {
@@ -921,13 +924,13 @@ private fun VersionPager(
         Text(
             if (state.currentPage == 0)
                 tr(
-                    "这一页就是最新版 v${cur.version}，点「立即更新」下的是它。",
-                    "This page is the latest v${cur.version}; “Update now” installs it."
+                    "这一页就是最新版 v${cur.version}，点「立即更新」下的是它；说明较长时在框内上下滑动。",
+                    "This page is the latest v${cur.version}; “Update now” installs it. Scroll inside this box for longer notes."
                 )
             else
                 tr(
-                    "这只是 v${cur.version} 的旧说明；「立即更新」不会下这一版，永远装最新版。",
-                    "These are the notes for v${cur.version}; “Update now” never installs this one — always the latest."
+                    "这只是 v${cur.version} 的旧说明；「立即更新」不会下这一版，永远装最新版；说明较长时在框内上下滑动。",
+                    "These are the notes for v${cur.version}; “Update now” never installs this one — always the latest. Scroll inside this box for longer notes."
                 ),
             fontSize = 10.5.sp,
             lineHeight = 15.sp,
