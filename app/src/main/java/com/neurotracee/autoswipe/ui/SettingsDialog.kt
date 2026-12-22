@@ -612,6 +612,7 @@ private fun RootPage(
 private fun AboutPage() {
     val ctx = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    var showMoreRepos by remember { mutableStateOf(false) }
 
     fun fail(url: String) {
         clipboard.setText(AnnotatedString(url))
@@ -689,8 +690,15 @@ private fun AboutPage() {
             LinkRow(tr("Gitee（国内镜像）", "Gitee (China mirror)"), REPO_GITEE) {
                 if (!openUrlInBrowser(ctx, REPO_GITEE)) fail(REPO_GITEE)
             }
-            LinkRow(tr("CNB（国内镜像）", "CNB (China mirror)"), REPO_CNB) { if (!openUrlInBrowser(ctx, REPO_CNB)) fail(REPO_CNB) }
-            LinkRow(tr("AtomGit（国内镜像）", "AtomGit (China mirror)"), REPO_ATOMGIT) { if (!openUrlInBrowser(ctx, REPO_ATOMGIT)) fail(REPO_ATOMGIT) }
+            MoreReposToggle(
+                expanded = showMoreRepos,
+                label = tr("更多平台（CNB、AtomGit）", "More platforms (CNB, AtomGit)"),
+                onToggle = { showMoreRepos = !showMoreRepos }
+            )
+            if (showMoreRepos) {
+                LinkRow(tr("CNB（国内镜像）", "CNB (China mirror)"), REPO_CNB) { if (!openUrlInBrowser(ctx, REPO_CNB)) fail(REPO_CNB) }
+                LinkRow(tr("AtomGit（国内镜像）", "AtomGit (China mirror)"), REPO_ATOMGIT) { if (!openUrlInBrowser(ctx, REPO_ATOMGIT)) fail(REPO_ATOMGIT) }
+            }
         }
 
         CardGap(10)
@@ -1127,20 +1135,53 @@ private fun CreditLine(label: String, value: String) {
 
 @Composable
 private fun LinkRow(label: String, url: String, onClick: () -> Unit) {
-    Column(
+    Row(
         Modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp)
-            .clickable { onClick() }
+            .clickable { onClick() },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                label,
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                url,
+                fontSize = 10.5.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Text(
+            "↗",
+            fontSize = 14.sp,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+        )
+    }
+}
+
+@Composable
+private fun MoreReposToggle(expanded: Boolean, label: String, onToggle: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .clickable { onToggle() }
+            .padding(vertical = 9.dp, horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             label,
-            fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.primary
+            fontSize = 12.5.sp,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f)
         )
         Text(
-            url,
-            fontSize = 10.5.sp,
+            if (expanded) tr("收起 ▲", "Hide ▲") else tr("展开 ▼", "Show ▼"),
+            fontSize = 11.5.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
