@@ -702,3 +702,16 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
   .repo-pop a b{font-size:clamp(13px,1.6vw,17px)}
   .repo-pop a small{font-size:clamp(10.5px,1.3vw,14px)}
 }
+
+/* repo-real-logos */
+.repo-ic{display:block;flex:none;object-fit:contain}
+.btn .repo-ic{width:17px;height:17px}
+.repo-pop a .repo-ic{width:18px;height:18px}
+.urlbtn .repo-ic{width:14px;height:14px;border-radius:3px}
+@media (max-width:1100px){
+  .btn .repo-ic{width:clamp(16px,2.2vw,24px);height:clamp(16px,2.2vw,24px)}
+}
+
+@media (max-width:640px){
+  .cta .btn{white-space:normal;flex-wrap:wrap;row-gap:2px}
+}
