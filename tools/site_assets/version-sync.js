@@ -8,11 +8,16 @@
  *
  * 另外会自动把 <script type="application/ld+json"> 里的 softwareVersion 改成当前版本。
  * 取不到（断网 / API 限流）就保持 HTML 里的静态值，并把 <html data-version-source="static">。
+ *
+ * 三源顺序与站内下载脚本一致：国内 Gitee → AtomGit → GitHub；
+ * 海外或 UTC+8 以外 GitHub → Gitee → AtomGit。每个源失败先原地重试一次。
+ * CNB 只作为下载链接，不作为版本查询源：其接口未给浏览器跨域（CORS）响应头，fetch 必被拦截。
  */
 (function () {
   var GH = 'https://api.github.com/repos/neurotracee/auto-swipe/releases/latest';
   var GT = 'https://gitee.com/api/v5/repos/bio234/auto-swipe/releases/latest';
-  var CACHE = 'autoswipe_version_sync_v1';
+  var AG = 'https://api.atomgit.com/api/v5/repos/neurotracee/auto-swipe/releases?per_page=100';
+  var CACHE = 'autoswipe_version_sync_v3';
   var TTL = 10 * 60 * 1000;
 
   function setAll(sel, val) {
@@ -69,23 +74,69 @@
     });
   }
 
+  function withRetry(fn) {
+    return fn().catch(function () { return fn(); });
+  }
+
+  function domesticEnv() {
+    try {
+      var lang = String(navigator.language || '').toLowerCase();
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      return lang.indexOf('zh') === 0 || tz === 'Asia/Shanghai' || new Date().getTimezoneOffset() === -480;
+    } catch (e) { return true; }
+  }
+
+  function verScore(tag) {
+    var m = String(tag || '').replace(/^v/i, '').split('.'), out = [];
+    for (var i = 0; i < 4; i++) { out.push(parseInt(m[i] || '0', 10) || 0); }
+    return out;
+  }
+
+  function pickLatest(list) {
+    if (!Array.isArray(list) || !list.length) { throw new Error('empty list'); }
+    // 平台若返回 is_latest / release_status="latest" 优先用标记；
+    // 没有标记时再按四段版本号取最大，避免列表分页/乱序时选到旧版。
+    var flagged = list.filter(function (x) {
+      return x && (x.is_latest === true || x.release_status === 'latest');
+    });
+    var pool = flagged.length ? flagged : list.slice();
+    return pool.sort(function (a, b) {
+      var x = verScore(a.tag_name || a.name), y = verScore(b.tag_name || b.name);
+      for (var i = 0; i < 4; i++) { if (x[i] !== y[i]) { return y[i] - x[i]; } }
+      return 0;
+    })[0];
+  }
+
   function toInfo(tag, date) {
-    if (!tag) { return null; }
+    if (!tag) { throw new Error('no tag'); }
     return { version: tag, date: date ? String(date).slice(0, 10) : '' };
+  }
+
+  function fromGH(d) { return toInfo(d.tag_name || d.name, d.published_at || d.created_at); }
+  function fromGT(d) { return toInfo(d.tag_name || d.name, d.created_at || d.published_at); }
+  function fromList(list) {
+    var d = pickLatest(list);
+    return toInfo(d.tag_name || d.name, d.published_at || d.created_at || d.create_at);
   }
 
   var cached = readCache();
   if (cached && paint(cached)) { return; }
 
-  getJSON(GH, 6000)
-    .then(function (d) { return toInfo(d.tag_name || d.name, d.published_at); })
-    .catch(function () {
-      return getJSON(GT, 6000).then(function (d) { return toInfo(d.tag_name || d.name, d.created_at); });
-    })
-    .then(function (info) {
-      if (info && paint(info)) { writeCache(info); }
-    })
-    .catch(function () {
-      document.documentElement.setAttribute('data-version-source', 'static');
+  var order = domesticEnv()
+    ? [{ u: GT, f: fromGT }, { u: AG, f: fromList }, { u: GH, f: fromGH }]
+    : [{ u: GH, f: fromGH }, { u: GT, f: fromGT }, { u: AG, f: fromList }];
+
+  var chain = Promise.reject(new Error('no source'));
+  order.forEach(function (s) {
+    chain = chain.catch(function () {
+      return withRetry(function () { return getJSON(s.u, 6000).then(s.f); });
     });
+  });
+
+  chain.then(function (info) {
+    if (paint(info)) { writeCache(info); }
+  }).catch(function () {
+    document.documentElement.setAttribute('data-version-source', 'static');
+  });
 })();
