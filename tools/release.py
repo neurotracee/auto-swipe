@@ -272,8 +272,9 @@ def main():
     crels = as_list(req(f"{CNB_API}/-/releases?page=1&page_size=100", headers=CNB_HEADERS))
     crel = next((r for r in crels if r.get("tag_name") == tag), None)
     if crel:
-        print(f"CNB {tag} 已存在 id={crel['id']}，更新正文")
-        crel = req(f"{CNB_API}/-/releases/{crel['id']}", method="PATCH",
+        cid = crel["id"]
+        print(f"CNB {tag} 已存在 id={cid}，更新正文")
+        crel = req(f"{CNB_API}/-/releases/{cid}", method="PATCH",
                    payload={"name": title, "body": cnb_body, "prerelease": False,
                             "make_latest": "true"}, headers=CNB_HEADERS)
     else:
@@ -281,8 +282,9 @@ def main():
                    payload={"tag_name": tag, "name": title, "body": cnb_body,
                             "target_commitish": "main", "draft": False, "prerelease": False,
                             "make_latest": "true"}, headers=CNB_HEADERS)
-        print(f"CNB {tag} 新建 id={crel.get('id')}")
-    cnb_upload(crel["id"], apk)
+        cid = crel.get("id")
+        print(f"CNB {tag} 新建 id={cid}")
+    cnb_upload(cid, apk)
 
     # ---- AtomGit ----
     atom_body = tpl.replace("{{README}}", GH_README).replace("{{IMG}}", IMG_GH)
