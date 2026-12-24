@@ -1,7 +1,7 @@
 """IndexNow 提交脚本：内容更新后跑一次，让 Bing / Yandex / Seznam 立刻来抓。
 
 用法（在本目录运行）：
-    python indexnow.py            # 提交中文首页与 /en/ 两页
+    python indexnow.py            # 提交中英文首页、FAQ 与 limits 共六页
     python indexnow.py --dry      # 只打印将要提交的内容，不发请求
 
 说明：
@@ -21,7 +21,14 @@ import sys
 ROOT = pathlib.Path(__file__).parent
 HOST = 'neurotracee.github.io'
 BASE = 'https://%s/auto-swipe/' % HOST
-PAGES = [BASE, BASE + 'en/']
+PAGES = [
+    BASE,
+    BASE + 'en/',
+    BASE + 'faq.html',
+    BASE + 'en/faq.html',
+    BASE + 'limits.html',
+    BASE + 'en/limits.html',
+]
 ENDPOINTS = ['https://api.indexnow.org/indexnow', 'https://www.bing.com/indexnow']
 
 

@@ -2,13 +2,12 @@
 (function(){
   var GH='https://api.github.com/repos/neurotracee/auto-swipe/releases/latest';
   var GT='https://gitee.com/api/v5/repos/bio234/auto-swipe/releases/latest';
-  var CNB='https://cnb.cool/neurotracee/auto-swipe/-/releases';
-  var ATOMGIT='https://api.atomgit.com/api/v5/repos/neurotracee/auto-swipe/releases?per_page=20';
+  var ATOMGIT='https://api.atomgit.com/api/v5/repos/neurotracee/auto-swipe/releases?per_page=100';
   var GITEE_PAGE='https://gitee.com/bio234/auto-swipe/releases/latest';
   var CNB_PAGE='https://cnb.cool/neurotracee/auto-swipe/-/releases';
   var ATOMGIT_PAGE='https://atomgit.com/neurotracee/auto-swipe/releases';
   var GITHUB_PAGE='https://github.com/neurotracee/auto-swipe/releases/latest';
-  var CACHE='autoswipe_latest_release_v1';
+  var CACHE='autoswipe_latest_release_v2';
 
   function txt(sel,val){document.querySelectorAll(sel).forEach(function(el){el.textContent=val;});}
   function mb(bytes){
@@ -81,7 +80,10 @@
   }
   function fromList(list){
     if(!Array.isArray(list)||!list.length) throw new Error('empty list');
-    var d=list.slice().sort(function(a,b){
+    /* 平台若给 is_latest / release_status='latest' 就优先用标记，缺失再按四段版本号取最大。 */
+    var flagged=list.filter(function(x){return x&&(x.is_latest===true||x.release_status==='latest');});
+    var pool=flagged.length?flagged:list.slice();
+    var d=pool.sort(function(a,b){
       var x=verScore(a.tag_name||a.name),y=verScore(b.tag_name||b.name);
       for(var i=0;i<4;i++){ if(x[i]!==y[i]) return y[i]-x[i]; }
       return 0;
@@ -111,8 +113,8 @@
   var cached=cacheRead();
   if(cached&&apply(cached)) return;
   var sourceList=domesticEnv()
-    ? [{u:GT,f:fromGitee},{u:CNB,f:fromList},{u:ATOMGIT,f:fromList},{u:GH,f:fromGitHub}]
-    : [{u:GH,f:fromGitHub},{u:GT,f:fromGitee},{u:CNB,f:fromList},{u:ATOMGIT,f:fromList}];
+    ? [{u:GT,f:fromGitee},{u:ATOMGIT,f:fromList},{u:GH,f:fromGitHub}]
+    : [{u:GH,f:fromGitHub},{u:GT,f:fromGitee},{u:ATOMGIT,f:fromList}];
   var chain=Promise.reject(new Error('no source'));
   sourceList.forEach(function(s){
     chain=chain.catch(function(){

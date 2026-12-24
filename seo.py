@@ -2,11 +2,13 @@
 # -*- coding: utf-8 -*-
 """统一维护本站的 canonical / hreflang / sitemap / robots，避免多页多语言时手改漏一处。
 
-为什么需要：本站是「中文首页 + /en/ 英文页」两个地址、同一份结构生成的。
-如果只改首页的 canonical，英文页还指着旧域名，等于让搜索引擎在两条 URL 之间
-二选一，权重被拆散。约定是：
+本站现有六页、三组中英对照：
+    首页      /            /en/
+    FAQ       /faq.html    /en/faq.html
+    边界与限制 /limits.html /en/limits.html
 
-    只保留一个权威地址（canonical），所有页面、sitemap、robots 都指向它。
+约定：每对中英页面互为 hreflang 交替，x-default 指向中文页；所有页面的 canonical、
+og:url、og:image、twitter:image 都落在当前权威地址（base）下；sitemap 包含全部六页。
 
 用法（在本目录运行）：
     python seo.py                       # 查看当前权威地址，并检查各页是否一致
@@ -14,9 +16,9 @@
     python seo.py --base https://x/     # 切换权威地址
 
 会改的地方：
-    1. index.html / en/index.html  的 canonical、og:url、og:image、twitter:image
-    2. 两页的 hreflang 三向引用（zh-CN / en / x-default）
-    3. sitemap.xml 整体重建（两条 URL + hreflang 交替 + lastmod）
+    1. 六页的 canonical、og:url、og:image、twitter:image
+    2. 六页的 hreflang 三向引用（zh-CN / en / x-default，按同一组中英页面配对）
+    3. sitemap.xml 整体重建（六条 URL + hreflang 交替 + lastmod）
     4. robots.txt 末尾的 Sitemap 行
 """
 
@@ -34,8 +36,26 @@ SITEMAP = os.path.join(ROOT, "sitemap.xml")
 ROBOTS = os.path.join(ROOT, "robots.txt")
 DEFAULT_BASE = "https://neurotracee.github.io/auto-swipe/"
 
-# 页面 → 相对路径（首页为空串）
-PAGES = {"index.html": "", "en/index.html": "en/"}
+# (中文相对路径, 英文相对路径, 中文 priority, 英文 priority)；空串代表目录首页
+PAGE_PAIRS = [
+    ("", "en/", "1.0", "0.9"),
+    ("faq.html", "en/faq.html", "0.7", "0.7"),
+    ("limits.html", "en/limits.html", "0.7", "0.7"),
+]
+
+
+def file_of(rel: str) -> str:
+    """相对 URL 路径 → 站内文件路径。"""
+    return os.path.join(ROOT, (rel + "index.html") if rel.endswith("/") or rel == "" else rel)
+
+
+def entries():
+    """展开成 sitemap 的六条记录： (url_rel, priority, zh_rel, en_rel)。"""
+    out = []
+    for zh_rel, en_rel, p_zh, p_en in PAGE_PAIRS:
+        out.append((zh_rel, p_zh, zh_rel, en_rel))
+        out.append((en_rel, p_en, zh_rel, en_rel))
+    return out
 
 
 def read(path):
@@ -61,20 +81,15 @@ def current_base(html: str) -> str:
     return norm(m.group(1)) if m else DEFAULT_BASE
 
 
-def fix_hreflang(html: str, base: str) -> str:
-    """逐条替换 hreflang 目标地址。
-
-    中英两页的 hreflang 书写顺序并不相同（英文页是 en / zh-CN / x-default），
-    所以不能按「连续三条」整块匹配，只能按语言各认各的。
-    """
+def fix_hreflang(html: str, base: str, zh_rel: str, en_rel: str) -> str:
+    """逐条按语言替换 hreflang 目标地址；中英页的三条书写顺序可能不同。"""
+    mapping = {
+        "zh-CN": base + zh_rel,
+        "en": base + en_rel,
+        "x-default": base + zh_rel,
+    }
     def rep(m):
-        lang = m.group(1)
-        if lang == "en":
-            return '<link rel="alternate" hreflang="en" href="%sen/">' % base
-        if lang in ("zh-CN", "x-default"):
-            return '<link rel="alternate" hreflang="%s" href="%s">' % (lang, base)
-        return m.group(0)
-
+        return '<link rel="alternate" hreflang="%s" href="%s">' % (m.group(1), mapping.get(m.group(1), m.group(2)))
     return re.sub(r'<link rel="alternate" hreflang="([^"]+)" href="[^"]+">', rep, html)
 
 
@@ -82,8 +97,8 @@ def apply_base(base: str, today: str) -> list[str]:
     base = norm(base)
     changed = []
 
-    for page, rel in PAGES.items():
-        path = os.path.join(ROOT, page)
+    for rel, _, zh_rel, en_rel in entries():
+        path = file_of(rel)
         if not os.path.isfile(path):
             continue
         html = read(path)
@@ -97,29 +112,26 @@ def apply_base(base: str, today: str) -> list[str]:
             new = re.sub(r'(<meta (?:property|name)="%s" content=")[^"]+(")' % prop,
                          lambda m, b=base: m.group(1) + b + "assets/og-cover.png" + m.group(2), new)
 
-        # hreflang：逐条按语言改写（两页书写顺序不同，整块匹配会漏）
-        new = fix_hreflang(new, base)
+        new = fix_hreflang(new, base, zh_rel, en_rel)
 
         if new != html:
             write(path, new)
-            changed.append(page)
+            changed.append(rel or "index.html")
 
-    # sitemap：整体重建，避免「只替换第一条 loc」把多页压成一条的老坑
+    # sitemap：六页整体重建，避免压成两条的老坑
     sm = ('<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
           'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n')
-    for page, rel in (("index.html", ""), ("en/index.html", "en/")):
-        url = base + rel
+    for rel, priority, zh_rel, en_rel in entries():
         sm += ('  <url>\n'
-               '    <loc>%s</loc>\n'
+               '    <loc>%s%s</loc>\n'
                '    <lastmod>%s</lastmod>\n'
                '    <changefreq>monthly</changefreq>\n'
                '    <priority>%s</priority>\n'
-               '    <xhtml:link rel="alternate" hreflang="zh-CN" href="%s"/>\n'
-               '    <xhtml:link rel="alternate" hreflang="en" href="%sen/"/>\n'
-               '    <xhtml:link rel="alternate" hreflang="x-default" href="%s"/>\n'
-               '  </url>\n' % (url, today, "1.0" if rel == "" else "0.9",
-                                base, base, base))
+               '    <xhtml:link rel="alternate" hreflang="zh-CN" href="%s%s"/>\n'
+               '    <xhtml:link rel="alternate" hreflang="en" href="%s%s"/>\n'
+               '    <xhtml:link rel="alternate" hreflang="x-default" href="%s%s"/>\n'
+               '  </url>\n' % (base, rel, today, priority, base, zh_rel, base, en_rel, base, zh_rel))
     sm += '</urlset>\n'
     if read(SITEMAP) != sm:
         write(SITEMAP, sm)
@@ -137,34 +149,39 @@ def apply_base(base: str, today: str) -> list[str]:
 def check() -> int:
     problems = []
     base = None
+    checked = 0
 
-    for page, rel in PAGES.items():
-        path = os.path.join(ROOT, page)
+    for rel, _, zh_rel, en_rel in entries():
+        path = file_of(rel)
         if not os.path.isfile(path):
-            problems.append("%s 不存在" % page)
+            problems.append("%s 不存在" % (rel or "index.html"))
             continue
+        checked += 1
         html = read(path)
         if base is None:
             base = current_base(html)
         want = base + rel
+        page_name = rel or "index.html"
 
         m = re.search(r'<link rel="canonical" href="([^"]+)"', html)
         if not m or m.group(1) != want:
-            problems.append("%s canonical 应为 %s" % (page, want))
+            problems.append("%s canonical 应为 %s" % (page_name, want))
         m = re.search(r'<meta property="og:url" content="([^"]+)"', html)
         if not m or m.group(1) != want:
-            problems.append("%s og:url 与 canonical 不一致" % page)
+            problems.append("%s og:url 与 canonical 不一致" % page_name)
         for prop in ("og:image", "twitter:image"):
             m = re.search(r'<meta (?:property|name)="%s" content="([^"]+)"' % prop, html)
             if not m or m.group(1) != base + "assets/og-cover.png":
-                problems.append("%s %s 不在权威地址下" % (page, prop))
-        for lang, href in (("zh-CN", base), ("en", base + "en/"), ("x-default", base)):
+                problems.append("%s %s 不在权威地址下" % (page_name, prop))
+        for lang, href in (("zh-CN", base + zh_rel), ("en", base + en_rel), ("x-default", base + zh_rel)):
             pat = r'<link rel="alternate" hreflang="%s" href="([^"]+)"' % lang
             m = re.search(pat, html)
             if not m or m.group(1) != href:
-                problems.append("%s hreflang=%s 应为 %s" % (page, lang, href))
+                problems.append("%s hreflang=%s 应为 %s" % (page_name, lang, href))
 
-    want_locs = [base, base + "en/"]
+    if base is None:
+        base = DEFAULT_BASE
+    want_locs = [base + rel for rel, _, _, _ in entries()]
     sm = read(SITEMAP)
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
     if locs != want_locs:
@@ -182,7 +199,7 @@ def check() -> int:
             print("  ✗ " + p)
         print("修法：python seo.py --base %s" % base)
         return 1
-    print("  ✓ 两页 canonical / og / hreflang、sitemap、robots 全部一致")
+    print("  ✓ %d 页 canonical / og / hreflang、sitemap（%d 条）、robots 全部一致" % (checked, len(want_locs)))
     return 0
 
 

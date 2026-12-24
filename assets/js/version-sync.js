@@ -9,15 +9,15 @@
  * 另外会自动把 <script type="application/ld+json"> 里的 softwareVersion 改成当前版本。
  * 取不到（断网 / API 限流）就保持 HTML 里的静态值，并把 <html data-version-source="static">。
  *
- * 四源顺序与站内下载脚本一致：国内 Gitee → CNB → AtomGit → GitHub；
- * 海外或 UTC+8 以外 GitHub → Gitee → CNB → AtomGit。每个源失败先原地重试一次。
+ * 三源顺序与站内下载脚本一致：国内 Gitee → AtomGit → GitHub；
+ * 海外或 UTC+8 以外 GitHub → Gitee → AtomGit。每个源失败先原地重试一次。
+ * CNB 只作为下载链接，不作为版本查询源：其接口未给浏览器跨域（CORS）响应头，fetch 必被拦截。
  */
 (function () {
   var GH = 'https://api.github.com/repos/neurotracee/auto-swipe/releases/latest';
   var GT = 'https://gitee.com/api/v5/repos/bio234/auto-swipe/releases/latest';
-  var CNB = 'https://cnb.cool/neurotracee/auto-swipe/-/releases';
-  var AG = 'https://api.atomgit.com/api/v5/repos/neurotracee/auto-swipe/releases?per_page=20';
-  var CACHE = 'autoswipe_version_sync_v2';
+  var AG = 'https://api.atomgit.com/api/v5/repos/neurotracee/auto-swipe/releases?per_page=100';
+  var CACHE = 'autoswipe_version_sync_v3';
   var TTL = 10 * 60 * 1000;
 
   function setAll(sel, val) {
@@ -95,7 +95,13 @@
 
   function pickLatest(list) {
     if (!Array.isArray(list) || !list.length) { throw new Error('empty list'); }
-    return list.slice().sort(function (a, b) {
+    // 平台若返回 is_latest / release_status="latest" 优先用标记；
+    // 没有标记时再按四段版本号取最大，避免列表分页/乱序时选到旧版。
+    var flagged = list.filter(function (x) {
+      return x && (x.is_latest === true || x.release_status === 'latest');
+    });
+    var pool = flagged.length ? flagged : list.slice();
+    return pool.sort(function (a, b) {
       var x = verScore(a.tag_name || a.name), y = verScore(b.tag_name || b.name);
       for (var i = 0; i < 4; i++) { if (x[i] !== y[i]) { return y[i] - x[i]; } }
       return 0;
@@ -118,8 +124,8 @@
   if (cached && paint(cached)) { return; }
 
   var order = domesticEnv()
-    ? [{ u: GT, f: fromGT }, { u: CNB, f: fromList }, { u: AG, f: fromList }, { u: GH, f: fromGH }]
-    : [{ u: GH, f: fromGH }, { u: GT, f: fromGT }, { u: CNB, f: fromList }, { u: AG, f: fromList }];
+    ? [{ u: GT, f: fromGT }, { u: AG, f: fromList }, { u: GH, f: fromGH }]
+    : [{ u: GH, f: fromGH }, { u: GT, f: fromGT }, { u: AG, f: fromList }];
 
   var chain = Promise.reject(new Error('no source'));
   order.forEach(function (s) {
