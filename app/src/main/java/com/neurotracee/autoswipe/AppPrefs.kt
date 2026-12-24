@@ -88,7 +88,7 @@ object AppPrefs {
 
     /**
      * 风险告知已确认的版本号。
-     * 装了新版（版本号变了）会再提示一次，同一版本里只提示一次。
+     * 确认过一次（或在合并协议页同意过一次）后不再弹；只在从未确认过时弹出。
      */
     var riskAckVersion by mutableStateOf("")
         private set
@@ -349,13 +349,13 @@ object AppPrefs {
         sp?.edit()?.putBoolean("gapChosen", true)?.apply()
     }
 
-    /** 记下「哪个版本的风险告知已经确认过」：同版本只提示一次，升级后再提示 */
+    /** 记下「风险告知已经确认过」（记录确认时的版本号，不再因升级重复弹窗） */
     fun markRiskAck(version: String) {
         riskAckVersion = version
         sp?.edit()?.putString("riskAckVersion", version)?.apply()
     }
 
-    /** 秒数的合法范围：1 秒到 1 小时。太快手指还没落稳，再慢就没意义了 */
+    /** 秒数的合法范围：1 秒到 1 天（86400 秒）。太快手指还没落稳，再慢就没意义了 */
     const val MIN_GAP_SEC = 1
     const val MAX_GAP_SEC = 86400
 
@@ -580,6 +580,8 @@ object AppPrefs {
     /**
      * 整批换成另一套参数：一次落盘、一条日志。
      * 逐项调 updateXxx 也能达到同样效果，但会一口气写七八条日志，切个场景刷屏看不清。
+     * 注意：录制轨迹池是全局共享的，切场景只换「轨迹来源」等参数，不回滚 [recordedPaths]，
+     * 否则刚录的新轨迹会在切去别的场景再切回来后丢失。
      */
     fun applyScene(s: Scene, name: String, logSwitch: Boolean = true) {
         direction = if (s.dir in DIRECTIONS) s.dir else "up"
@@ -591,7 +593,7 @@ object AppPrefs {
         speedMin = s.speedMin.takeIf { it.isFinite() }?.coerceIn(MIN_SPEED, MAX_SPEED) ?: 0.9f
         speedMax = s.speedMax.takeIf { it.isFinite() }?.coerceIn(speedMin, MAX_SPEED) ?: 1.1f
         speedFixed = s.speedFixed.takeIf { it.isFinite() }?.coerceIn(MIN_SPEED, MAX_SPEED) ?: 1f
-        recordedPaths = s.recordedPaths
+        // 不覆盖 recordedPaths：始终沿用当前全局轨迹池
         seqDigits = s.seqDigits.filter { it in '1'..'4' }.take(8)
         seqModes = buildString {
             for (i in seqDigits.indices) append(if (s.seqModes.getOrNull(i) == 'm') 'm' else 'a')

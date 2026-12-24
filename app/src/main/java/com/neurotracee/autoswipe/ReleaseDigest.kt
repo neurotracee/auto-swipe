@@ -52,15 +52,18 @@ object ReleaseDigest {
     private val NAV = Regex("""^\**[^\n]{0,12}\**\s*\|\s*\[""", RegexOption.IGNORE_CASE)
     private val CONFIG = Regex("""^(?:更新级别|更新说明|版本(?:说明)?|update\s*level|version)\s*[：:]""",
         RegexOption.IGNORE_CASE)
+    private val TIME_META = Regex("""^(?:发布时间|发布日期|更新时间|published)(?:\s|[：:]|$)""", RegexOption.IGNORE_CASE)
+    private val UPGRADE_HEAD = Regex("""^#{2,4}\s+(?:升级方式|如何升级|升级说明|升级与下载|upgrade(?:\s+instructions)?|how\s+to\s+(?:upgrade|update))\s*$""", RegexOption.IGNORE_CASE)
     // 只跳过「标题本身就是下载 / 校验 / 目录」的章节。
     // 以前是「标题里出现 download 就跳过」，结果
     // 「Fixed: Android downloads arrived as .apk.zip」这种正经修复条目被整条丢掉。
     private val SKIP_TITLE = Regex(
-        "^(?:下载|校验|目录|附件|(?:downloads?|checksums?|contents)\\b)",
+        "^(?:下载(?:$|地址|链接|方式|说明|指引|渠道|入口|与校验)|校验(?:$|值|码|文件|说明)|目录$|附件(?:列表|下载)?$|(?:downloads?|checksums?|contents)\\b)",
         RegexOption.IGNORE_CASE
     )
     private val LIST_MARK = Regex("""^\s*[-*+]\s+""")
     private val QUOTE_MARK = Regex("""^\s*(?:>\s*)+""")
+    private val EN_HEADING = Regex("""<h[1-6][^>]*\bid\s*=\s*["']english["'][^>]*>""", RegexOption.IGNORE_CASE)
 
     fun of(body: String?): Digest {
         val (zhText, enText) = splitLang(body ?: "")
@@ -92,9 +95,13 @@ object ReleaseDigest {
     private fun splitLang(body: String): Pair<String, String> {
         val lines = body.replace("\r\n", "\n").replace("\r", "\n").split("\n")
         for ((i, ln) in lines.withIndex()) {
-            if (!ln.startsWith("# ")) continue
-            if (Regex("""[\u4e00-\u9fff]""").containsMatchIn(ln)) continue
-            if (Regex("""release\s*notes?|what'?s\s*new""", RegexOption.IGNORE_CASE).containsMatchIn(ln)) {
+            val s = ln.trim()
+            if (EN_HEADING.containsMatchIn(s)) {
+                return lines.subList(0, i).joinToString("\n") to lines.subList(i + 1, lines.size).joinToString("\n")
+            }
+            if (!s.startsWith("# ")) continue
+            if (Regex("""[\u4e00-\u9fff]""").containsMatchIn(s)) continue
+            if (Regex("""release\s*notes?|what'?s\s*new|^#\s*english\b""", RegexOption.IGNORE_CASE).containsMatchIn(s)) {
                 return lines.subList(0, i).joinToString("\n") to lines.subList(i, lines.size).joinToString("\n")
             }
         }
@@ -162,20 +169,27 @@ object ReleaseDigest {
             cand = plain(cand).trimStart(' ', ':', '：', '-', '—', '.', '。', '*')
             if (cand.length >= 8) return clip(cand, limit)
         }
-        // 兜底：第一段正文
+        // 兜底：第一段正文（跳过标题、导航行、更新级别和「发布时间」这类元信息）
         val para = ArrayList<String>()
         var inCode = false
+        var skipSection = false
         for (raw in lines) {
             val s = raw.trim()
             if (FENCE.containsMatchIn(s)) { inCode = !inCode; continue }
             if (inCode) continue
-            if (s.isEmpty() || s.startsWith("#") || s.startsWith("---") || s.startsWith("|")) {
+            if (UPGRADE_HEAD.containsMatchIn(s)) { skipSection = true; continue }
+            if (s.startsWith("#")) { if (skipSection) { skipSection = false } else { if (para.isNotEmpty()) break else continue } }
+            if (skipSection) continue
+            if (s.isEmpty() || s.startsWith("---") || s.startsWith("|")) {
                 if (para.isNotEmpty()) break else continue
             }
-            if (s[0] in "-*>|" || NAV.containsMatchIn(s) || CONFIG.containsMatchIn(plain(s))) {
+            val ps = plain(s)
+            if (s[0] in "-*>|" || NAV.containsMatchIn(s) || CONFIG.containsMatchIn(ps) ||
+                TIME_META.containsMatchIn(ps)
+            ) {
                 if (para.isNotEmpty()) break else continue
             }
-            para.add(plain(s))
+            para.add(ps)
             if (s.endsWith("。") || s.endsWith(".") || s.endsWith("！") ||
                 s.endsWith("!") || s.endsWith("？") || s.endsWith("?")
             ) {
@@ -183,7 +197,15 @@ object ReleaseDigest {
             }
         }
         val cand = para.filter { it.isNotBlank() }.joinToString(" ")
-        return if (cand.length >= 10) clip(cand, limit) else ""
+        if (cand.length >= 10) return clip(cand, limit)
+        // 还没有正文段落（如「发布时间」下面直接是列表）：取第一条列表项当一句话摘要
+        for (raw in lines) {
+            val s = raw.trim()
+            if (!LIST_MARK.containsMatchIn(s)) continue
+            val line = plain(LIST_MARK.replace(s, ""))
+            if (line.length >= 8) return clip(line, limit)
+        }
+        return ""
     }
 
     // ------------------------------------------------------------ 详细条目
@@ -245,6 +267,7 @@ object ReleaseDigest {
             if (title == null) continue
             if (s.isBlank() || s.startsWith("---") || s.startsWith("|")) continue
             val line = plain(s)
+            if (line.startsWith("点击返回首页") || (line.startsWith("Click to return") && line.contains("README"))) continue
             if (line.isNotEmpty()) buf.add(line)
         }
         flush()

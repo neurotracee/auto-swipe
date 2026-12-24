@@ -88,8 +88,6 @@ fun SettingsDialog(
     onOpenLogs: () -> Unit = {},
     onOpenGap: () -> Unit = {}
 ) {
-    var page by remember { mutableStateOf(0) }
-
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(

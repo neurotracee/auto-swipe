@@ -34,10 +34,10 @@ object PermBridge {
 
     /** 保留其它无障碍的追加版，一行，给懂命令行的人 */
     fun adbAppend(ctx: Context): String =
-        "adb shell \"v=\$(settings get secure enabled_accessibility_services); " +
-            "case \":\$v:\" in *\":${component(ctx)}:\"*) ;; *) v=\"\${v:-}:${component(ctx)}\";; esac; " +
+        "adb shell 'v=\$(settings get secure enabled_accessibility_services); " +
+            "case \":\$v:\" in *\":${component(ctx)}:\"*) ;; *) v=\${v:+\$v:}${component(ctx)};; esac; " +
             "settings put secure enabled_accessibility_services \"\$v\"; " +
-            "settings put secure accessibility_enabled 1\""
+            "settings put secure accessibility_enabled 1'"
 
     // ------------------------------------------------------------ Shizuku
 
@@ -79,13 +79,33 @@ object PermBridge {
         )
         m.isAccessible = true
         val p = m.invoke(null, arrayOf("sh", "-c", script), null, null) as Process
-        val out = p.inputStream.bufferedReader().use { it.readText() }.trim()
-        val err = p.errorStream.bufferedReader().use { it.readText() }.trim()
+        // 同时并发读 stdout 和 stderr：先读满一个管道再读另一个，会被 stderr 管道缓冲写满卡死
+        val outSb = StringBuilder()
+        val errSb = StringBuilder()
+        fun drain(input: java.io.InputStream, sink: StringBuilder) = Thread {
+            runCatching {
+                input.bufferedReader().use { reader ->
+                    val buf = CharArray(1024)
+                    while (true) {
+                        val n = reader.read(buf)
+                        if (n < 0) break
+                        synchronized(sink) { sink.append(buf, 0, n) }
+                    }
+                }
+            }
+        }.apply { isDaemon = true; start() }
+        val tOut = drain(p.inputStream, outSb)
+        val tErr = drain(p.errorStream, errSb)
         val done = p.waitFor(12, TimeUnit.SECONDS)
         if (!done) {
             runCatching { p.destroy() }
+            runCatching { p.destroyForcibly() }
             false to "命令 12 秒没返回"
         } else {
+            tOut.join(1500)
+            tErr.join(1500)
+            val out = synchronized(outSb) { outSb.toString() }.trim()
+            val err = synchronized(errSb) { errSb.toString() }.trim()
             val code = p.exitValue()
             if (code == 0) {
                 true to out.ifBlank { "exit 0" }
@@ -101,7 +121,7 @@ object PermBridge {
     fun enableScript(ctx: Context): String {
         val c = component(ctx)
         return "v=\$(settings get secure enabled_accessibility_services); " +
-            "case \":\$v:\" in *\":$c:\"*) ;; *) v=\"\${v:-}:$c\";; esac; " +
+            "case \":\$v:\" in *\":$c:\"*) ;; *) v=\${v:+\$v:}$c;; esac; " +
             "settings put secure enabled_accessibility_services \"\$v\"; " +
             "settings put secure accessibility_enabled 1"
     }

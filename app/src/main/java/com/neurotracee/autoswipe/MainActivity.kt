@@ -48,15 +48,11 @@ import com.neurotracee.autoswipe.ui.AgreementDialog
 import com.neurotracee.autoswipe.ui.AutoUpdateGate
 import com.neurotracee.autoswipe.ui.AutoSwipeTheme
 import com.neurotracee.autoswipe.ui.BrandBlue
-import com.neurotracee.autoswipe.ui.DirectionDialog
 import com.neurotracee.autoswipe.ui.GapDialog
 import com.neurotracee.autoswipe.ui.HomeScreen
-import com.neurotracee.autoswipe.ui.LimitsDialog
 import com.neurotracee.autoswipe.ui.LogDialog
 import com.neurotracee.autoswipe.ui.ManualUpdateDialog
-import com.neurotracee.autoswipe.ui.RecordDialog
 import com.neurotracee.autoswipe.ui.RiskDialog
-import com.neurotracee.autoswipe.ui.SettingsDialog
 import com.neurotracee.autoswipe.ui.SettingsScreen
 import com.neurotracee.autoswipe.ui.BottomBar
 import com.neurotracee.autoswipe.ui.SwipeTab
@@ -86,7 +82,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AppRoot() {
     val ctx = LocalContext.current
-    var showSettings by remember { mutableStateOf(false) }
     var showUpdate by remember { mutableStateOf(false) }
     var showLogs by remember { mutableStateOf(false) }
     // 「开启无障碍」三通道面板：手动 / Shizuku / ADB
@@ -103,9 +98,6 @@ private fun AppRoot() {
         mutableStateOf(!AppPrefs.tourMuted && AppPrefs.tourVersion.isEmpty())
     }
     // 首页底部四个常用入口打开的弹窗
-    var showDirection by remember { mutableStateOf(false) }
-    var showLimits by remember { mutableStateOf(false) }
-    var showRecord by remember { mutableStateOf(false) }
     var accessibilityOn by remember { mutableStateOf(SwipeAccessibilityService.isEnabled(ctx)) }
     var overlayOn by remember { mutableStateOf(SwipeAccessibilityService.canOverlay(ctx)) }
 
@@ -327,7 +319,10 @@ private fun AppRoot() {
                 },
                 crashNotice = AppState.crashNotice,
                 crashTitle = LogBook.lastCrashTitle,
-                onOpenLogs = { showLogs = true },
+                onOpenLogs = {
+                    AppState.crashNotice = false
+                    showLogs = true
+                },
                 onDismissCrash = {
                     LogBook.dismissCrash(ctx)
                     AppState.crashNotice = false
@@ -342,33 +337,13 @@ private fun AppRoot() {
                         toast(tr("没能打开浏览器，请手动访问仓库地址", "Could not open a browser; visit the repository manually"))
                     }
                 },
-                    onOpenPace = {
-                        gapFirstRun = false
-                        showGap = true
-                    }
-                )
+            )
             }
         }
     }
 
     // 还有弹窗没关（协议 / 风险 / 新功能 / 首次引导）就先不查更新，免得几个弹窗叠在一起
     if (!showAgree && !showRisk && !showTour && !showGap) AutoUpdateGate()
-
-    if (showSettings) {
-        SettingsDialog(
-            onClose = { showSettings = false },
-            onCheckUpdate = {
-                showSettings = false
-                showUpdate = true
-            },
-            onToggleBall = { toggleBall() },
-            onOpenLogs = { showLogs = true },
-            onOpenGap = {
-                showSettings = false
-                showGap = true
-            }
-        )
-    }
 
     if (showPerm) {
         com.neurotracee.autoswipe.ui.PermSheet(
@@ -431,27 +406,7 @@ private fun AppRoot() {
         })
     }
 
-    if (showDirection) {
-        DirectionDialog(onDone = { showDirection = false })
-    }
-
-    if (showLimits) {
-        LimitsDialog(
-            onOpenPace = {
-                showLimits = false
-                gapFirstRun = false
-                showGap = true
-            },
-            onDone = { showLimits = false }
-        )
-    }
-
-    if (showRecord) {
-        RecordDialog(onDone = { showRecord = false })
-    }
-
     if (showLogs) {
-        AppState.crashNotice = false
         LogDialog(onClose = {
             LogBook.dismissCrash(ctx)
             showLogs = false

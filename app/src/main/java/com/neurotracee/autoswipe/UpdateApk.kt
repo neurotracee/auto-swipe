@@ -87,12 +87,17 @@ object UpdateApk {
     }
 
     /** 把一段文本（比如日志）存到「下载」里，返回给用户看的一句话 */
-    fun saveText(ctx: Context, name: String, text: String): String = try {
-        val tmp = File(ctx.cacheDir, name)
-        tmp.writeText(text)
-        publish(ctx, tmp, name, "text/plain")
-    } catch (e: Exception) {
-        tr("保存失败：", "Could not save: ") + (e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName)
+    fun saveText(ctx: Context, name: String, text: String): String {
+        val safeName = File(name).name.ifBlank { "AutoSwipe-log.txt" }
+        val tmp = File(ctx.cacheDir, "export-$safeName")
+        return try {
+            tmp.writeText(text)
+            publish(ctx, tmp, safeName, "text/plain")
+        } catch (e: Exception) {
+            tr("保存失败：", "Could not save: ") + (e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName)
+        } finally {
+            runCatching { tmp.delete() }
+        }
     }
 
     /**
@@ -105,12 +110,21 @@ object UpdateApk {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, name)
                 put(MediaStore.MediaColumns.MIME_TYPE, mime)
                 put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/AutoSwipe")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                 ?: throw IOException(tr("系统没给写入位置", "The system refused a target location"))
-            ctx.contentResolver.openOutputStream(uri)?.use { out ->
-                src.inputStream().use { it.copyTo(out) }
-            } ?: throw IOException(tr("写不进「下载」目录", "Could not write into Download"))
+            try {
+                ctx.contentResolver.openOutputStream(uri)?.use { out ->
+                    src.inputStream().use { it.copyTo(out) }
+                } ?: throw IOException(tr("写不进「下载」目录", "Could not write into Download"))
+                val doneValues = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                ctx.contentResolver.update(uri, doneValues, null, null)
+            } catch (e: Exception) {
+                // 写一半失败时把条目删掉，不在「下载/AutoSwipe」里留残缺坏文件
+                runCatching { ctx.contentResolver.delete(uri, null, null) }
+                throw e
+            }
             return tr("已保存到「下载/AutoSwipe/$name」", "Saved to Download/AutoSwipe/$name")
         }
         val dir = ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: ctx.cacheDir

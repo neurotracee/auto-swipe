@@ -51,8 +51,9 @@ object Updater {
 
     /**
      * 允许的下载域名：GitHub 的发布资产走 objects./release-assets. 两个 CDN，
-     * Gitee 的附件走 gitee.com 自身；CNB 的附件与页面走 cnb.cool，
-     * AtomGit 的附件走 api.atomgit.com / atomgit.com。白名单外的一律只给发布页。
+     * Gitee 的附件走 gitee.com（含 foruda.gitee.com）；CNB 附件走 cnb.cool（含 asset.cnb.cool）；
+     * AtomGit 的附件实际存放在 gitcode.com CDN（如 file-cdn.gitcode.com，下载必跳到这里）。
+     * 白名单外的一律只给发布页。
      */
     val ALLOWED_HOSTS = listOf(
         "github.com",
@@ -63,7 +64,8 @@ object Updater {
         "cnb.cool",
         "api.cnb.cool",
         "atomgit.com",
-        "api.atomgit.com"
+        "api.atomgit.com",
+        "gitcode.com"
     )
 
     // 每个源失败（连不上 / 超时 / 解析失败）先原地重试一次，再换下一个源。
@@ -75,7 +77,7 @@ object Updater {
 
     val GITHUB = Channel(
         "github", "GitHub",
-        "https://api.github.com/repos/$GITHUB_REPO/releases?per_page=20", RELEASES_PAGE
+        "https://api.github.com/repos/$GITHUB_REPO/releases?per_page=100", RELEASES_PAGE
     )
     // Gitee 的 /releases 默认按创建时间「从旧到新」返回，只取第一页等于只看到最老的 20 条，
     // 最新几版根本不在返回里（1.1.8.0 就是这么被读成 latest=1.1.4.0 的）。
@@ -83,23 +85,26 @@ object Updater {
     val GITEE = Channel(
         "gitee", "Gitee",
         "https://gitee.com/api/v5/repos/$GITEE_REPO/releases" +
-            "?per_page=20&sort=created_at&direction=desc", GITEE_PAGE
+            "?per_page=100&sort=created_at&direction=desc", GITEE_PAGE
     )
     // CNB 的公开页面接口不带令牌也能读，但必须带 Accept: application/json；带 /api 的接口要登录。
+    // 默认一页只回 10 条且按资产/发布创建时间倒序（补传老包会把老版本顶到最前），必须显式加大分页。
     val CNB = Channel(
         "cnb", "CNB",
-        "https://cnb.cool/$CNB_REPO/-/releases", CNB_PAGE
+        "https://cnb.cool/$CNB_REPO/-/releases?page=1&page_size=100", CNB_PAGE
     )
     // AtomGit 的 Release 列表允许匿名读取；接口偶发 429 时自动回退到下一个源。
+    // 同样要取满一页并按版本号排序，避免补传旧版挤掉新版。
     val ATOMGIT = Channel(
         "atomgit", "AtomGit",
-        "https://api.atomgit.com/api/v5/repos/$ATOMGIT_REPO/releases?per_page=20",
+        "https://api.atomgit.com/api/v5/repos/$ATOMGIT_REPO/releases?per_page=100",
         ATOMGIT_PAGE
     )
 
     /**
      * 一个可翻阅的版本条目。弹窗里左右滑动就是翻这一串；
-     * 下载与安装始终用第 0 条（最新那版），跟用户翻到哪一页无关。
+     * 「立即更新」始终安装第 0 条（最新那版），翻页只翻说明；
+     * 只有「保存 vX 安装包」才会保存当前翻到的那一条。
      */
     data class Entry(
         val version: String,
@@ -138,8 +143,8 @@ object Updater {
          */
         val fallbackFrom: String = "",
         /**
-         * 最新的若干版（按版本号从高到低，最多 [MAX_HISTORY] 条）。
-         * 第 0 条永远是最新版；弹窗里翻到哪一条，下载就下哪一条。
+         * 最新的若干正式版（按版本号从高到低，最多 [MAX_HISTORY] 条；平台标了最新版标记时第 0 条为该标记版本）。
+         * 第 0 条永远是「立即更新」要装的那一版。
          */
         val history: List<Entry> = emptyList()
     )
@@ -313,56 +318,49 @@ object Updater {
 
     /**
      * 解析一段 releases JSON。返回 null 表示「没有本平台的安装包」。
-     * 只有整个列表一条本平台包都没有（远古 Release）才允许 tag 兜底；
-     * 出现过本平台包时，只给另一端发包的版本不再拿 tag 误报本平台。
+     * - 跳过草稿、预发布（prerelease）版本；
+     * - 只收带白名单内 APK 下载地址的条目，没有 APK 的版本不拿 tag 或网页地址冒充；
+     * - 最新版优先取平台标记（CNB is_latest / AtomGit release_status=latest），没标记再按版本号最高取；
+     * - Gitee / CNB / AtomGit 的接口不返回 html_url 时，按 tag 拼出精确发布页，方便「这一版的发布页」直达。
      */
     fun parse(text: String, current: String, pageFallback: String): Result? {
         val cur = ver(current) ?: intArrayOf(0, 0, 0, 0)
         val arr = JSONArray(text)
-        var tagVer: IntArray? = null
-        var tagUrl = ""
-        var tagStrong = false
-        var tagBody = ""
-        var tagDate = ""
-        var anyAsset = false
         val entries = ArrayList<Entry>()
+        val markedLatest = ArrayList<Entry>()
 
         for (i in 0 until arr.length()) {
             val rel = arr.optJSONObject(i) ?: continue
-            if (rel.optBoolean("draft")) continue
-            val page = rel.optString("html_url").ifBlank { pageFallback }
-                .let { if (allowedDownload(it)) it else pageFallback }
+            if (rel.optBoolean("draft") || rel.optBoolean("prerelease")) continue
+            val tag = rel.optString("tag_name").trim()
+            val tagPage = tagPageUrl(tag, pageFallback)
+            val rawHtml = rel.optString("html_url")
+            val page = when {
+                rawHtml.isNotBlank() && allowedDownload(rawHtml) -> rawHtml
+                tagPage.isNotBlank() && allowedDownload(tagPage) -> tagPage
+                else -> pageFallback
+            }
             val body = rel.optString("body")
             val strong = isStrongUpdate(body)
             // GitHub 给 published_at，Gitee 给 created_at；都只取到「天」
             val date = rel.optString("published_at").ifBlank { rel.optString("created_at") }.take(10)
-
-            ver(rel.optString("tag_name"))?.let { v ->
-                val old = tagVer
-                if (old == null || cmp(v, old) > 0) {
-                    tagVer = v
-                    tagUrl = page
-                    tagStrong = strong
-                    tagBody = body
-                    tagDate = date
-                }
-            }
+            val isMarked = rel.optBoolean("is_latest", false) ||
+                rel.optString("release_status").equals("latest", ignoreCase = true)
 
             val assets = rel.optJSONArray("assets") ?: continue
-            if (assets.length() > 0) anyAsset = true
 
             // 一条发布里可能有多个安装包，取版本号最高的那个当这一版的下载地址
             var entryVer: IntArray? = null
-            var entryUrl = page
-            // 安装包名里没写版本（Gitee 常把文件存成 app-release.apk）时留个兜底地址，
-            // 版本号改从 tag 取，不至于整条发布被丢掉
+            var entryUrl = ""
+            // 安装包名里没写版本（如 app-release.apk）时留个兜底地址，版本号改从 tag 取
             var apkUrl: String? = null
             for (j in 0 until assets.length()) {
                 val a = assets.optJSONObject(j) ?: continue
                 val name = a.optString("name")
                 if (!name.lowercase().endsWith(ASSET_SUFFIX)) continue
-                val raw = a.optString("browser_download_url")
-                val url = if (allowedDownload(raw)) raw else page
+                val raw = a.optString("browser_download_url").ifBlank { a.optString("url") }
+                if (!allowedDownload(raw)) continue
+                val url = raw
                 if (apkUrl == null) apkUrl = url
                 val v = ver(name) ?: continue
                 val old = entryVer
@@ -371,10 +369,13 @@ object Updater {
                     entryUrl = url
                 }
             }
+            if (apkUrl == null) continue
             // 版本号优先取安装包名里的；取不到就用这条发布自己的 tag（v1.1.2.0 → 1.1.2.0）
-            val vv = entryVer ?: ver(rel.optString("tag_name")) ?: continue
-            val dl = if (entryVer != null) entryUrl else (apkUrl ?: page)
-            entries.add(Entry(fmt(vv), dl, page, strong, date, ReleaseDigest.of(body), body))
+            val vv = entryVer ?: ver(tag) ?: continue
+            val dl = if (entryVer != null) entryUrl else apkUrl!!
+            val entry = Entry(fmt(vv), dl, page, strong, date, ReleaseDigest.of(body), body)
+            entries.add(entry)
+            if (isMarked) markedLatest.add(entry)
         }
 
         // 按版本号从高到低，同版本只留一条，最多留 MAX_HISTORY 条
@@ -387,31 +388,40 @@ object Updater {
             .distinctBy { it.version }
             .take(MAX_HISTORY)
 
-        sorted.firstOrNull()?.let { top ->
-            val tv = ver(top.version) ?: intArrayOf(0, 0, 0, 0)
+        val top = markedLatest.maxWithOrNull { a, b ->
+            cmp(ver(a.version) ?: intArrayOf(0, 0, 0, 0), ver(b.version) ?: intArrayOf(0, 0, 0, 0))
+        } ?: sorted.firstOrNull()
+
+        top?.let {
+            val tv = ver(it.version) ?: intArrayOf(0, 0, 0, 0)
+            // history 第 0 条必须就是 latest，界面把 history[0] 当作「立即更新」的目标版本
+            val history = if (sorted.firstOrNull()?.version == it.version) sorted
+            else listOf(it) + sorted.filter { e -> e.version != it.version }.take(MAX_HISTORY - 1)
             return Result(
                 ok = true,
                 current = current,
-                latest = top.version,
+                latest = it.version,
                 hasUpdate = cmp(tv, cur) > 0,
-                url = top.url,
-                strong = top.strong,
-                digest = top.digest,
-                page = top.page,
-                history = sorted
-            )
-        }
-
-        if (!anyAsset) tagVer?.let { v ->
-            val one = Entry(fmt(v), tagUrl, pageFallback, tagStrong, tagDate, ReleaseDigest.of(tagBody), tagBody)
-            return Result(
-                ok = true, current = current, latest = one.version,
-                hasUpdate = cmp(v, cur) > 0,
-                url = one.url, strong = one.strong, digest = one.digest,
-                page = pageFallback, history = listOf(one)
+                url = it.url,
+                strong = it.strong,
+                digest = it.digest,
+                page = it.page,
+                history = history
             )
         }
         return null
+    }
+
+    /** 三家不返回 html_url 的平台按 tag 拼精确发布页；其余平台退回列表页 */
+    private fun tagPageUrl(tag: String, pageFallback: String): String {
+        if (tag.isBlank()) return pageFallback
+        val t = java.net.URLEncoder.encode(tag, "UTF-8").replace("+", "%20")
+        return when {
+            pageFallback.contains("cnb.cool") -> "https://cnb.cool/$CNB_REPO/-/releases/tag/$t"
+            pageFallback.contains("atomgit.com") -> "https://atomgit.com/$ATOMGIT_REPO/releases/tag/$t"
+            pageFallback.contains("gitee.com") -> "https://gitee.com/$GITEE_REPO/releases/tag/$t"
+            else -> pageFallback
+        }
     }
 
     /**

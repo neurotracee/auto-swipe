@@ -46,6 +46,8 @@ class BallController(
     private var startX = 0
     private var startY = 0
     private var dragging = false
+    /** 本次长按已触发过非小点的动作（含只弹提示/菜单没弹出），松手不再当点击开关循环 */
+    private var longPressConsumed = false
 
     /** 按下时刻，用来区分「点一下」和「长按开环形菜单」 */
     private var downAt = 0L
@@ -106,6 +108,8 @@ class BallController(
     fun hide() {
         cancelAutoCollapse()
         handler.removeCallbacks(longPressTask)
+        longPressConsumed = false
+        dragging = false
         radial?.dismiss()
         radial = null
         anim?.cancel()
@@ -242,6 +246,7 @@ class BallController(
                 startX = p.x
                 startY = p.y
                 dragging = false
+                longPressConsumed = false
                 view.setPressedState(true)
                 // 按住不动到 500ms 就弹环形菜单；中途一旦被判定成拖动，这里会被撤掉
                 handler.postDelayed(longPressTask, longPressMs)
@@ -251,7 +256,8 @@ class BallController(
             MotionEvent.ACTION_MOVE -> {
                 // 菜单已经摊开：手指的移动全部变成「指到了哪一片」，球待着别动
                 radial?.let {
-                    it.track(event.rawX, event.rawY)
+                    // 用相对按下点的位移映射到菜单圆心：菜单贴边被推偏也不影响扇区判断
+                    it.trackDelta(event.rawX - downRawX, event.rawY - downRawY)
                     return true
                 }
                 val dx = event.rawX - downRawX
@@ -282,6 +288,13 @@ class BallController(
                     if (event.actionMasked == MotionEvent.ACTION_UP && at >= 0) {
                         applyPicked(at)
                     }
+                    longPressConsumed = false
+                    return true
+                }
+
+                if (longPressConsumed) {
+                    longPressConsumed = false
+                    dragging = false
                     return true
                 }
 
@@ -311,8 +324,9 @@ class BallController(
     private fun beginRadial() {
         if (params == null || radial != null || dragging) return
         val p = params ?: return
-        // 缩成小点时球很小，误触长按的概率高，不给它开菜单
+        // 缩成小点时球很小，误触长按的概率高，不给它开菜单（松手仍走展开小点逻辑）
         if (collapsed) return
+        longPressConsumed = true
         val list = Profiles.items
         if (list.size < 2) {
             toastScene(null)
@@ -328,7 +342,16 @@ class BallController(
             screenW = sw,
             screenH = sh
         )
-        if (!menu.show()) return
+        if (!menu.show()) {
+            runCatching {
+                android.widget.Toast.makeText(
+                    ctx,
+                    if (AppPrefs.lang == "en") "Couldn't open the radial menu — try again" else "环形菜单没弹出来，请稍后再试",
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+            return
+        }
         radial = menu
         view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
         LogBook.ev("场景", "长按弹出环形菜单", "共=" + menu.count + " 套", LogBook.Outcome.OK,

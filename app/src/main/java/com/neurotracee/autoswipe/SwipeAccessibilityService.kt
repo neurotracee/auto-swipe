@@ -241,6 +241,9 @@ class SwipeAccessibilityService : AccessibilityService() {
     }
 
     fun stop(reason: String = "未注明") {
+        // 手指若正按在屏幕上滑到一半，立即停止并抬指收尾，不等回调超时（最多拖 1~3 秒）
+        handler.removeCallbacks(watchdog)
+        if (plan != null) abortGesture(fromStop = true)
         if (!loop) {
             AppState.running = false
             AppState.leftSeconds = 0
@@ -300,15 +303,17 @@ class SwipeAccessibilityService : AccessibilityService() {
                 )
                 return
             }
-            val ok = swipeOnce()
-            if (ok) {
-                count++
-                AppState.swipeCount = count
-                if (runLimitSwipes > 0) AppState.swipesLeft = (runLimitSwipes - count).coerceAtLeast(0)
-            } else {
-                LogBook.ev("翻页", "本次滑动未成功", "第 " + (count + 1) + " 次",
-                    LogBook.Outcome.ERROR, "dispatchGesture 未受理，稍后按节奏重试",
-                    context = "来源=" + AppPrefs.pathSource)
+            val res = swipeOnce()
+            // swipeOnce 内部若已调 stop（如无障碍被关），这里直接收工，不再改状态或排下一拍
+            if (!loop) return
+            when (res) {
+                SwipeResult.OK -> {
+                    count++
+                    AppState.swipeCount = count
+                    if (runLimitSwipes > 0) AppState.swipesLeft = (runLimitSwipes - count).coerceAtLeast(0)
+                }
+                // 跳过与失败的具体原因 swipeOnce 已各写一条准确日志，这里不再重复刷「未受理」
+                SwipeResult.SKIPPED_BUSY, SwipeResult.FAILED -> Unit
             }
             val gap = randomGap()
             AppState.lastGapSeconds = (gap / 1000).toInt()
@@ -351,27 +356,29 @@ class SwipeAccessibilityService : AccessibilityService() {
      * 收尾（20% / 22%）」三段，用 willContinue 连续笔画串起来，手指全程不抬起，
      * 所以看起来是先慢、中间快、末尾缓，而不是机器那样一口气匀速推上去。
      *
-     * 返回 false 表示这一拍没滑成（系统忙 / 上一次还没走完），循环会照常排下一次。
+     * 返回值区分「已派发」「上一拍没走完跳过」「派发失败」，调用方不再把所有非成功都记成「未受理」。
      */
-    private fun swipeOnce(): Boolean {
+    private enum class SwipeResult { OK, SKIPPED_BUSY, FAILED }
+
+    private fun swipeOnce(): SwipeResult {
         if (!isEnabled(this)) {
             // 用户在系统里把开关关掉了，循环没有意义
             LogBook.ev("翻页", "滑动被拦下", outcome = LogBook.Outcome.DENY,
                 result = "系统里无障碍开关已关，循环自动停止", context = "isEnabled=false")
             stop("无障碍被关闭")
-            return false
+            return SwipeResult.FAILED
         }
         val (w, h) = screenSize()
         if (w <= 0f || h <= 0f) {
             LogBook.ev("翻页", "滑动被跳过", "屏幕=" + w + "×" + h, LogBook.Outcome.ERROR,
                 "取不到有效屏幕尺寸")
-            return false
+            return SwipeResult.FAILED
         }
-        // 上一次手势还没走完：这一拍安静跳过，避免两条轨迹叠在一起
+        // 上一次手势还没走完：这一拍跳过，避免两条轨迹叠在一起
         if (plan != null) {
             LogBook.ev("翻页", "滑动被跳过", outcome = LogBook.Outcome.INCOMPLETE,
                 result = "上一拍手势还没走完，避免两条轨迹叠加", context = "第 " + (count + 1) + " 次")
-            return false
+            return SwipeResult.SKIPPED_BUSY
         }
 
         val p = buildPlan(w, h)
@@ -379,15 +386,19 @@ class SwipeAccessibilityService : AccessibilityService() {
         segIndex = 0
         if (!dispatchSegment(0)) {
             plan = null
+            lastStroke = null
             LogBook.ev("翻页", "手势派发失败", lastPlanDesc, LogBook.Outcome.ERROR,
                 "dispatchGesture 返回 false，本拍放弃", context = "第 " + (count + 1) + " 次")
-            return false
+            return SwipeResult.FAILED
         }
+        // 自定义顺序只在第 0 段真正派发成功后才前进：派发失败不白跳一步
+        val seqActive = AppPrefs.pathSource == "sequence" && AppPrefs.seqOn && AppPrefs.seqDigits.isNotEmpty()
+        if (seqActive) seqStep++
         LogBook.ev("翻页", "执行滑动", lastPlanDesc + " 时长=" + p.totalMs + "ms",
             LogBook.Outcome.OK, "第 " + (count + 1) + " 次，手势已派发")
         // 兜底：万一某一拍的回调没回来，别让手指一直按在屏幕上
         handler.postDelayed(watchdog, p.totalMs + 900L)
-        return true
+        return SwipeResult.OK
     }
 
     // ------------------------------------------------------------ 手势轨迹
@@ -427,7 +438,6 @@ class SwipeAccessibilityService : AccessibilityService() {
         if (source == "sequence" && seqActive) {
             val digits = AppPrefs.seqDigits
             val idx = seqStep % digits.length
-            seqStep++
             val dir = AppPrefs.dirOfDigit(digits[idx])
             val manual = AppPrefs.seqModes.getOrNull(idx) == 'm'
             val rec = if (manual) recordedFor(dir) else null
@@ -577,17 +587,25 @@ class SwipeAccessibilityService : AccessibilityService() {
             xs[i] = ox + pts[i].x * s + (Random.nextFloat() - 0.5f) * jx
             ys[i] = oy + pts[i].y * s + (Random.nextFloat() - 0.5f) * jy
         }
-        // 时间按用户录制时的手速走：拿他这次从按下到抬手的总时长，稍微收敛到可用区间，
-        // 太快会被系统判成大甩，太慢会像卡住。开抖动时 ±8%，更像真人不会分秒不差。
-        val base = PathCodec.durationMs(pts).let { if (it <= 0L) 520L else it }
+        // 时间按用户录制时的手速走：拿从按下到抬手的总时长，收敛到可用区间并按速度倍率缩放。
+        // 段内各小段仍按录制时的相对耗时分配（停顿久的那段就滑得慢），保留快慢分布。
+        val ts = pts.map { it.t }
+        val span = (ts.last() - ts.first()).coerceAtLeast(0L)
+        val base = if (span > 0L) span else (PathCodec.durationMs(pts).takeIf { it > 0L } ?: 520L)
         val total = if (jitter) (base * (0.92f + Random.nextFloat() * 0.16f)).toLong() else base
         val totalClamped = speedAdjusted(total.coerceIn(260L, 1200L))
-        val p = Path().apply {
-            moveTo(xs[0], ys[0])
-            for (i in 1 until xs.size) lineTo(xs[i], ys[i])
+        val layout = PathCodec.segmentRecorded(ts, totalClamped, minSegMs = 40L, maxSegs = 6)
+        val segs = ArrayList<Seg>(layout.size)
+        for (j in layout.indices) {
+            val from = layout[j].first
+            val to = if (j + 1 < layout.size) layout[j + 1].first else xs.size - 1
+            val p = Path().apply {
+                moveTo(xs[from], ys[from])
+                for (i in from + 1..to) lineTo(xs[i], ys[i])
+            }
+            segs.add(Seg(p, layout[j].second, xs[to], ys[to]))
         }
-        // 单段一次走完，路径形状完全按用户画的来，不做起步/收尾的重切
-        return Plan(listOf(Seg(p, totalClamped, xs.last(), ys.last())), totalClamped)
+        return Plan(segs, segs.sumOf { it.ms })
     }
     /**
      * 派发第 [i] 段。
@@ -605,7 +623,6 @@ class SwipeAccessibilityService : AccessibilityService() {
             val prev = lastStroke ?: return false
             prev.continueStroke(seg.path, 0, seg.ms, more)
         }
-        lastStroke = stroke
         val gesture = GestureDescription.Builder().addStroke(stroke).build()
 
         val cb = object : GestureResultCallback() {
@@ -631,7 +648,10 @@ class SwipeAccessibilityService : AccessibilityService() {
         }
 
         return runCatching { dispatchGesture(gesture, cb, handler) }.getOrDefault(false).also { ok ->
-            if (!ok) {
+            if (ok) {
+                // 只有真正派发成功才把它记为 lastStroke，失败时不污染 continueStroke 的前一段
+                lastStroke = stroke
+            } else {
                 LogBook.ev("翻页", "派发段落失败", "段=" + (i + 1) + "/" + p.segs.size + " 时长=" + seg.ms + "ms",
                     LogBook.Outcome.ERROR, "dispatchGesture 抛异常或返回 false")
             }
@@ -646,11 +666,16 @@ class SwipeAccessibilityService : AccessibilityService() {
     }
 
     /** 中断时把手指抬起来：从上一段派生一个 1px 的收尾笔画，不会留下按住的指针，也不会变成一次点击 */
-    private fun abortGesture() {
+    private fun abortGesture(fromStop: Boolean = false) {
         val p = plan ?: return
-        LogBook.ev("翻页", "手势异常中断", lastPlanDesc + " 段=" + (segIndex + 1) + "/" + p.segs.size,
-            LogBook.Outcome.ERROR, "回调超时或派发失败，抬指收尾",
-            error = "watchdog/abort")
+        if (fromStop) {
+            LogBook.ev("翻页", "停止时主动抬指", lastPlanDesc + " 段=" + (segIndex + 1) + "/" + p.segs.size,
+                LogBook.Outcome.CANCEL, "循环停止，立即结束未完成的手势")
+        } else {
+            LogBook.ev("翻页", "手势异常中断", lastPlanDesc + " 段=" + (segIndex + 1) + "/" + p.segs.size,
+                LogBook.Outcome.ERROR, "回调超时或派发失败，抬指收尾",
+                error = "watchdog/abort")
+        }
         val idx = (segIndex - 1).coerceAtLeast(0)
         val seg = p.segs.getOrNull(idx)
         val prev = lastStroke

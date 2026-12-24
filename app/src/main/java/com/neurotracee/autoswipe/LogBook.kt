@@ -31,6 +31,11 @@ object LogBook {
 
     private val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
     private val dayFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    /** SimpleDateFormat 非线程安全：后台写日志线程与界面读/删线程都会用到，统一加同一把锁 */
+    private val fmtLock = Any()
+
+    /** 日志文件读写互斥：避免 clearRange 覆写文件时与后台 appendText 并发导致丢行或读到半截 */
+    private val fileLock = Any()
     private val io = Executors.newSingleThreadExecutor { r ->
         Thread(r, "logbook").apply { isDaemon = true }
     }
@@ -68,7 +73,7 @@ object LogBook {
                 " 悬浮窗=" + (SwipeAccessibilityService.canOverlay(ctx)))
             val crash = lastCrashAt
             if (crash > 0) {
-                write(ctx, "W", "App", "上次崩溃于 " + stamp.format(Date(crash)) + "：" + lastCrashTitle + "（堆栈见当日日志 E/Crash）")
+                write(ctx, "W", "App", "上次崩溃于 " + formatStamp(crash) + "：" + lastCrashTitle + "（堆栈见当日日志 E/Crash）")
             }
         }
     }
@@ -170,10 +175,12 @@ object LogBook {
                         .append(throwable.javaClass.name).append(": ").append(throwable.message ?: "")
                     sb.append('\n').append(throwable.stackTraceToString())
                     writeNow(ctx, "E", "Crash", sb.toString())
-                    File(dir(ctx), CRASH_FLAG).writeText(
-                        System.currentTimeMillis().toString() + "\n" +
-                            (throwable.javaClass.simpleName + ": " + (throwable.message ?: ""))
-                    )
+                    synchronized(fileLock) {
+                        File(dir(ctx), CRASH_FLAG).writeText(
+                            System.currentTimeMillis().toString() + "\n" +
+                                (throwable.javaClass.simpleName + ": " + (throwable.message ?: ""))
+                        )
+                    }
                 }
             } catch (_: Throwable) {
                 // 记录失败也不能再抛，否则就无限循环了
@@ -184,30 +191,33 @@ object LogBook {
 
     /**
      * 只在「上一次确实是未捕获异常」时才留标记：进程被系统回收、用户切到别的应用、
-     * 正常退出，都不会在这里凭空生成记录。标记读一次就删掉（一次性），
-     * 所以同一次崩溃不会在之后每次开屏都重复提醒。
+     * 正常退出，都不会在这里凭空生成记录。7 天内的标记在启动时读出来保留文件，
+     * 直到用户点「知道了」（或打开并关闭日志页）调 [dismissCrash] 才删除——
+     * 用户没点确认直接关应用，下次启动依然看得到崩溃提示；超过 7 天的过期标记直接清掉。
      */
     private fun readCrashFlag() {
         val ctx = app ?: return
         val f = File(dir(ctx), CRASH_FLAG)
         if (!f.exists()) return
+        var keep = false
         runCatching {
             val lines = f.readLines()
             val at = lines.getOrNull(0)?.toLongOrNull() ?: 0L
-            // 太旧的记录就别再打扰了
             if (at > 0 && System.currentTimeMillis() - at <= CRASH_FRESH_MS) {
                 lastCrashAt = at
                 lastCrashTitle = lines.getOrNull(1).orEmpty()
+                keep = true
             }
         }
-        runCatching { f.delete() }
+        if (!keep) runCatching { f.delete() }
     }
 
-    /** 用户在首页点掉「上次崩了」的提示后调用 */
+    /** 用户确认「知道了」或关闭日志页时调用：删除标记文件并收起首页提示 */
     fun dismissCrash(ctx: Context) {
         runCatching { File(dir(ctx), CRASH_FLAG).delete() }
         lastCrashAt = 0L
         lastCrashTitle = ""
+        AppState.crashNotice = false
     }
 
     // ------------------------------------------------------------ 读
@@ -216,14 +226,14 @@ object LogBook {
 
     fun readAll(ctx: Context): String = readRange(ctx, 0L, Long.MAX_VALUE)
 
-    /** 读 [from, to] 之间的日志；没有内容返回空串 */
+    /** 读 [from, to] 之间的日志（含该区间内多行日志的续行）；没有内容返回空串 */
     fun readRange(ctx: Context, from: Long, to: Long): String {
         val sb = StringBuilder()
-        days(ctx).forEach { file ->
-            runCatching {
-                file.forEachLine { line ->
-                    val ts = lineToTs(line)
-                    if (ts > 0 && ts in from..to) sb.append(line).append('\n')
+        synchronized(fileLock) {
+            days(ctx).forEach { file ->
+                runCatching {
+                    val (hit, _) = partitionByRange(file.readLines(), from, to)
+                    hit.forEach { line -> sb.append(line).append('\n') }
                 }
             }
         }
@@ -232,8 +242,10 @@ object LogBook {
 
     fun countRange(ctx: Context, from: Long, to: Long): Int {
         var n = 0
-        days(ctx).forEach { file ->
-            runCatching { file.forEachLine { if (lineToTs(it) in from..to) n++ } }
+        synchronized(fileLock) {
+            days(ctx).forEach { file ->
+                runCatching { n += partitionByRange(file.readLines(), from, to).first.size }
+            }
         }
         return n
     }
@@ -248,13 +260,14 @@ object LogBook {
     /** 删除 [from, to] 之间的行；整天的文件直接删。返回删掉的行数 */
     fun clearRange(ctx: Context, from: Long, to: Long): Int {
         var removed = 0
-        days(ctx).forEach { file ->
-            runCatching {
-                val keep = ArrayList<String>()
-                file.forEachLine { line ->
-                    if (lineToTs(line) in from..to) removed++ else keep.add(line)
+        synchronized(fileLock) {
+            days(ctx).forEach { file ->
+                runCatching {
+                    val (hit, keep) = partitionByRange(file.readLines(), from, to)
+                    removed += hit.size
+                    // 保留行末尾补回换行符，否则下一条 appendText 会直接粘到最后一行后面
+                    if (keep.isEmpty()) file.delete() else file.writeText(keep.joinToString("\n") + "\n")
                 }
-                if (keep.isEmpty()) file.delete() else file.writeText(keep.joinToString("\n"))
             }
         }
         return removed
@@ -271,7 +284,10 @@ object LogBook {
     private fun dir(ctx: Context): File =
         File(ctx.filesDir, DIR_NAME).apply { if (!exists()) mkdirs() }
 
-    private fun dayFile(ctx: Context, ms: Long): File = File(dir(ctx), "log-" + dayFmt.format(Date(ms)) + ".txt")
+    private fun dayFile(ctx: Context, ms: Long): File = File(dir(ctx), "log-" + dayString(ms) + ".txt")
+
+    private fun formatStamp(ms: Long): String = synchronized(fmtLock) { stamp.format(Date(ms)) }
+    private fun dayString(ms: Long): String = synchronized(fmtLock) { dayFmt.format(Date(ms)) }
 
     private fun write(ctx: Context?, level: String, tag: String, msg: String) {
         if (ctx == null) return
@@ -281,18 +297,20 @@ object LogBook {
     private fun writeNow(ctx: Context, level: String, tag: String, msg: String) {
         runCatching {
             val now = System.currentTimeMillis()
-            val line = stamp.format(Date(now)) + " " + level + "/" + tag.padEnd(7) + " " +
-                msg.replace("\n", "\n    ")
-            dayFile(ctx, now).appendText(line + "\n")
+            val line = formatStamp(now) + " " + level + "/" + tag.padEnd(7) + " " +
+                msg.replace("\r\n", "\n").replace("\n", "\n    ")
+            synchronized(fileLock) { dayFile(ctx, now).appendText(line + "\n") }
         }
     }
 
     /** 超过 365 天的日志文件直接删掉 */
     private fun prune(ctx: Context) {
         val cutoff = System.currentTimeMillis() - RETAIN_DAYS.toLong() * 24 * 3600 * 1000
-        days(ctx).forEach { f ->
-            val ms = fileDayStart(f)
-            if (ms in 1 until cutoff) f.delete()
+        synchronized(fileLock) {
+            days(ctx).forEach { f ->
+                val ms = fileDayStart(f)
+                if (ms in 1 until cutoff) f.delete()
+            }
         }
     }
 
@@ -306,11 +324,34 @@ object LogBook {
 
     private fun fileDayStart(f: File): Long {
         val name = f.name.removePrefix("log-").removeSuffix(".txt")
-        return runCatching { dayFmt.parse(name)?.time ?: 0L }.getOrDefault(0L)
+        return runCatching { synchronized(fmtLock) { dayFmt.parse(name)?.time ?: 0L } }.getOrDefault(0L)
     }
 
-    private fun lineToTs(line: String): Long =
-        runCatching { stamp.parse(line.substring(0, 23))?.time ?: 0L }.getOrDefault(0L)
+    private fun lineToTs(line: String): Long {
+        if (line.length < 23 || line[4] != '-' || line[7] != '-' || line[10] != ' ') return 0L
+        return runCatching { synchronized(fmtLock) { stamp.parse(line.substring(0, 23))?.time ?: 0L } }.getOrDefault(0L)
+    }
+
+    /**
+     * 把时间范围内的日志按行拆成「命中」和「保留」两组（纯逻辑，便于 JVM 单元测试）。
+     * 多行日志（例如崩溃堆栈）的续行没有时间戳前缀，沿用所属上一条日志的时间戳，
+     * 因此读、计数、删除三处口径完全一致：按范围删日志不会留下无头的堆栈残行。
+     */
+    internal fun partitionByRange(
+        lines: List<String>,
+        from: Long,
+        to: Long
+    ): Pair<List<String>, List<String>> {
+        val hit = ArrayList<String>()
+        val keep = ArrayList<String>()
+        var lastTs = 0L
+        for (line in lines) {
+            val ts = lineToTs(line)
+            val eff = if (ts > 0L) { lastTs = ts; ts } else lastTs
+            if (eff in from..to) hit.add(line) else keep.add(line)
+        }
+        return hit to keep
+    }
 
     /** 日期选择用的当天 00:00 */
     fun startOfDay(y: Int, m: Int, d: Int): Long = Calendar.getInstance().apply {

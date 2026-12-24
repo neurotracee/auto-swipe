@@ -29,6 +29,7 @@ data class Scene(
     val speedMax: Float = 1.1f,
     val speedFixed: Float = 1f,
     val pathSource: String = "auto",
+    /** 仅用于存档兼容；轨迹池全局共享，切换场景时不会用它回滚 AppPrefs.recordedPaths */
     val recordedPaths: String = "",
     val seqDigits: String = "",
     val seqModes: String = "",
@@ -195,15 +196,16 @@ object Profiles {
         if (items.size <= 1) return false
         val i = items.indexOfFirst { it.id == id }
         if (i < 0) return false
+        val wasActive = activeId == id
         val gone = items.removeAt(i)
-        if (activeId == id) {
+        if (wasActive) {
             val fallback = items.first()
             activeId = fallback.id
             AppPrefs.applyScene(fallback.scene, fallback.name, logSwitch = false)
         }
         persist()
         LogBook.ev("场景", "删除场景", "名=" + gone.name, LogBook.Outcome.OK,
-            if (activeId == id) "已删除" else "已删除，当前切到 " + (active?.name ?: "—"))
+            if (wasActive) "已删除，当前切到 " + (active?.name ?: "—") else "已删除")
         return true
     }
 
@@ -270,17 +272,19 @@ object Profiles {
             for (i in 0 until arr.length()) {
                 val o = arr.optJSONObject(i) ?: continue
                 val id = o.optString("id").ifBlank { newId() }
+                val gapMin = o.optInt("gapMin", 2).coerceIn(AppPrefs.MIN_GAP_SEC, AppPrefs.MAX_GAP_SEC)
+                val speedMin = o.optDouble("speedMin", 0.9).toFloat()
+                    .takeIf { it.isFinite() }?.coerceIn(AppPrefs.MIN_SPEED, AppPrefs.MAX_SPEED) ?: 0.9f
                 val scene = Scene(
                     dir = o.optString("dir", "up").takeIf { it in AppPrefs.DIRECTIONS } ?: "up",
                     gapMode = if (o.optString("gapMode", "random") == "fixed") "fixed" else "random",
-                    gapMin = o.optInt("gapMin", 2).coerceIn(AppPrefs.MIN_GAP_SEC, AppPrefs.MAX_GAP_SEC),
-                    gapMax = o.optInt("gapMax", 30).coerceIn(AppPrefs.MIN_GAP_SEC, AppPrefs.MAX_GAP_SEC),
+                    gapMin = gapMin,
+                    gapMax = o.optInt("gapMax", 30).coerceIn(gapMin, AppPrefs.MAX_GAP_SEC),
                     gapFixed = o.optInt("gapFixed", 5).coerceIn(AppPrefs.MIN_GAP_SEC, AppPrefs.MAX_GAP_SEC),
                     speedMode = if (o.optString("speedMode", "fixed") == "random") "random" else "fixed",
-                    speedMin = o.optDouble("speedMin", 0.9).toFloat()
-                        .takeIf { it.isFinite() }?.coerceIn(AppPrefs.MIN_SPEED, AppPrefs.MAX_SPEED) ?: 0.9f,
+                    speedMin = speedMin,
                     speedMax = o.optDouble("speedMax", 1.1).toFloat()
-                        .takeIf { it.isFinite() }?.coerceIn(AppPrefs.MIN_SPEED, AppPrefs.MAX_SPEED) ?: 1.1f,
+                        .takeIf { it.isFinite() }?.coerceIn(speedMin, AppPrefs.MAX_SPEED) ?: 1.1f,
                     speedFixed = o.optDouble("speedFixed", 1.0).toFloat()
                         .takeIf { it.isFinite() }?.coerceIn(AppPrefs.MIN_SPEED, AppPrefs.MAX_SPEED) ?: 1f,
                     pathSource = o.optString("pathSource", "auto").takeIf { it in AppPrefs.SOURCES } ?: "auto",
@@ -317,7 +321,7 @@ object Profiles {
         else "${s.gapMin}–${s.gapMax}s"
         val src = when {
             s.pathSource == "sequence" && s.seqDigits.isNotBlank() -> "顺序 " + s.seqDigits
-            s.pathSource == "manual" && s.recordedPaths.isNotBlank() -> "我录的"
+            s.pathSource == "manual" && AppPrefs.recordedPaths.isNotBlank() -> "我录的"
             s.pathSource == "manual" -> "我录的(空)"
             else -> "系统轨迹"
         }

@@ -76,7 +76,9 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 调色板：把主题色收在一处，卡片、字段、按钮都从这儿取。
@@ -129,14 +131,20 @@ fun LogDialog(onClose: () -> Unit) {
     val fmtFull = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US) }
 
     var tab by remember { mutableStateOf(0) }                       // 0 本次启动 · 1 历史日志
-    var session by remember { mutableStateOf(LogBook.readSession(ctx)) }
+    var session by remember { mutableStateOf("") }
     var fromText by remember { mutableStateOf(fmt.format(Date())) }
     var toText by remember { mutableStateOf(fmt.format(Date())) }
     var fromTime by remember { mutableStateOf("") }
     var toTime by remember { mutableStateOf("") }
     var preview by remember { mutableStateOf("") }
     var previewCount by remember { mutableStateOf(0) }
-    var days by remember { mutableStateOf(LogBook.recentDays(ctx, 30)) }
+    var days by remember { mutableStateOf<List<Long>>(emptyList()) }
+
+    LaunchedEffect(Unit) {
+        val pair = withContext(Dispatchers.IO) { LogBook.readSession(ctx) to LogBook.recentDays(ctx, 30) }
+        session = pair.first
+        days = pair.second
+    }
     var confirmStage by remember { mutableStateOf(0) }
     var confirmText by remember { mutableStateOf("") }
     var stats by remember { mutableStateOf(0 to 0L) }
@@ -177,8 +185,11 @@ fun LogDialog(onClose: () -> Unit) {
     fun reload() {
         val r = rangeMs() ?: return
         scope.launch {
-            preview = LogBook.readRange(ctx, r.first, r.second)
-            previewCount = LogBook.countRange(ctx, r.first, r.second)
+            val pair = withContext(Dispatchers.IO) {
+                LogBook.readRange(ctx, r.first, r.second) to LogBook.countRange(ctx, r.first, r.second)
+            }
+            preview = pair.first
+            previewCount = pair.second
             if (preview.isBlank()) toast(tr("这段时间没有日志", "No logs in that range"))
         }
     }
@@ -188,10 +199,14 @@ fun LogDialog(onClose: () -> Unit) {
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val body = if (tab == 0) session else preview
-        val ok = runCatching {
-            ctx.contentResolver.openOutputStream(uri)?.use { it.write(body.toByteArray()) }
-        }.isSuccess && body.isNotBlank()
-        toast(if (ok) tr("已保存为 TXT", "Saved as TXT") else tr("保存失败，换个目录试试", "Save failed — try another folder"))
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    ctx.contentResolver.openOutputStream(uri)?.use { it.write(body.toByteArray()) }
+                }.isSuccess && body.isNotBlank()
+            }
+            toast(if (ok) tr("已保存为 TXT", "Saved as TXT") else tr("保存失败，换个目录试试", "Save failed — try another folder"))
+        }
     }
 
     Dialog(
@@ -298,7 +313,9 @@ fun LogDialog(onClose: () -> Unit) {
                                     if (session.isBlank()) toast(tr("没有可保存的内容", "Nothing to save"))
                                     else saver.launch("AutoSwipe-log-" + fmt.format(Date()) + ".txt")
                                 }
-                                PillButton(p, tr("刷新", "Refresh")) { session = LogBook.readSession(ctx) }
+                                PillButton(p, tr("刷新", "Refresh")) {
+                                    scope.launch { session = withContext(Dispatchers.IO) { LogBook.readSession(ctx) } }
+                                }
                             }
                         }
                     } else {
@@ -401,10 +418,14 @@ fun LogDialog(onClose: () -> Unit) {
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable {
                                     val r = rangeMs() ?: return@clickable
-                                    stats = LogBook.countRange(ctx, r.first, r.second) to
-                                        LogBook.readRange(ctx, r.first, r.second).toByteArray().size.toLong()
-                                    confirmText = fmtFull.format(Date(r.first)) + " → " + fmtFull.format(Date(r.second))
-                                    confirmStage = 1
+                                    scope.launch {
+                                        stats = withContext(Dispatchers.IO) {
+                                            LogBook.countRange(ctx, r.first, r.second) to
+                                                LogBook.readRange(ctx, r.first, r.second).toByteArray().size.toLong()
+                                        }
+                                        confirmText = fmtFull.format(Date(r.first)) + " → " + fmtFull.format(Date(r.second))
+                                        confirmStage = 1
+                                    }
                                 }
                                 .padding(horizontal = 12.dp, vertical = 12.dp)
                         )
@@ -494,16 +515,20 @@ fun LogDialog(onClose: () -> Unit) {
                 TextButton(onClick = {
                     val r = rangeMs()
                     if (r != null) {
-                        val n = LogBook.clearRange(ctx, r.first, r.second)
-                        LogBook.log("Logs", "手动清除 $n 行（$confirmText）")
-                        toast(tr("已删除 $n 行", "Deleted $n lines"))
+                        scope.launch {
+                            val n = withContext(Dispatchers.IO) { LogBook.clearRange(ctx, r.first, r.second) }
+                            LogBook.log("Logs", "手动清除 $n 行（$confirmText）")
+                            toast(tr("已删除 $n 行", "Deleted $n lines"))
+                            confirmStage = 0
+                            preview = ""
+                            previewCount = 0
+                            days = withContext(Dispatchers.IO) { LogBook.recentDays(ctx, 30) }
+                            session = withContext(Dispatchers.IO) { LogBook.readSession(ctx) }
+                            reload()
+                        }
+                    } else {
+                        confirmStage = 0
                     }
-                    confirmStage = 0
-                    preview = ""
-                    previewCount = 0
-                    days = LogBook.recentDays(ctx, 30)
-                    session = LogBook.readSession(ctx)
-                    reload()
                 }) { Text(tr("永久删除", "Delete"), color = p.down) }
             },
             dismissButton = { TextButton(onClick = { confirmStage = 0 }) { Text(tr("取消", "Cancel")) } }

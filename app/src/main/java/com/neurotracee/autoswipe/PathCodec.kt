@@ -1,6 +1,7 @@
 package com.neurotracee.autoswipe
 
 import kotlin.math.abs
+import kotlin.math.roundToLong
 
 /**
  * 录制轨迹的序列化。
@@ -70,12 +71,71 @@ object PathCodec {
         }
     }
 
-    /** 粗采样：按距离抽稀到几十个点，但时间戳原样带着，回放才能保持节奏 */
+    /**
+     * 粗采样：按位置均匀抽稀到几十个点，时间戳原样带着，回放才能保持节奏。
+     * 最后一个采样点强制取终点，避免浮点截断丢掉终点落到倒数第二点。
+     */
     fun simplify(points: List<PT>, max: Int = 40): List<PT> {
+        if (max < 2) return points.take(1)
         if (points.size <= max) return points
         val out = ArrayList<PT>(max)
-        val step = (points.size - 1).toFloat() / (max - 1)
-        for (i in 0 until max) out.add(points[(i * step).toInt().coerceIn(0, points.size - 1)])
+        val step = (points.size - 1).toDouble() / (max - 1)
+        for (i in 0 until max) {
+            val idx = if (i == max - 1) points.size - 1 else (i * step).toInt()
+            out.add(points[idx.coerceIn(0, points.size - 1)])
+        }
+        return out
+    }
+
+    /**
+     * 把录制轨迹按时间戳切成若干连续段：返回每段的「起始点下标 → 本段毫秒时长」，
+     * 第 j 段终点下标是下一段起始点下标（最后一段为 ts.lastIndex），段间首尾相接、手指不抬起。
+     * 每段时长保留录制时的快慢比例，且总和严格等于 totalMs、每段 >= minSegMs（总时长允许时）。
+     */
+    fun segmentRecorded(
+        ts: List<Long>,
+        totalMs: Long,
+        minSegMs: Long = 40L,
+        maxSegs: Int = 6
+    ): List<Pair<Int, Long>> {
+        val total = totalMs.coerceAtLeast(1L)
+        val n = ts.size
+        if (n < 2) return listOf(0 to total)
+        val k = minOf(maxSegs, n - 1, (total / minSegMs).toInt().coerceAtLeast(1))
+        if (k <= 1) return listOf(0 to total)
+        // 整数等分点下标：因为 n-1 >= k，保证 cuts 严格递增，每段至少含一个点间隔
+        val cuts = IntArray(k + 1) { (it.toLong() * (n - 1) / k).toInt() }
+        val raw = DoubleArray(k) { (ts[cuts[it + 1]] - ts[cuts[it]]).coerceAtLeast(0L).toDouble() }
+        val rawSum = raw.sum()
+        val rem = total - k * minSegMs
+        val out = ArrayList<Pair<Int, Long>>(k)
+        var used = 0L
+        for (i in 0 until k) {
+            val extra = if (i == k - 1) {
+                rem - used
+            } else {
+                val w = if (rawSum > 0.0) raw[i] / rawSum else 1.0 / k
+                (rem * w).roundToLong().coerceAtLeast(0L).also { used += it }
+            }
+            // 最后一段吸收四舍五入残差（若偏负则同步收回到前几段可调的部分）
+            out.add(cuts[i] to (minSegMs + extra))
+        }
+        // 若最后一段因前段舍入而低于 minSegMs，从前面的段匀一点回来（前面段都 >= minSegMs，有 k 段可匀）
+        var lastVal = out[k - 1].second
+        if (lastVal < minSegMs) {
+            var deficit = minSegMs - lastVal
+            for (i in 0 until k - 1) {
+                val canGive = (out[i].second - minSegMs).coerceAtLeast(0L)
+                val give = minOf(canGive, deficit)
+                if (give > 0L) {
+                    out[i] = out[i].first to (out[i].second - give)
+                    lastVal += give
+                    deficit -= give
+                }
+                if (deficit <= 0L) break
+            }
+            out[k - 1] = out[k - 1].first to lastVal
+        }
         return out
     }
 

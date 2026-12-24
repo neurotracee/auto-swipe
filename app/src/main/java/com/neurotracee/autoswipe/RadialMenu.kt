@@ -113,30 +113,18 @@ class RadialMenu(
         }
     }
 
+    /** 传屏幕绝对坐标（兼容/测试入口），算出这次指到哪一片 */
+    fun track(rawX: Float, rawY: Float): Int = trackAt(rawX, rawY)
+
     /**
-     * 手指动了：传屏幕绝对坐标，算出这次指到哪一片。
-     * 中心圈以内、以及甩到环外太远的地方都返回 -1（不选）。
+     * 手指相对按下点移动了 (dx, dy)。菜单圆心可能被钳制到屏幕内侧（贴近边缘的球），
+     * 若直接拿「手指 - 菜单圆心」算方向，手指原地不动就会误中偏右/偏上的扇区；
+     * 改成把位移叠加到菜单圆心上：原地不动永远是圆心取消圈，推往哪边就选中哪边。
      */
-    fun track(rawX: Float, rawY: Float): Int {
-        val dx = rawX - cx
-        val dy = rawY - cy
-        val r = hypot(dx, dy)
-        picked = when {
-            // 还在球上 / 中心盘：算「没指任何一项」
-            r < rIn * 1.02f -> -1
-            // 甩太远多半是手滑，不算选中
-            r > rOut * 1.8f -> -1
-            else -> {
-                val sweep = 360f / count
-                // 屏幕坐标 0° 在右方、顺时针为正；换成「0° = 正上方」再归一化
-                var rel = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat() + 90f
-                rel = ((rel % 360f) + 360f) % 360f
-                // 每片以 i*sweep 为正中心，所以先偏半格再取整
-                var idx = ((rel + sweep / 2f) / sweep).toInt() % count
-                if (idx < 0) idx += count
-                idx
-            }
-        }
+    fun trackDelta(dx: Float, dy: Float): Int = trackAt(cx + dx, cy + dy)
+
+    private fun trackAt(rawX: Float, rawY: Float): Int {
+        picked = radialPickIndex(rawX - cx, rawY - cy, count, rIn, rOut)
         ring.invalidate()
         return picked
     }
@@ -297,4 +285,21 @@ class RadialMenu(
             @Suppress("DEPRECATION")
             WindowManager.LayoutParams.TYPE_PHONE
         }
+}
+
+/**
+ * 纯几何计算（不依赖 Android 类，方便 JVM 单元测试）：
+ * dx/dy 为相对菜单圆心的偏移，0° 取正上方、顺时针增大。
+ * 中心圈以内或甩到环外太远返回 -1（取消）。
+ */
+internal fun radialPickIndex(dx: Float, dy: Float, count: Int, rIn: Float, rOut: Float): Int {
+    val n = count.coerceAtLeast(1)
+    val r = kotlin.math.hypot(dx, dy)
+    if (r < rIn * 1.02f || r > rOut * 1.8f) return -1
+    val sweep = 360f / n
+    var rel = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat() + 90f
+    rel = ((rel % 360f) + 360f) % 360f
+    var idx = ((rel + sweep / 2f) / sweep).toInt() % n
+    if (idx < 0) idx += n
+    return idx
 }

@@ -209,7 +209,7 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     val strong = r.strong
     val accent = if (strong) DangerRed else BrandBlue
-    val dig = r.digest?.pick(false)
+    val dig = r.digest?.pick(AppPrefs.lang == "en")
     val hasDigest = dig != null && (dig.brief.isNotBlank() || dig.items.isNotEmpty())
     var pleading by remember(r) { mutableStateOf(false) }
     val tryClose: () -> Unit = { if (pleading) onClose() else pleading = true }
@@ -297,7 +297,6 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
                         installed = r.current,
                         accent = accent,
                         channelId = r.channelId,
-                        onOpenBrowser = { openUrlInBrowser(ctx, entries.first().url) },
                         onCopyLink = { copyLink(ctx, entries.first().url) },
                         onSaveApk = {
                             scope.launch {
@@ -310,12 +309,16 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
                             }
                         },
                         onSaveLog = {
-                            val msg = UpdateApk.saveText(
-                                ctx,
-                                "AutoSwipe-log-" + curEntry.version + ".txt",
-                                LogBook.readAll(ctx)
-                            )
-                            Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                            scope.launch {
+                                val msg = withContext(Dispatchers.IO) {
+                                    UpdateApk.saveText(
+                                        ctx,
+                                        "AutoSwipe-log-" + curEntry.version + ".txt",
+                                        LogBook.readAll(ctx)
+                                    )
+                                }
+                                Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                            }
                         }
                     )
                 } else {
@@ -324,12 +327,16 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
                         installed = r.current,
                         accent = accent,
                         onSaveLog = {
-                            val msg = UpdateApk.saveText(
-                                ctx,
-                                "AutoSwipe-log-" + curEntry.version + ".txt",
-                                LogBook.readAll(ctx)
-                            )
-                            Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                            scope.launch {
+                                val msg = withContext(Dispatchers.IO) {
+                                    UpdateApk.saveText(
+                                        ctx,
+                                        "AutoSwipe-log-" + curEntry.version + ".txt",
+                                        LogBook.readAll(ctx)
+                                    )
+                                }
+                                Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                            }
                         }
                     )
                 }
@@ -436,7 +443,6 @@ private fun UpdateActionBlock(
     installed: String,
     accent: Color,
     channelId: String,
-    onOpenBrowser: () -> Unit,
     onCopyLink: () -> Unit,
     onSaveApk: () -> Unit,
     onSaveLog: () -> Unit,
@@ -777,8 +783,8 @@ private fun StoreActionBlock(
 /**
  * 更新说明区：一条横向分页器，可以在最近几版之间左右滑。
  *
- * 翻到哪一版，下面「立即更新」就下哪一版——列表与下载共用同一个 [state]，
- * 所以不会再出现「能看旧版说明、却只能下最新版」的拧巴。
+ * 「立即更新」永远装最新版（entries 第 0 条）；翻页只是看各版说明，
+ * 只有翻到比已装更旧的版本时出现的「保存 vX 安装包」才会存当前这一页。
  * 每页的正文自己可上下滚动（高度封顶），所以再长的发布正文也能读完，
  * 不会把整个弹窗顶到屏幕外。
  */

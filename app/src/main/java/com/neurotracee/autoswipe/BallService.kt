@@ -27,7 +27,12 @@ class BallService : Service() {
 
         /** 从别的组件（Activity / 无障碍服务）把球拉起来 */
         fun start(ctx: Context): Boolean {
-            if (instance != null) return true
+            val existing = instance
+            if (existing != null) {
+                // 服务实例在但球视图未挂载：重试挂载，不能空返回 true
+                if (existing.ball == null) existing.showBall()
+                return AppState.ballVisible
+            }
             return try {
                 ctx.startService(Intent(ctx, BallService::class.java))
                 true
@@ -75,6 +80,7 @@ class BallService : Service() {
             // 没有悬浮窗权限：直接收掉自己，界面那边会引导去授权
             LogBook.ev("悬浮球", "显示悬浮球", outcome = LogBook.Outcome.DENY,
                 result = "无悬浮窗权限，服务自行停止", context = "canOverlay=false")
+            AppState.ballVisible = false
             stopSelf()
             return
         }
@@ -82,6 +88,7 @@ class BallService : Service() {
         if (!ctl.show()) {
             LogBook.ev("悬浮球", "挂载悬浮窗", outcome = LogBook.Outcome.ERROR,
                 result = "WindowManager.addView 失败，服务自行停止", error = "BallController.show() 返回 false")
+            AppState.ballVisible = false
             stopSelf()
             return
         }

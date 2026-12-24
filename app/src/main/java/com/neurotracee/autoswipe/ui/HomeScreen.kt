@@ -67,10 +67,6 @@ fun HomeScreen(
     onOpenSite: () -> Unit,
     onOpenRepo: () -> Unit,
     onOpenGitee: () -> Unit,
-    onOpenPace: () -> Unit = {},
-    onOpenDirection: () -> Unit = {},
-    onOpenLimits: () -> Unit = {},
-    onOpenRecord: () -> Unit = {},
     crashNotice: Boolean = false,
     crashTitle: String = "",
     onOpenLogs: () -> Unit = {},
@@ -115,8 +111,6 @@ fun HomeScreen(
             count = AppState.swipeCount,
             left = AppState.leftSeconds,
             ballVisible = AppState.ballVisible,
-            onStart = onStart,
-            onStop = onStop,
             onToggleBall = onToggleBall,
             onPrimary = {
                 if (missAcc || missOv) {
@@ -196,8 +190,6 @@ private fun HeroCard(
     count: Int,
     left: Int,
     ballVisible: Boolean,
-    onStart: () -> Unit,
-    onStop: () -> Unit,
     onToggleBall: () -> Unit,
     onPrimary: () -> Unit
 ) {
@@ -337,6 +329,8 @@ private fun HeroCard(
 
 @Composable
 private fun CrashNoticeRow(crashTitle: String, onOpenLogs: () -> Unit, onDismiss: () -> Unit) {
+    val dark = resolveDark()
+    val warnText = if (dark) Color(0xFFFBBF24) else Color(0xFF8A5A00)
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = WarnAmber.copy(alpha = 0.12f),
@@ -348,7 +342,7 @@ private fun CrashNoticeRow(crashTitle: String, onOpenLogs: () -> Unit, onDismiss
                 fontSize = 13.5.sp,
                 lineHeight = 20.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF8A5A00)
+                color = warnText
             )
             if (crashTitle.isNotBlank()) {
                 Spacer(Modifier.height(4.dp))
@@ -357,7 +351,7 @@ private fun CrashNoticeRow(crashTitle: String, onOpenLogs: () -> Unit, onDismiss
                     fontSize = 10.5.sp,
                     lineHeight = 15.sp,
                     fontFamily = FontFamily.Monospace,
-                    color = Color(0xFF8A5A00)
+                    color = warnText
                 )
             }
             Spacer(Modifier.height(4.dp))
@@ -368,7 +362,7 @@ private fun CrashNoticeRow(crashTitle: String, onOpenLogs: () -> Unit, onDismiss
                 ),
                 fontSize = 11.sp,
                 lineHeight = 17.sp,
-                color = Color(0xFF8A5A00).copy(alpha = 0.85f)
+                color = warnText.copy(alpha = 0.85f)
             )
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -377,7 +371,7 @@ private fun CrashNoticeRow(crashTitle: String, onOpenLogs: () -> Unit, onDismiss
                 Text(
                     tr("知道了", "Dismiss"),
                     fontSize = 11.5.sp,
-                    color = Color(0xFF8A5A00).copy(alpha = 0.7f),
+                    color = warnText.copy(alpha = 0.8f),
                     modifier = Modifier.clickable { onDismiss() }
                 )
             }

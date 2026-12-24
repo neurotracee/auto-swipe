@@ -18,7 +18,7 @@ val keystoreProps = Properties().apply {
 // 第四段从 1000 起递增，所以 1.1.8.1000 < 1.1.8.1032 < 1.1.9.1000，单调不会判降级。
 // 例：1.1.8.1032 → 1010801032。1.x / 2.0 都稳在 Android 上限 2100000000 以内，
 // 真到 2.1 再换一次映射（那时 2.1 已经离得很远）。
-val appVersionName = "1.1.9.1003"
+val appVersionName = "1.1.9.1004"
 val appVersionCode = appVersionName
     .split(".")
     .map { it.trim().toInt() }
@@ -98,6 +98,10 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.14"
     }
@@ -139,6 +143,8 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlin:kotlin-test:1.9.24")
+    // 仅 JVM 本地单元测试使用（测试跑在电脑上，不是 Android Runtime），不打进 APK
+    testImplementation("org.json:json:20231013")
 }
 
 // 只在 arm64 / arm32 上跑的手机都装得上；无原生库，不需要 abiFilters
