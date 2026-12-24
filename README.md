@@ -73,7 +73,6 @@
 
 <p align="center"><sub>截图取自 OPPO Find X6 Pro（Android 16，1440×3168），系统字号调大过一档，因此一屏能装的内容比默认字号少；<br>不同机型、字号与深色模式下换行位置可能略有差别，具体以应用在你的手机上实际显示为准。外壳是后期套的装饰性边框，屏幕内的像素未做改动。</sub></p>
 
-
 <br>
 <h3 align="center">底部四个菜单：首页 / 滑动 / 轨迹 / 设置</h3>
 <p align="center">图标配文字，选中项整块变蓝，内容区随 tab 切换。</p>
@@ -115,22 +114,6 @@
 <br>
 <h3 align="center">第一次打开：三道门，一次问清</h3>
 <p align="center">合并同意页（协议 + 隐私 + 风险）→ 新功能说明 → 节奏设置，之后不再重复打扰。</p>
-
-
-## 这个项目是谁做的
-
-- **指导作者：项目创作时为初中生。** 需求、交互设计、验收测试全部由本人完成。
-- **开发：豆包工作任务 × DeepSeek-V4.1-Flash。** 在指导作者的指令与反复验收下实现代码。
-- **模型说明**：主用 **DeepSeek-V4.1-Flash**（核心骨架与全部代码）；这是本人常用的模型，
-  不是临时换一个来凑数。
-- **开源协议：GNU AGPL-3.0-or-later。** 详见 [LICENSE](LICENSE)，另附
-  [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md)。
-- **来源说明**：检查更新模块（四通道、四段版本号、发布正文解析、应用内下载安装）改编自
-  本人另一个项目 [PDF 隐私打码工具](https://github.com/neurotracee/pdf-privacy-masker)，
-  同一作者、同一套 AGPL 授权，不是抄来的第三方代码。
-- **维护方式**：个人业余时间维护，代码全部公开，欢迎 fork 自行改进；但对外分发或商用前
-  请先看下一节（署名要求，以及需要申请、需要作者批准）。
-  具体节奏与反馈渠道见文末「[维护节奏与反馈](#维护节奏与反馈)」。
 
 ## 关于署名（二次开发或商用前请先看这一段）
 
@@ -311,7 +294,6 @@ GitHub / Gitee / CNB / AtomGit 四个仓库地址（可点开，打不开浏览�
 
 <p align="center"><sub>日志页实拍（已裁掉状态栏与手势条）。标题里的版本号随安装包变化，图中所示版本仅代表截图当时。</sub></p>
 
-
 上一次真正崩溃（未捕获异常）时，首页会多这么一行提示：
 
 <img src="https://cnb.cool/neurotracee/auto-swipe/-/git/raw/main/docs/img/crash-zh.png" width="320" alt="首页的崩溃提示">
@@ -477,6 +459,21 @@ A：不能。这两种系统的无障碍/辅助功能接口不对第三方开放
 
 > 另一个项目：[PDF 隐私打码工具](https://neurotracee.github.io/pdf-privacy-masker/)——**不需要 AI 大模型、不需要高配置**，低配电脑和手机也能本地离线自动识别并打码 PDF 里的手机号、身份证号、姓名等隐私信息，不上传、不联网。
 
+## 这个项目是谁做的
+
+- **指导作者：项目创作时为初中生。** 需求、交互设计、验收测试全部由本人完成。
+- **开发：豆包工作任务 × DeepSeek-V4.1-Flash。** 在指导作者的指令与反复验收下实现代码。
+- **模型说明**：主用 **DeepSeek-V4.1-Flash**（核心骨架与全部代码）；这是本人常用的模型，
+  不是临时换一个来凑数。
+- **开源协议：GNU AGPL-3.0-or-later。** 详见 [LICENSE](LICENSE)，另附
+  [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md)。
+- **来源说明**：检查更新模块（四通道、四段版本号、发布正文解析、应用内下载安装）改编自
+  本人另一个项目 [PDF 隐私打码工具](https://github.com/neurotracee/pdf-privacy-masker)，
+  同一作者、同一套 AGPL 授权，不是抄来的第三方代码。
+- **维护方式**：个人业余时间维护，代码全部公开，欢迎 fork 自行改进；但对外分发或商用前
+  请先看下一节（署名要求，以及需要申请、需要作者批准）。
+  具体节奏与反馈渠道见文末「[维护节奏与反馈](#维护节奏与反馈)」。
+
 ## 参与贡献
 
 - **反馈**：[GitHub Issues](https://github.com/neurotracee/auto-swipe/issues)、[Gitee Issues](https://gitee.com/bio234/auto-swipe/issues)、[CNB Issues](https://cnb.cool/neurotracee/auto-swipe/-/issues) 或 [AtomGit Issues](https://atomgit.com/neurotracee/auto-swipe/issues)。都会看，Gitee 更快。
@@ -600,23 +597,6 @@ were not altered.</sub></p>
 ### Risk notice
 
 > **Risk notice & disclaimer**: it only sends one upward swipe — no likes, follows, comments or account access. **Don't use it to farm coins, watch-time rewards or idle earnings**: platforms flag steady automation and will throttle, void rewards or ban the account, and that loss is on the account owner. Normal video/long-form scrolling is low risk but not zero — where and how long you use it is your call. The app shows the same notice on first launch and after each update.
-
-### Who made this
-
-- **Advisor: was a junior high school student when this project was created.** Requirements,
-  interaction design and acceptance testing were all done by them.
-- **Developed by Doubao Work × DeepSeek-V4.1-Flash**, following the advisor's instructions and
-  repeated acceptance rounds.
-- **Main model: DeepSeek-V4.1-Flash** — the model the author normally uses, not a one-off.
-- **License: GNU AGPL-3.0-or-later**, see [LICENSE](LICENSE) and
-  [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md).
-- **Provenance:** the update module (dual channel, four-part version numbers, release-note
-  parsing, in-app download and install) is adapted from the author's other project,
-  [PDF Privacy Masker](https://github.com/neurotracee/pdf-privacy-masker) — same author, same
-  license, not third-party code.
-- **Maintenance:** spare-time project, all code public, forks welcome — but read the next section
-  before you redistribute or ship it (attribution, plus an application and the author's approval).
-  See [Contributing](#contributing).
 
 ### Attribution — read this before you fork or ship it
 
@@ -940,6 +920,23 @@ really want to, scan this in WeChat; any amount:
 > save to your gallery (no storage permission requested).
 
 > Another project by the same author: [PDF Privacy Masker](https://neurotracee.github.io/pdf-privacy-masker/) — **no large AI model, no high-end hardware**: it detects and redacts phone numbers, ID numbers and names in PDFs fully offline, on an ordinary low-spec PC or phone; nothing is uploaded.
+
+### Who made this
+
+- **Advisor: was a junior high school student when this project was created.** Requirements,
+  interaction design and acceptance testing were all done by them.
+- **Developed by Doubao Work × DeepSeek-V4.1-Flash**, following the advisor's instructions and
+  repeated acceptance rounds.
+- **Main model: DeepSeek-V4.1-Flash** — the model the author normally uses, not a one-off.
+- **License: GNU AGPL-3.0-or-later**, see [LICENSE](LICENSE) and
+  [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md).
+- **Provenance:** the update module (dual channel, four-part version numbers, release-note
+  parsing, in-app download and install) is adapted from the author's other project,
+  [PDF Privacy Masker](https://github.com/neurotracee/pdf-privacy-masker) — same author, same
+  license, not third-party code.
+- **Maintenance:** spare-time project, all code public, forks welcome — but read the next section
+  before you redistribute or ship it (attribution, plus an application and the author's approval).
+  See [Contributing](#contributing).
 
 ### Contributing
 
