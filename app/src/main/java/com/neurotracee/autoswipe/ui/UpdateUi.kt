@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -258,10 +260,14 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
                         tr("不更新也能照常用，只是新版顺手修了几个小毛病，用起来更稳。\n\n", "You can keep using the old build; the new one just smooths a few rough edges.\n\n") +
                             tr("下次打开还会再提醒一次，到时候想换也来得及。", "You'll be reminded once next launch, so there's still time to switch.")
                     hasDigest ->
-                        tr("当前是 v", "You are on v") + r.current + tr(
-                            "。下面是最近几版的说明，可以左右滑动翻看；说明只是说明，点「" + primaryLabel + "」拿到的永远是最新版 v" + r.latest + "。",
-                            "; the notes for the latest few versions are below — swipe through them if you like, but “" + primaryLabel + "” always gets you the latest v" + r.latest + "."
-                        )
+                        tr("当前是 v", "You are on v") + r.current +
+                            (if (entries.size > 1) tr(
+                                "。共 ${entries.size} 个版本未更新（当前 v${r.current} → 最新 v${r.latest}）；下面一页一版，点两侧箭头或左右滑动翻看。说明只是说明，点「$primaryLabel」拿到的永远是最新版 v${r.latest}。",
+                                "; ${entries.size} versions behind (v${r.current} → latest v${r.latest}). One version per page below — use the side arrows or swipe. Notes are notes only: “$primaryLabel” always gets the latest v${r.latest}."
+                            ) else tr(
+                                "。下面是这一版的说明，点「" + primaryLabel + "」拿到的就是最新版 v" + r.latest + "。",
+                                "; the notes for this version are below — “" + primaryLabel + "” gets you the latest v" + r.latest + "."
+                            ))
                     strong ->
                         tr("当前是 v", "You are on v") + r.current + tr("。这一版修了一直在影响使用的问题，强烈建议尽快换上——", "; this build fixes problems that were affecting normal use, so updating soon is worth it —") +
                             tr("更新只要一分钟，原来的设置和用法都不变。", " it takes a minute and your settings stay as they are.")
@@ -343,19 +349,17 @@ private fun UpdateResultDialog(r: Updater.Result, onClose: () -> Unit) {
             }
         }
 
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = if (pleading) onClose else tryClose) {
-                Text(
-                    when {
-                        pleading && strong -> tr("我还是要用旧版", "Keep the old version")
-                        pleading -> tr("先这样，下次再说", "Leave it for now")
-                        else -> tr("暂不更新", "Not now")
-                    },
-                    fontSize = 13.sp
-                )
-            }
-            if (pleading) {
+        // 平时不重复放底部取消按钮（右上角已有「以后再说」）；只有挽留确认时才出现这一行
+        if (pleading) {
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onClose) {
+                    Text(
+                        if (strong) tr("我还是要用旧版", "Keep the old version")
+                        else tr("先这样，下次再说", "Leave it for now"),
+                        fontSize = 13.sp
+                    )
+                }
                 Spacer(Modifier.width(6.dp))
                 Button(
                     onClick = { pleading = false },
@@ -556,7 +560,7 @@ private fun UpdateActionBlock(
         }
 
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 enabled = !downloading,
                 onClick = {
@@ -584,15 +588,22 @@ private fun UpdateActionBlock(
                         needPerm -> tr("继续安装", "Continue")
                         apk != null -> tr("继续安装", "Continue")
                         error.isNotBlank() -> tr("重试", "Retry")
-                        else -> tr("立即更新到 v$version", "Update to v$version")
+                        else -> tr("立即更新", "Update now")
                     },
                     fontSize = 12.5.sp
                 )
             }
-            Spacer(Modifier.width(6.dp))
-            TextButton(onClick = onCopyLink) {
-                Text(tr("复制链接", "Copy link"), fontSize = 11.5.sp)
+            OutlinedButton(
+                onClick = { openUrlInBrowser(ctx, latest.page) },
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(tr("或去浏览器下载", "Or in browser"), fontSize = 12.sp)
             }
+        }
+        TextButton(onClick = onCopyLink, modifier = Modifier.align(Alignment.End)) {
+            Text(tr("复制下载链接", "Copy download link"), fontSize = 11.sp)
         }
 
         if (viewingOlder) {
@@ -812,136 +823,197 @@ private fun VersionPager(
             Text(
                 if (entries.size > 1)
                     tr("共 ${entries.size} 个版本 · 左右滑动查看", "${entries.size} versions · swipe sideways")
-                else tr("", ""),
+                else "",
                 fontSize = 10.5.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(Modifier.height(6.dp))
 
-        // 版本条：‹ 当前翻到的那一版 ›
+        // 主卡片（对应设计稿里带边框的大框）：顶部居中「当前版本号」，
+        // 中间是可上下滚动的 Release 说明，两侧是圆形翻页箭头。
         Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f)),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Row(
-                Modifier.padding(horizontal = 2.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TextButton(
-                    enabled = state.currentPage > 0,
-                    onClick = { scope.launch { state.animateScrollToPage(state.currentPage - 1) } }
-                ) { Text("‹", fontSize = 17.sp) }
-
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "v" + cur.version,
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        if (state.currentPage == 0) {
-                            Spacer(Modifier.width(6.dp))
-                            Surface(shape = RoundedCornerShape(999.dp), color = accent.copy(alpha = 0.12f)) {
-                                Text(
-                                    tr("最新", "Latest"),
-                                    Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-                                    fontSize = 9.5.sp,
-                                    color = accent
-                                )
+            Column(Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = accent.copy(alpha = 0.08f),
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.4f))
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                tr("当前版本号 ", "Version "),
+                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                "v" + cur.version,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = accent
+                            )
+                            if (state.currentPage == 0) {
+                                Spacer(Modifier.width(6.dp))
+                                Surface(shape = RoundedCornerShape(999.dp), color = accent.copy(alpha = 0.16f)) {
+                                    Text(
+                                        tr("最新", "Latest"),
+                                        Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                                        fontSize = 9.sp,
+                                        color = accent
+                                    )
+                                }
+                            } else if (cur.version == r.current) {
+                                Spacer(Modifier.width(6.dp))
+                                Surface(shape = RoundedCornerShape(999.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                                    Text(
+                                        tr("当前安装", "Installed"),
+                                        Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                                        fontSize = 9.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
-                    Text(
-                        listOfNotNull(
-                            cur.date.ifBlank { null },
-                            tr("你当前是 v" + r.current, "You are on v" + r.current)
-                        ).joinToString(" · "),
-                        fontSize = 10.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    listOfNotNull(
+                        cur.date.ifBlank { null },
+                        tr("你当前是 v" + r.current, "You are on v" + r.current)
+                    ).joinToString(" · "),
+                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-                TextButton(
-                    enabled = state.currentPage < entries.lastIndex,
-                    onClick = { scope.launch { state.animateScrollToPage(state.currentPage + 1) } }
-                ) { Text("›", fontSize = 17.sp) }
-            }
-        }
+                Spacer(Modifier.height(8.dp))
 
-        Spacer(Modifier.height(8.dp))
-        HorizontalPager(state = state, modifier = Modifier.fillMaxWidth()) { page ->
-            val e = entries[page]
-            // 图文说明：优先按发布正文原文渲染（标题 / 条目 / 图片 / GIF 动图都能出来），
-            // 只有原文为空的老数据才退回以前的纯文字摘要。
-            val blocks = remember(e.version, AppPrefs.lang) {
-                com.neurotracee.autoswipe.ReleaseNotes.blocks(e.rawBody, AppPrefs.lang == "en")
-            }
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 72.dp, max = 176.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                if (blocks.isNotEmpty()) {
-                    RichNotesBody(blocks = blocks, accent = accent)
-                } else {
-                    NotesBody(notes = e.digest?.pick(AppPrefs.lang == "en"), accent = accent)
-                }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = { openUrlInBrowser(ctx, e.page) }) {
-                        Text(tr("这一版的发布页 →", "This version's release page →"), fontSize = 11.sp)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    PagerArrow(enabled = state.currentPage > 0, label = "←", accent = accent) {
+                        scope.launch { state.animateScrollToPage(state.currentPage - 1) }
                     }
-                }
-            }
-        }
-
-        if (entries.size > 1) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = 2.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                entries.indices.forEach { i ->
+                    Spacer(Modifier.width(6.dp))
                     Box(
                         Modifier
-                            .padding(horizontal = 2.5.dp)
-                            .size(if (i == state.currentPage) 6.dp else 4.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (i == state.currentPage) accent
-                                else MaterialTheme.colorScheme.outlineVariant
-                            )
-                    )
+                            .weight(1f)
+                            .height(186.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(accent.copy(alpha = 0.03f))
+                    ) {
+                        HorizontalPager(state = state, modifier = Modifier.fillMaxSize()) { page ->
+                            val e = entries[page]
+                            // 图文说明：优先按发布正文原文渲染（标题 / 条目 / 图片 / GIF 动图都能出来），
+                            // 只有原文为空的老数据才退回以前的纯文字摘要。
+                            val blocks = remember(e.version, AppPrefs.lang) {
+                                com.neurotracee.autoswipe.ReleaseNotes.blocks(e.rawBody, AppPrefs.lang == "en")
+                            }
+                            Column(
+                                Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                            ) {
+                                if (blocks.isNotEmpty()) {
+                                    RichNotesBody(blocks = blocks, accent = accent)
+                                } else {
+                                    NotesBody(notes = e.digest?.pick(AppPrefs.lang == "en"), accent = accent)
+                                }
+                                Row(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 4.dp),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    TextButton(onClick = { openUrlInBrowser(ctx, e.page) }) {
+                                        Text(tr("这一版的发布页 →", "This version's release page →"), fontSize = 11.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    PagerArrow(enabled = state.currentPage < entries.lastIndex, label = "→", accent = accent) {
+                        scope.launch { state.animateScrollToPage(state.currentPage + 1) }
+                    }
                 }
+
+                if (entries.size > 1) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        entries.indices.forEach { i ->
+                            Box(
+                                Modifier
+                                    .padding(horizontal = 2.5.dp)
+                                    .size(if (i == state.currentPage) 6.dp else 4.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (i == state.currentPage) accent
+                                        else MaterialTheme.colorScheme.outlineVariant
+                                    )
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    if (state.currentPage == 0)
+                        tr(
+                            "这一页就是最新版 v${cur.version}，点「立即更新」下的是它；说明较长时在框内上下滑动。",
+                            "This page is the latest v${cur.version}; “Update now” installs it. Scroll inside this box for longer notes."
+                        )
+                    else
+                        tr(
+                            "这只是 v${cur.version} 的旧说明；「立即更新」不会下这一版，永远装最新版；说明较长时在框内上下滑动。",
+                            "These are the notes for v${cur.version}; “Update now” never installs this one — always the latest. Scroll inside this box for longer notes."
+                        ),
+                    fontSize = 10.5.sp,
+                    lineHeight = 15.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                )
             }
         }
+    }
+}
 
-        Spacer(Modifier.height(6.dp))
-        Text(
-            if (state.currentPage == 0)
-                tr(
-                    "这一页就是最新版 v${cur.version}，点「立即更新」下的是它；说明较长时在框内上下滑动。",
-                    "This page is the latest v${cur.version}; “Update now” installs it. Scroll inside this box for longer notes."
-                )
-            else
-                tr(
-                    "这只是 v${cur.version} 的旧说明；「立即更新」不会下这一版，永远装最新版；说明较长时在框内上下滑动。",
-                    "These are the notes for v${cur.version}; “Update now” never installs this one — always the latest. Scroll inside this box for longer notes."
-                ),
-            fontSize = 10.5.sp,
-            lineHeight = 15.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-        )
+/** 说明卡片两侧的圆形翻页箭头（对应设计稿里的 ← / →） */
+@Composable
+private fun PagerArrow(enabled: Boolean, label: String, accent: Color, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.9f)),
+        modifier = Modifier.size(34.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (enabled) accent else MaterialTheme.colorScheme.outlineVariant
+            )
+        }
     }
 }
 
