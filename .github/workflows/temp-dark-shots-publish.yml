@@ -26,6 +26,7 @@ jobs:
           cat > /tmp/patch.py <<'PY'
           import re
           Q=chr(34)
+          S=chr(39)
           NL=chr(10)
           ALT={
             'shot-seq.webp':('自动滑屏器滑动页真机截图：上下左右四个方向、轨迹来源三选一、自定义顺序开关与 1234 顺序',''),
@@ -56,7 +57,7 @@ jobs:
               open(page,'w',encoding='utf-8').write(s)
           p='assets/js/theme.js'
           s=open(p,encoding='utf-8').read()
-          anchor='dark?'+Q+'#0f1120'+Q+':'+Q+'#15172b'+Q+');'
+          anchor='dark?'+S+'#0f1120'+S+':'+S+'#15172b'+S+');'
           i=s.index(anchor)+len(anchor)
           ins=NL+'    var srcs=document.querySelectorAll('+Q+'source[data-dark-src]'+Q+');'+NL+'    for(var j=0;j<srcs.length;j++){'+NL+'      srcs[j].setAttribute('+Q+'media'+Q+',dark?'+Q+'all'+Q+':'+Q+'not all'+Q+');'+NL+'    }'
           s=s[:i]+ins+s[i:]
