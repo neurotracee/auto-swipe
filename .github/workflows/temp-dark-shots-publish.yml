@@ -23,7 +23,7 @@ jobs:
           ls -la assets/web/dark
       - name: patch site
         run: |
-          python3 - <<'PY'
+          cat > /tmp/patch.py <<'PY'
           import re
           Q=chr(34)
           NL=chr(10)
@@ -67,12 +67,14 @@ jobs:
           if 'picture{display:contents}' not in s:
               s=s.replace('/* shots */','/* shots */'+NL+'picture{display:contents}',1)
           open(p,'w',encoding='utf-8').write(s)
-          assert open('index.html',encoding='utf-8').read().count('<picture>')==7
-          assert open('en/index.html',encoding='utf-8').read().count('<picture>')==6
-          assert open('assets/js/theme.js',encoding='utf-8').read().count('data-dark-src')==1
-          assert open('assets/css/site.css',encoding='utf-8').read().count('picture{display:contents}')==1
+          assert open('index.html',encoding='utf-8').read().count('<picture>')==7, 'zh picture count'
+          assert open('en/index.html',encoding='utf-8').read().count('<picture>')==6, 'en picture count'
+          assert open('assets/js/theme.js',encoding='utf-8').read().count('data-dark-src')==1, 'theme count'
+          assert open('assets/css/site.css',encoding='utf-8').read().count('picture{display:contents}')==1, 'css count'
           print('patched ok')
           PY
+          if ! python3 /tmp/patch.py > /tmp/patch.out 2>&1; then echo "::error::$(tr '\n' '|' < /tmp/patch.out | tail -c 800)"; exit 1; fi
+          cat /tmp/patch.out
       - name: commit
         run: |
           set -e
