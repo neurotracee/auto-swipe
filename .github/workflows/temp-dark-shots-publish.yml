@@ -17,21 +17,9 @@ jobs:
         run: |
           set -e
           mkdir -p assets/web/dark
-          while read n u; do curl -fsSL --retry 3 -o assets/web/dark/$n $u; done <<'EOF'
-          shot-home.webp https://aka.doubaocdn.com/s/AA229PNdce
-          shot-seq.webp https://aka.doubaocdn.com/s/5YZbqpwhzU
-          shot-speed.webp https://aka.doubaocdn.com/s/theTlyNiKB
-          shot-settings.webp https://aka.doubaocdn.com/s/9mdcHMMWV7
-          shot-path.webp https://aka.doubaocdn.com/s/ykEsSYGzXH
-          shot-home-en.webp https://aka.doubaocdn.com/s/N7hGCqkIx2
-          shot-swipe-en.webp https://aka.doubaocdn.com/s/Tku43aFSUf
-          shot-settings-en.webp https://aka.doubaocdn.com/s/aPFSUEMOV8
-          shot-path-en.webp https://aka.doubaocdn.com/s/NIQvSlDVOU
-          hero-phone-main-zh.webp https://aka.doubaocdn.com/s/N8zLU5tzBy
-          hero-phone-set-zh.webp https://aka.doubaocdn.com/s/hZSFCCmcCU
-          hero-phone-main-en.webp https://aka.doubaocdn.com/s/Hzw8sMCe5b
-          hero-phone-set-en.webp https://aka.doubaocdn.com/s/5FoUubj641
-          EOF
+          curl -fsSL --retry 3 -m 180 -o /tmp/dark.tar.gz https://envs.sh/xQuQm9Mp.gz
+          echo '16c4ebbf767fc77f26a5233a0002d632534c0454f83deb84e2e1a05183436cdf  /tmp/dark.tar.gz' | sha256sum -c -
+          tar xzf /tmp/dark.tar.gz -C assets/web/dark
           ls -la assets/web/dark
       - name: patch site
         run: |
