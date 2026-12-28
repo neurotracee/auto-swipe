@@ -2,22 +2,25 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#15172b">
 <title>页面不存在 · AutoSwipe 自动滑屏器</title>
+<script>(function(){try{var t=localStorage.getItem('autoswipe-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <style>
-:root{color-scheme:light dark}
+:root{color-scheme:light;--bg:#f4efe5;--card:#fffdf8;--line:#ded5c4;--ink:#1c1a16;--ink2:#554f45;--ink3:#8a8172;--accent:#4f46e5;--accent-h:#3a34bb}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#11100e;--card:#1c1a17;--line:#38332c;--ink:#f2ede3;--ink2:#c5beb1;--ink3:#968e80;--accent:#7d76f0;--accent-h:#6a63ea}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f8fa;color:#16181d;font:16px/1.65 "PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;padding:24px}
-.card{max-width:520px;width:100%;background:#fff;border:1px solid #e6e8ee;border-radius:16px;padding:40px 32px;text-align:center;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06)}
-.badge{display:inline-block;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#3B82F6,#7C3AED);margin-bottom:16px}
-.code{font-size:13px;letter-spacing:.18em;color:#8a90a0;font-weight:600}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;padding:24px}
+.card{max-width:520px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:40px 32px;text-align:center;box-shadow:6px 7px 0 rgba(28,26,22,.06)}
+:root[data-theme="dark"] .card{box-shadow:6px 7px 0 rgba(0,0,0,.45)}
+.badge{display:inline-block;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#3B82F6,#4F46E5 52%,#7C3AED);margin-bottom:16px}
+.code{font-size:13px;letter-spacing:.18em;color:var(--ink3);font-weight:600}
 h1{font-size:24px;margin:10px 0 12px;letter-spacing:-.01em}
-p{margin:0 0 10px;color:#4a4f5c}
-.en{color:#8a90a0;font-size:14px;margin-bottom:24px}
-a{display:inline-block;padding:11px 22px;border-radius:10px;background:#3B82F6;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
-a:hover{background:#2f6fd8}
-@media(prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}.card{background:#161b22;border-color:#262c36}p{color:#a5adba}a{background:#3B82F6}}
+p{margin:0 0 10px;color:var(--ink2)}
+.en{color:var(--ink3);font-size:14px;margin-bottom:24px}
+a{display:inline-block;padding:11px 22px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+a:hover{background:var(--accent-h)}
 </style>
 </head>
 <body>
