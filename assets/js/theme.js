@@ -1,6 +1,6 @@
 /* ===== 亮 / 暗色主题切换 =====
    首屏由各页面 <head> 里的内联脚本提前写入 data-theme，这里只负责：
-   1) 同步按钮的无障碍文字；2) 点击切换并记住选择；3) 没手动选过时跟随系统；
+   1) 同步按钮的无障碍文字；2) 点击切换并记住选择；3) 没手动选过时跟随系统（手动选过则记住）；
    4) 同步真机截图的亮/暗两套图。 */
 (function(){
   var KEY='autoswipe-theme';
@@ -39,6 +39,7 @@
     for(var j=0;j<srcs.length;j++){
       srcs[j].setAttribute("media",dark?"all":"not all");
     }
+    root.classList.remove("theme-pending");
   }
   function bind(){
     var btns=document.querySelectorAll('[data-theme-toggle]');

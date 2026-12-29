@@ -145,6 +145,7 @@ h2{font-size:clamp(30px,3.2vw,46px);line-height:1.13;letter-spacing:-.035em;marg
 
 /* shots */
 picture{display:contents}
+html.theme-pending picture{visibility:hidden}
 .shots{display:grid;gap:16px;align-items:start}
 .shots.two{grid-template-columns:1fr 1fr}
 .shots.flow{grid-template-columns:1fr;gap:22px}

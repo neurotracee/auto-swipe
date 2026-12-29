@@ -7,7 +7,7 @@
 <meta name="description" content="AutoSwipe（自动滑屏器，曾用名自动翻页）是一个开源安卓小工具：按你选的方向（上/下/左/右）和节奏，用系统无障碍手势替你滑一屏，还能录下自己的滑法、限时或限次。免 root、免脚本，仅 3 项权限，全程本地运行，不读屏、不上传、无广告。">
 <meta name="keywords" content="自动滑屏器,AutoSwipe,自动翻页,安卓自动上滑,四方向自动滑动,录制滑动手势,无障碍自动滑动,免root,开源安卓工具,auto-swipe">
 <meta name="theme-color" content="#15172b">
-<script>(function(){try{var t=localStorage.getItem('autoswipe-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>(function(){try{var s=localStorage.getItem('autoswipe-theme');var ok=s==='dark'||s==='light';var sys=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';var t=ok?s:sys;var r=document.documentElement;r.setAttribute('data-theme',t);if(ok&&s!==sys)r.classList.add('theme-pending');}catch(e){}})();</script>
 <meta name="author" content="neurotracee">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="applicable-device" content="pc,mobile">
@@ -125,6 +125,7 @@
 }
 </script>
 <link rel="stylesheet" href="assets/css/site.css">
+<noscript><style>html.theme-pending picture{visibility:visible}</style></noscript>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
